@@ -45,9 +45,9 @@
 .apk-launcher #gbx-float{display:none!important}
 /* A larger home button at the foot of the app drawer. */
 .apk-launcher .gbl-allapps-grid{bottom:calc(76 * var(--dp))}
-.apk-launcher .gbl-allapps-home{width:calc(128 * var(--dp));height:calc(76 * var(--dp));margin-left:calc(-64 * var(--dp));background-size:calc(72 * var(--dp))}
+.apk-launcher .gbl-allapps-home{width:calc(150 * var(--dp));height:calc(76 * var(--dp));margin-left:calc(-75 * var(--dp));background-size:calc(112 * var(--dp))}
 /* The trash can a dragged item is dropped on: keep it square (a shared .drop-target rule stretched it to 79 x 45). */
-.gbl .drop-target-bar.gbl-delete .drop-target{flex:none!important;width:calc(40 * var(--dp))!important;height:calc(40 * var(--dp))!important;min-width:0!important;padding:0!important;margin:0!important}
+.gbl .drop-target-bar.gbl-delete .drop-target{flex:none!important;width:calc(54 * var(--dp))!important;height:calc(54 * var(--dp))!important;min-width:0!important;padding:0!important;margin:0!important}
 .gbl .drop-target-bar.gbl-delete .drop-target img{object-fit:contain}
 /* Gingerbread check boxes and radio buttons: the 57 x 72 pictures hold a 46 x 46 box. Drawn into 32 dp squares they
    were squashed; here the box itself is shown as a perfect square, 30 dp (img) or the full 32 dp (backgrounds). */
@@ -71,19 +71,34 @@ a,input,select,textarea,label,[data-action],[role="button"],[role="option"],[rol
 /* Launcher APK: the Camera's icon strip (zoom, flash, white balance, GPS, settings) sits right on top of the shutter
    and slider row, with the viewfinder above it; its menus pop up from it. */
 .apk-launcher .gbcam-frame{place-items:start center}
-.apk-launcher .gbcam-iconbar{bottom:0}
-.apk-launcher .gbcam-popup{bottom:calc(106.5 * var(--dp))}
-.apk-launcher .gbcam-triangle{bottom:calc(94.5 * var(--dp))}
+.apk-launcher .gbcam-iconbar{bottom:calc(8 * var(--dp))}
+.apk-launcher .gbcam-popup{bottom:calc(114.5 * var(--dp))}
+.apk-launcher .gbcam-triangle{bottom:calc(102.5 * var(--dp))}
 /* Launcher APK on a tall phone: the viewfinder reaches down to the camera's icon strip (no black band under it). */
-.apk-launcher .screen .gbcam-preview{aspect-ratio:auto;height:calc(100% - 40 * var(--dp));max-height:none}
+.apk-launcher .screen .gbcam-preview{aspect-ratio:auto;height:calc(100% - 48 * var(--dp));max-height:none}
 /* …and with no frame lines around it: the picture runs edge to edge, from the status bar to the icon strip. */
 .apk-launcher .gbcam-frame{top:0}
-.apk-launcher .screen .gbcam-preview{border-image:none;border:0;padding:0;background:none;height:calc(100% - 40 * var(--dp))}
+.apk-launcher .screen .gbcam-preview{border-image:none;border:0;padding:0;background:none;height:calc(100% - 48 * var(--dp))}
 .apk-launcher .gbcam-scene{inset:0}
 
-/* Launcher APK: the app drawer only scrolls, natively, under the finger. */
-.apk-launcher #viewport>.drawer-view{touch-action:pan-y}
-.apk-launcher .gbl-allapps-grid{overflow-y:auto!important;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+/* Launcher APK: the app drawer only scrolls under the finger (simulator.js moves it; no sideways swipe, no fling). */
+.apk-launcher #viewport>.drawer-view{touch-action:none}
+.apk-launcher .gbl-allapps-grid{overflow-y:auto!important;touch-action:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .apk-launcher .gbl-allapps-grid::-webkit-scrollbar{display:none}
 /* Launcher APK: Voice Search's "Speak now" box sits in the middle of the screen, its hint under it. */
 .apk-launcher .vs{justify-content:center;padding-top:0;padding-bottom:calc(36 * var(--dp))}
+
+/* The trash can while dragging: bigger, still square, kept inside the 70 dp delete zone. */
+.gbl .drop-target-bar.gbl-delete{padding-top:calc(8 * var(--dp))}
+/* Home screen tips: the grid (Launcher) icon sits a little higher in the bubble. */
+.gbtips-callout{align-self:flex-start;margin-top:calc(-2 * var(--dp))}
+/* Pressed text turns black: options menu items, dialog and list rows, buttons, and the app drawer's labels. */
+.screen .gbmenu-item:active,.screen .gbmenu-item:active span,.screen .gbmenu-item:active b,
+.screen .gbdlg-item:active,.screen .gbdlg-item:active *,.screen .gbdlg-button:active,
+.screen #viewport button:not(.launcher-icon):active,.screen #viewport button:not(.launcher-icon):active span,.screen #viewport button:not(.launcher-icon):active small,.screen #viewport button:not(.launcher-icon):active strong,
+.screen #viewport [role="button"]:active,.screen #viewport [role="button"]:active span,.screen #viewport [role="button"]:active small,.screen #viewport [role="button"]:active strong,
+.screen #viewport a:active,
+.gbl-allapps-grid .launcher-icon:active span:last-child,.gbfolder-grid .launcher-icon:active span:last-child,
+.screen .gb-pressed-text,.screen .gb-pressed-text span,.screen .gb-pressed-text small,.screen .gb-pressed-text strong{color:#000!important;text-shadow:none!important}
+/* Search options: the current corpus is not orange by itself; a cell is orange only while it is touched. */
+.screen .gbqs-cell.current:not(:active):not(.gb-orange){background:none}

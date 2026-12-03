@@ -100,6 +100,15 @@ public class MainActivity extends Activity {
     private static final int VOICE_PERMISSION_REQUEST = 19;
     private static final int GEO_PERMISSION_REQUEST = 21;
     private static final int SMS_PERMISSION_REQUEST = 23;
+    private static final int PHONE_DATA_REQUEST = 25;
+    private static final int SEND_SMS_REQUEST = 27;
+    private static final int STORAGE_REQUEST = 29;
+    private static final String SMS_SENT = "net.gingerbread.launcher.SMS_SENT";
+    // Texts waiting for Android's "Send SMS" permission prompt: {address, body, token}.
+    private final java.util.List<String[]> pendingSms = new java.util.ArrayList<>();
+    // A Browser download waiting for the storage permission prompt (Android 9 and older): url, agent, disposition, mime.
+    private String[] pendingDownload;
+    private BroadcastReceiver downloadReceiver, smsSentReceiver;
     // The simulator page and, laid over it where the page asks, the real web view of the Browser and Maps (real-frame.js).
     private android.widget.FrameLayout stage;
     private WebView realWeb;
@@ -243,6 +252,7 @@ public class MainActivity extends Activity {
         CallService.sink = this::onCallReport;
         offerDefaults();
         watchPhone();
+        watchDownloadsAndSms();
 
         IntentFilter filter = new IntentFilter();
         filter.addAction(Intent.ACTION_PACKAGE_ADDED);
@@ -1125,6 +1135,28 @@ public class MainActivity extends Activity {
             tellPageInbox();
             return;
         }
+        if (requestCode == PHONE_DATA_REQUEST) {
+            if (web != null) web.evaluateJavascript("window.gbRealPhoneChanged && window.gbRealPhoneChanged()", null);
+            return;
+        }
+        if (requestCode == SEND_SMS_REQUEST) {
+            boolean ok = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+            java.util.List<String[]> waiting = new java.util.ArrayList<>(pendingSms);
+            pendingSms.clear();
+            for (String[] sms : waiting) {
+                if (ok) sendSmsNow(sms[0], sms[1], sms[2]);
+                else tellPageSms(sms[2], "failed");
+            }
+            return;
+        }
+        if (requestCode == STORAGE_REQUEST) {
+            String[] d = pendingDownload;
+            pendingDownload = null;
+            if (d == null) return;
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) startDownload(d[0], d[1], d[2], d[3]);
+            else Toast.makeText(this, "Storage permission is needed to download files", Toast.LENGTH_LONG).show();
+            return;
+        }
         if (requestCode == VOICE_PERMISSION_REQUEST) {
             String language = pendingVoiceLanguage;
             pendingVoiceLanguage = null;
@@ -1372,6 +1404,8 @@ public class MainActivity extends Activity {
             ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
             try { if (cm != null) cm.unregisterNetworkCallback(wifiCallback); } catch (RuntimeException ignored) { }
         }
+        try { if (downloadReceiver != null) unregisterReceiver(downloadReceiver); } catch (RuntimeException ignored) { }
+        try { if (smsSentReceiver != null) unregisterReceiver(smsSentReceiver); } catch (RuntimeException ignored) { }
         if (web != null) web.destroy();
         super.onDestroy();
     }
@@ -1444,7 +1478,7 @@ public class MainActivity extends Activity {
                 requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, GEO_PERMISSION_REQUEST);
             }
         });
-        realWeb.setDownloadListener((url, agent, disposition, mime, length) -> startSafely(new Intent(Intent.ACTION_VIEW, Uri.parse(url))));
+        realWeb.setDownloadListener((url, agent, disposition, mime, length) -> startDownload(url, agent, disposition, mime));
         realWeb.setVisibility(View.INVISIBLE);
         stage.addView(realWeb, new android.widget.FrameLayout.LayoutParams(1, 1));
     }
@@ -1505,6 +1539,186 @@ public class MainActivity extends Activity {
             if (c != null && c.moveToFirst()) return c.getString(0) == null ? "" : c.getString(0);
         } catch (Exception ignored) { }
         return "";
+    }
+
+    // ---- Real downloads, contacts, call log and text messages -----------------------------------------------------------
+    private void watchDownloadsAndSms() {
+        downloadReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                long id = intent.getLongExtra(android.app.DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+                if (!ourDownloads().contains(String.valueOf(id))) return;
+                tellPageDownloads(id);
+            }
+        };
+        smsSentReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                String token = intent.getStringExtra("token");
+                tellPageSms(token, getResultCode() == Activity.RESULT_OK ? "sent" : "failed");
+                keys.postDelayed(MainActivity.this::tellPageInbox, 800);
+            }
+        };
+        IntentFilter dl = new IntentFilter(android.app.DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+        IntentFilter sent = new IntentFilter(SMS_SENT);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(downloadReceiver, dl, Context.RECEIVER_EXPORTED);
+            registerReceiver(smsSentReceiver, sent, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(downloadReceiver, dl);
+            registerReceiver(smsSentReceiver, sent);
+        }
+    }
+
+    private java.util.Set<String> ourDownloads() {
+        return new java.util.HashSet<>(getSharedPreferences("launcher", MODE_PRIVATE).getStringSet("downloads", new java.util.HashSet<>()));
+    }
+
+    private void saveDownloads(java.util.Set<String> ids) {
+        getSharedPreferences("launcher", MODE_PRIVATE).edit().putStringSet("downloads", ids).apply();
+    }
+
+    // A file the Browser's page asked to download: Android's download manager saves it to Download/, with its own
+    // notification, and the Gingerbread Downloads app lists it.
+    private void startDownload(String url, String agent, String disposition, String mime) {
+        if (url == null || !(url.startsWith("http://") || url.startsWith("https://"))) {
+            Toast.makeText(this, "This file cannot be downloaded", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (Build.VERSION.SDK_INT <= 28 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            pendingDownload = new String[]{url, agent, disposition, mime};
+            requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, STORAGE_REQUEST);
+            return;
+        }
+        try {
+            String name = android.webkit.URLUtil.guessFileName(url, disposition, mime);
+            android.app.DownloadManager.Request request = new android.app.DownloadManager.Request(Uri.parse(url));
+            if (mime != null && !mime.isEmpty()) request.setMimeType(mime);
+            String cookies = android.webkit.CookieManager.getInstance().getCookie(url);
+            if (cookies != null) request.addRequestHeader("Cookie", cookies);
+            if (agent != null) request.addRequestHeader("User-Agent", agent);
+            request.setTitle(name);
+            request.setDescription(Uri.parse(url).getHost());
+            request.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name);
+            if (Build.VERSION.SDK_INT < 29) request.allowScanningByMediaScanner();
+            android.app.DownloadManager dm = (android.app.DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            long id = dm.enqueue(request);
+            java.util.Set<String> ids = ourDownloads();
+            ids.add(String.valueOf(id));
+            saveDownloads(ids);
+            getSharedPreferences("launcher", MODE_PRIVATE).edit().putString("download-url-" + id, url).apply();
+            Toast.makeText(this, "Starting download…", Toast.LENGTH_SHORT).show();
+            tellPageDownloads(-1);
+        } catch (Exception e) {
+            Toast.makeText(this, "Download failed", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void tellPageDownloads(long finished) {
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.gbRealDownloads && window.gbRealDownloads(" + finished + ")", null); });
+    }
+
+    // The launcher's downloads, newest first: id, title, domain (or address), size, status, mime, time.
+    private String downloadsJson() {
+        JSONArray list = new JSONArray();
+        java.util.Set<String> ids = ourDownloads();
+        if (ids.isEmpty()) return "[]";
+        long[] arr = new long[ids.size()];
+        int i = 0;
+        for (String id : ids) { try { arr[i++] = Long.parseLong(id); } catch (NumberFormatException ignored) { } }
+        android.app.DownloadManager dm = (android.app.DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+        java.util.Set<String> alive = new java.util.HashSet<>();
+        try (android.database.Cursor c = dm.query(new android.app.DownloadManager.Query().setFilterById(java.util.Arrays.copyOf(arr, i)))) {
+            while (c != null && c.moveToNext()) {
+                long id = c.getLong(c.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_ID));
+                int status = c.getInt(c.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_STATUS));
+                String state = status == android.app.DownloadManager.STATUS_SUCCESSFUL ? "success" : status == android.app.DownloadManager.STATUS_FAILED ? "failed"
+                        : status == android.app.DownloadManager.STATUS_RUNNING ? "running" : "queued";
+                String uri = c.getString(c.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_URI));
+                String host = uri == null ? "" : Uri.parse(uri).getHost();
+                long total = c.getLong(c.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                long done = c.getLong(c.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                list.put(new JSONObject().put("id", id).put("title", c.getString(c.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_TITLE)))
+                        .put("domain", host == null ? "" : host).put("size", Math.max(total, done)).put("done", done).put("status", state)
+                        .put("mime", c.getString(c.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_MEDIA_TYPE)))
+                        .put("time", c.getLong(c.getColumnIndexOrThrow(android.app.DownloadManager.COLUMN_LAST_MODIFIED_TIMESTAMP))));
+                alive.add(String.valueOf(id));
+            }
+        } catch (Exception ignored) { }
+        if (alive.size() != ids.size()) saveDownloads(alive);   // removed in Android's own Downloads
+        return list.toString();
+    }
+
+    private void openDownload(long id) {
+        android.app.DownloadManager dm = (android.app.DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+        Uri uri = dm.getUriForDownloadedFile(id);
+        if (uri == null) { Toast.makeText(this, "The file is not available", Toast.LENGTH_SHORT).show(); return; }
+        String mime = dm.getMimeTypeForDownloadedFile(id);
+        Intent view = new Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime == null ? "*/*" : mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try { startActivity(view); } catch (ActivityNotFoundException e) { Toast.makeText(this, "No app can open this file", Toast.LENGTH_SHORT).show(); }
+    }
+
+    // The phone's contacts with a number: id, name, number, starred.
+    private String contactsJson() {
+        if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return "[]";
+        JSONArray list = new JSONArray();
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        try (android.database.Cursor c = getContentResolver().query(android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                new String[]{android.provider.ContactsContract.CommonDataKinds.Phone.CONTACT_ID, android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                        android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER, android.provider.ContactsContract.CommonDataKinds.Phone.STARRED,
+                        android.provider.ContactsContract.CommonDataKinds.Phone.IS_SUPER_PRIMARY},
+                null, null, android.provider.ContactsContract.CommonDataKinds.Phone.IS_SUPER_PRIMARY + " DESC")) {
+            while (c != null && c.moveToNext() && list.length() < 3000) {
+                long id = c.getLong(0);
+                if (!seen.add(id)) continue;
+                String number = c.getString(2);
+                if (number == null || number.trim().isEmpty()) { seen.remove(id); continue; }
+                list.put(new JSONObject().put("id", id).put("name", c.getString(1) == null ? number : c.getString(1)).put("phone", number).put("starred", c.getInt(3) == 1));
+            }
+        } catch (Exception ignored) { }
+        return list.toString();
+    }
+
+    // The phone's call log, newest first: number, name, type (incoming / outgoing / missed), date, duration (s).
+    private String callLogJson() {
+        if (checkSelfPermission(Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) return "[]";
+        JSONArray list = new JSONArray();
+        try (android.database.Cursor c = getContentResolver().query(android.provider.CallLog.Calls.CONTENT_URI,
+                new String[]{android.provider.CallLog.Calls._ID, android.provider.CallLog.Calls.NUMBER, android.provider.CallLog.Calls.CACHED_NAME,
+                        android.provider.CallLog.Calls.TYPE, android.provider.CallLog.Calls.DATE, android.provider.CallLog.Calls.DURATION},
+                null, null, android.provider.CallLog.Calls.DATE + " DESC")) {
+            while (c != null && c.moveToNext() && list.length() < 300) {
+                int t = c.getInt(3);
+                String type = t == android.provider.CallLog.Calls.OUTGOING_TYPE ? "outgoing" : t == android.provider.CallLog.Calls.INCOMING_TYPE ? "incoming" : "missed";
+                list.put(new JSONObject().put("id", c.getLong(0)).put("number", c.getString(1) == null ? "" : c.getString(1)).put("name", c.getString(2) == null ? "" : c.getString(2))
+                        .put("type", type).put("date", c.getLong(4)).put("duration", c.getLong(5)));
+            }
+        } catch (Exception ignored) { }
+        return list.toString();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void sendSmsNow(String address, String body, String token) {
+        try {
+            android.telephony.SmsManager sms = Build.VERSION.SDK_INT >= 31 ? getSystemService(android.telephony.SmsManager.class) : android.telephony.SmsManager.getDefault();
+            java.util.ArrayList<String> parts = sms.divideMessage(body);
+            java.util.ArrayList<android.app.PendingIntent> sent = new java.util.ArrayList<>();
+            for (int i = 0; i < parts.size(); i++) {
+                Intent done = new Intent(SMS_SENT).setPackage(getPackageName()).putExtra("token", token);
+                // Only the last part reports back, so one message gives one answer.
+                sent.add(i == parts.size() - 1 ? android.app.PendingIntent.getBroadcast(this, (int) (System.nanoTime() & 0x7fffffff), done,
+                        android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT) : null);
+            }
+            if (parts.size() > 1) sms.sendMultipartTextMessage(address, null, parts, sent, null);
+            else sms.sendTextMessage(address, null, body, sent.get(0), null);
+        } catch (Exception e) {
+            tellPageSms(token, "failed");
+        }
+    }
+
+    private void tellPageSms(String token, String state) {
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.gbRealSmsState && window.gbRealSmsState(" + JSONObject.quote(token == null ? "" : token) + "," + JSONObject.quote(state) + ")", null); });
     }
 
     // ---- Voice Search -------------------------------------------------------------------------------------------------
@@ -1967,6 +2181,76 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String emails() {
             return NotifyService.emailHistory(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String downloads() {
+            return downloadsJson();
+        }
+
+        @JavascriptInterface
+        public void openDownload(String id) {
+            runOnUiThread(() -> { try { MainActivity.this.openDownload(Long.parseLong(id)); } catch (NumberFormatException ignored) { } });
+        }
+
+        @JavascriptInterface
+        public void removeDownloads(String idsCsv) {
+            android.app.DownloadManager dm = (android.app.DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            java.util.Set<String> ids = ourDownloads();
+            for (String id : (idsCsv == null ? "" : idsCsv).split(",")) {
+                try { dm.remove(Long.parseLong(id.trim())); ids.remove(id.trim()); } catch (Exception ignored) { }
+            }
+            saveDownloads(ids);
+        }
+
+        @JavascriptInterface
+        public void retryDownload(String id) {
+            String url = getSharedPreferences("launcher", MODE_PRIVATE).getString("download-url-" + id, null);
+            removeDownloads(id);
+            if (url != null) runOnUiThread(() -> startDownload(url, null, null, null));
+        }
+
+        // A link the simulator's own pages want saved (the Browser's "Save link").
+        @JavascriptInterface
+        public void download(String url) {
+            runOnUiThread(() -> startDownload(url, null, null, null));
+        }
+
+        @JavascriptInterface
+        public boolean phoneDataAccess() {
+            return checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
+                    && checkSelfPermission(Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED;
+        }
+
+        @JavascriptInterface
+        public void askPhoneData() {
+            runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.READ_CONTACTS, Manifest.permission.READ_CALL_LOG, Manifest.permission.CALL_PHONE}, PHONE_DATA_REQUEST));
+        }
+
+        @JavascriptInterface
+        public String contacts() {
+            return contactsJson();
+        }
+
+        @JavascriptInterface
+        public String callLog() {
+            return callLogJson();
+        }
+
+        // A text sent from Gingerbread Messaging: 'sending' (the answer comes through window.gbRealSmsState), or
+        // 'asking' while Android asks for the Send SMS permission.
+        @JavascriptInterface
+        public String smsSend(String address, String body, String token) {
+            if (address == null || address.trim().isEmpty() || body == null || body.isEmpty()) return "no";
+            if (checkSelfPermission(Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+                runOnUiThread(() -> {
+                    pendingSms.add(new String[]{address, body, token});
+                    if (pendingSms.size() == 1) requestPermissions(new String[]{Manifest.permission.SEND_SMS, Manifest.permission.READ_SMS, Manifest.permission.READ_CONTACTS}, SEND_SMS_REQUEST);
+                });
+                return "asking";
+            }
+            runOnUiThread(() -> sendSmsNow(address, body, token));
+            return "sending";
         }
 
         @JavascriptInterface

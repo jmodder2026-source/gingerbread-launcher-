@@ -476,11 +476,26 @@
   // PreferenceActivity keeps its list position while a preference changes.
   function gbPrefRender() { const y = viewport.querySelector('.gbset-list')?.scrollTop || 0; render(); const list = viewport.querySelector('.gbset-list'); if (list) list.scrollTop = y; }
   // DownloadList: data.downloads (seeded on first use), the sort order and the selection live in ui.gbdl.
-  function gbDlContext() {
-    data.downloads ||= GBDownloads.seed(Date.now());
-    const d = ui.gbdl ||= {selected: [], bySize: false, expanded: null};
-    return {lang: i18n.language, locale: i18n.locale(), now: Date.now(), hour24: !!data.settings.hour24, downloads: data.downloads, selected: d.selected, bySize: d.bySize, expanded: d.expanded};
+  // Launcher APK: the Browser's real downloads (Android's download manager) instead of the sample list.
+  function realDownloads() {
+    if (!window.GBRealPhone?.active) return null;
+    const kind = mime => /^image\//.test(mime || '') ? 'image' : /^audio\//.test(mime || '') ? 'audio' : 'other';
+    return GBRealPhone.downloads().map(d => ({id: Number(d.id), title: d.title, domain: d.domain, size: Number(d.size) || 0, status: d.status, kind: kind(d.mime), time: Number(d.time) || Date.now(), real: true}));
   }
+  const dlList = () => realDownloads() || (data.downloads ||= GBDownloads.seed(Date.now()));
+  function gbDlContext() {
+    const list = dlList();
+    const d = ui.gbdl ||= {selected: [], bySize: false, expanded: null};
+    return {lang: i18n.language, locale: i18n.locale(), now: Date.now(), hour24: !!data.settings.hour24, downloads: list, selected: d.selected, bySize: d.bySize, expanded: d.expanded};
+  }
+  // A real download started or finished: the list redraws, and a finished one is announced in the shade.
+  let dlTimer = 0;
+  window.GBRealPhone?.on('downloads', finished => {
+    if (finished > 0) { const d = (realDownloads() || []).find(x => x.id === finished); if (d) addNotification(d.title, d.status === 'success' ? 'Download complete.' : 'Download unsuccessful.'); }
+    if (ui.view === 'downloads') render();
+    clearInterval(dlTimer);
+    dlTimer = setInterval(() => { if (ui.view !== 'downloads') return; const list = realDownloads() || []; render(); if (!list.some(d => d.status === 'running' || d.status === 'queued')) clearInterval(dlTimer); }, 1000);
+  });
   // Window transitions: the outgoing view is kept in a temporary layer while both animate.
   let lastScene = null, pendingNav = '', activeTransition = null;
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -809,8 +824,9 @@
         const k = key(m);
         if (!people.has(k)) people.set(k, {id: Number('9' + (k.replace(/\D/g, '') || String(people.size)).slice(-8).padStart(8, '0')), name: m.name || m.address, phone: m.address, real: true});
       }
-      data.contacts = [...data.contacts.filter(c => !c.real), ...people.values()];
-      data.messages = [...data.messages.filter(m => !m.real && m.id > 3), ...sms.slice().reverse().map(m => ({id: 7e9 + Number(m.id), contact: people.get(key(m)).id, body: m.body, mine: m.type === 2,
+      const kept = data.contacts.filter(c => !c.real || c.book);
+      data.contacts = [...kept, ...[...people.values()].filter(p => !kept.some(c => c.id === p.id))];
+      data.messages = [...data.messages.filter(m => (!m.real || m.failed || m.sending) && m.id > 3), ...sms.slice().reverse().map(m => ({id: 7e9 + Number(m.id), contact: people.get(key(m)).id, body: m.body, mine: m.type === 2,
         time: fmt(m.date), timestamp: m.date, read: !!m.read || m.type === 2, real: true}))];
     }
     const mails = I.emails();
@@ -824,8 +840,36 @@
         time: fmt(m.when), created: m.when, folder: 'Inbox', read: wasRead.has(`real-${m.key}`), starred: false, real: true})), ...data.mailbox.filter(m => !m.real && !String(m.id).startsWith('inbox-'))];
     }
   }
+  // Launcher APK: the phone's own contacts and call log in Phone, Contacts and Messaging (the sample people go once
+  // the phone's address book is in; people added here stay). Clearing the call log hides the calls made before it.
+  let realPhoneStamp = '';
+  function syncRealPhone(force) {
+    const P = window.GBRealPhone;
+    if (!P?.active || !P.allowed()) return false;
+    const book = P.contacts(), log = P.callLog();
+    const stamp = `${book.length}:${book[0]?.id || ''}:${book[book.length - 1]?.id || ''}|${log.length}:${log[0]?.id || ''}|${data.realLogCleared || 0}`;
+    if (!force && stamp === realPhoneStamp) return false;
+    realPhoneStamp = stamp;
+    if (book.length) {
+      const seen = new Set(), people = [];
+      for (const c of book) { const pid = P.idFor(c.phone); if (seen.has(pid)) continue; seen.add(pid); people.push({id: pid, name: c.name || c.phone, phone: c.phone, email: '', favorite: !!c.starred, real: true, book: true}); }
+      data.contacts = [...data.contacts.filter(c => c.real ? !c.book && !seen.has(c.id) : c.id > 4), ...people].sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    }
+    const cleared = data.realLogCleared || 0;
+    data.callHistory = log.filter(c => Number(c.date) > cleared).reverse().map(c => ({number: c.number, time: Number(c.date), duration: Number(c.duration) || 0, connected: c.type !== 'missed', type: c.type, real: true})).slice(-200);
+    save();
+    return true;
+  }
+  window.GBRealPhone?.on('phone', () => { if (syncRealPhone(true) && ['phone', 'people', 'messaging'].includes(ui.view)) render(); });
+  window.GBRealPhone?.on('sms', (token, state) => {
+    const m = data.messages.find(x => x.smsToken === token); if (!m) return;
+    m.sending = false;
+    if (state === 'failed') { m.failed = true; toast('Message not sent'); addNotification('Message not sent', m.body); }
+    save(); if (ui.view === 'messaging') render();
+  });
   window.addEventListener('gb-real-inbox', () => { syncRealInbox(); if (['messaging', 'gmail', 'email'].includes(ui.view)) render(); });
   function openApp(app, resume = false) {
+    if (['phone', 'people', 'messaging'].includes(app) && window.GBRealPhone?.active) { window.GBRealPhone.askOnce(); syncRealPhone(); }
     if (['messaging', 'gmail', 'email'].includes(app) && window.GBRealInbox) { if (app === 'messaging') window.GBRealInbox.askOnce(); syncRealInbox(true); }
     if(ui.locked)return;
     if (GBRealApps.isReal(app)) { ui.overlay = ''; renderOverlay(); GBRealApps.launch(app); return; }
@@ -964,7 +1008,7 @@
     if (ui.overlay === 'gb-dialog-share') return {title: GBBrowser.text(i18n.language, 'choosertitle_sharevia'), items: [['email', 'Email'], ['messaging', 'Messaging']].map(([id, name]) => ({action: 'gbbr-share-to', id, title: i18n.t(name), icon: `${id}.png`}))};
     if (ui.overlay === 'gb-dialog-emsetup') return GBEmail.setupDialog(ui.gbEmSetupDialog, i18n.language);
     if (ui.overlay === 'gb-dialog-pref') return GBPrefs.dialog(gbPrefsContext(), ui.gbPrefDialog) || {title: '', items: []};
-    if (ui.overlay === 'gb-dialog-dl') return GBDownloads.dialog(data.downloads?.find(d => d.id === ui.gbdlDialog), i18n.language) || {title: '', items: []};
+    if (ui.overlay === 'gb-dialog-dl') return GBDownloads.dialog(dlList().find(d => d.id === ui.gbdlDialog), i18n.language) || {title: '', items: []};
     if (ui.overlay === 'gb-dialog-qsb-clear') return GBSearch.clearDialog(i18n.language);
     if (ui.overlay === 'gb-dialog-gbmk') return GBMarket.dialog(ui.gbmkDialog, gbMarketContext()) || {title: '', items: []};
     if (ui.overlay === 'gb-dialog-clearlog') return {title: GBPhone.text(i18n.language, 'clearCallLogConfirmation_title'), icon: 'ic_dialog_alert', message: GBPhone.text(i18n.language, 'clearCallLogConfirmation'), buttons: [{action: 'gbp-clear-log-ok', title: GBSettings.text(i18n.language, 'fw_ok')}, {action: 'close-overlay', title: GBSettings.text(i18n.language, 'fw_cancel')}]};
@@ -1257,6 +1301,8 @@
   function browserLink(url, title, subtitle = '') { return `<div class="web-result"><a href="#" data-action="browser-link" data-url="${safe(url)}"><strong>${safe(title)}</strong></a><small>${safe(url)}</small><p>${safe(subtitle)}</p></div>`; }
   function renderWebsite(url) {
     if (/^https?:\/\//i.test(url) && window.RealFrame) return `<div class="rf-embed" data-url="${safe(url)}"></div>`;
+    // Real browser on: the Browser's Google start page is the real one.
+    if (url === 'www.google.com' && window.RealFrame && window.RealWeb?.browserOn()) return `<div class="rf-embed" data-url="https://www.google.com/"></div>`;
     if (url === 'www.google.com') return `<div class="google-logo"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></div><form class="search-form" data-form="web-search"><input name="query" aria-label="Search the web" placeholder="Search the web" required><button type="submit">Search</button></form><div class="browser-tiles">${[['www.android.com','Android'],['en.wikipedia.org/wiki/Android','Wikipedia'],['news.example','News'],['retro.example','2011 Web']].map(item => `<button data-action="browser-link" data-url="${item[0]}">${item[1]}</button>`).join('')}</div><p style="font-size:calc(12.7537 * var(--dp));color:#888;margin-top:calc(27.8261 * var(--dp))">Offline demo pages · 2011</p>`;
     if (url.startsWith('search:')) {
       const term = url.slice(7);
@@ -1659,6 +1705,18 @@
   function sendMessage(id, body, attachment) {
     if (!body && !attachment) return;
     const to = contact(id);
+    // Launcher APK: a real text message to a real number (a phone contact, a conversation or a typed number).
+    const realPhone = window.GBRealPhone?.active ? (to?.real ? to.phone : String(id).startsWith('tel:') ? String(id).slice(4) : null) : null;
+    if (realPhone && body && !attachment) {
+      const cid = to?.real ? to.id : GBRealPhone.idFor(realPhone);
+      if (!contact(cid)) data.contacts.push({id: cid, name: realPhone, phone: realPhone, real: true});
+      const sent = GBRealPhone.send(realPhone, body);
+      if (sent.state === 'no') { toast('Message not sent'); return; }
+      data.messages.push({id: Date.now(), contact: cid, body, mine: true, time: clock(), timestamp: Date.now(), read: true, real: true, sending: true, smsToken: sent.token});
+      ui.gbMmsSubject = false;
+      delete data.messageDrafts?.[ICSMessaging.draftKey(ui)];
+      save(); openMessageThread(cid); return;
+    }
     if (to?.real && window.GBRealInbox) { window.GBRealInbox.reply(to.phone, body); delete data.messageDrafts?.[ICSMessaging.draftKey(ui)]; save(); return; }
     const subject = String(data.messageDrafts?.[ICSMessaging.draftKey(ui)]?.subject || '').trim();
     data.messages.push({ id: Date.now(), contact: id, body, mine: true, time: clock(), timestamp:Date.now(), read:true, ...(attachment ? {attachment:clone(attachment)} : {}), ...(subject ? {subject} : {}) });
@@ -1961,6 +2019,8 @@
       case 'toast': toast(id); break;
       case 'noop': break;
       case 'browser-search': openSearch(''); break;
+      // The widget's G and its little arrow: Quick Search Box opens with the search options (CorpusSelectionDialog).
+      case 'gbqsb-corpus': openSearch(''); ui.qsb.selecting = true; document.activeElement?.blur?.(); render(); break;
       case 'gbqs-corpora': ui.qsb.selecting = !ui.qsb.selecting; render(); break;
       case 'gbpref-open': ui.overlay = ''; ui.gbPrefs = {app: id, view: ui.view}; render(); break;
       case 'gbem-add-account': ui.overlay = ''; ui.gbEmSetup = {email: '', def: false}; render(); viewport.querySelector('.gbem-setup [name=email]')?.focus(); break;
@@ -2007,18 +2067,19 @@
         if (key === 'reset_default_preferences') data.appPrefs[app] = {};
         save(); ui.overlay = ''; gbPrefRender(); break; }
       // DownloadList.handleItemClick: open a finished file with its app, explain a failed or queued one.
-      case 'gbdl-open': { const d = data.downloads?.find(x => x.id === Number(id)); if (!d) break;
+      case 'gbdl-open': { const d = dlList().find(x => x.id === Number(id)); if (!d) break;
+        if (d.real && d.status === 'success') { GBRealPhone.openDownload(d.id); break; }
         if (d.status === 'failed' || d.status === 'queued') { ui.gbdlDialog = d.id; ui.overlay = 'gb-dialog-dl'; renderOverlay(); break; }
         if (d.status !== 'success') break;
         const app = GBDownloads.KINDS[d.kind]?.app; if (app) openApp(app); else toast(GBDownloads.text(i18n.language, 'download_no_application_title')); break; }
       case 'gbdl-select': { const sel = gbDlContext().selected, n = Number(id); ui.gbdl.selected = sel.includes(n) ? sel.filter(x => x !== n) : [...sel, n]; render(); break; }
       case 'gbdl-deselect': ui.gbdl.selected = []; render(); break;
-      case 'gbdl-delete': data.downloads = data.downloads.filter(d => !ui.gbdl.selected.includes(d.id)); ui.gbdl.selected = []; save(); render(); break;
+      case 'gbdl-delete': if (realDownloads()) GBRealPhone.removeDownloads(ui.gbdl.selected); else data.downloads = data.downloads.filter(d => !ui.gbdl.selected.includes(d.id)); ui.gbdl.selected = []; save(); render(); break;
       case 'gbdl-group': { const ctx = gbDlContext(), edges = GBDownloads.bins(ctx.now), present = [...new Set(ctx.downloads.map(d => GBDownloads.binOf(d.time, edges)))].sort(), open = ui.gbdl.expanded || present.slice(0, 1), bin = Number(id); ui.gbdl.expanded = open.includes(bin) ? open.filter(b => b !== bin) : [...open, bin]; render(); break; }
       case 'gbdl-sort': ui.overlay = ''; ui.gbdl.bySize = id === 'size'; render(); break;
-      case 'gbdl-remove': data.downloads = data.downloads.filter(d => d.id !== Number(id)); ui.gbdl.selected = ui.gbdl.selected.filter(x => x !== Number(id)); save(); ui.overlay = ''; render(); break;
+      case 'gbdl-remove': if (realDownloads()) GBRealPhone.removeDownloads([Number(id)]); else data.downloads = data.downloads.filter(d => d.id !== Number(id)); ui.gbdl.selected = ui.gbdl.selected.filter(x => x !== Number(id)); save(); ui.overlay = ''; render(); break;
       // Retry restarts the download: In progress, then Complete.
-      case 'gbdl-retry': { const d = data.downloads.find(x => x.id === Number(id)); ui.overlay = ''; if (d) { d.status = 'running'; d.time = Date.now(); save(); setTimeout(() => { d.status = 'success'; save(); if (ui.view === 'downloads') render(); }, 3000); } render(); break; }
+      case 'gbdl-retry': { if (realDownloads()) { GBRealPhone.retryDownload(id); ui.overlay = ''; render(); break; } const d = data.downloads.find(x => x.id === Number(id)); ui.overlay = ''; if (d) { d.status = 'running'; d.time = Date.now(); save(); setTimeout(() => { d.status = 'success'; save(); if (ui.view === 'downloads') render(); }, 3000); } render(); break; }
       case 'gbqs-corpora-close': ui.qsb.selecting = false; render(); break;
       case 'gbqs-corpus': Object.assign(ui.qsb, {corpus: id || '', selecting: false}); render(); viewport.querySelector('.gbqs-field input')?.focus(); break;
       case 'gbqs-pick': gbSearchLaunch(ui.qsbItems?.[Number(id)]); break;
@@ -2067,7 +2128,7 @@
       case 'gbp-new-contact': ui.overlay = ''; openApp('people'); editPerson(true); break;
       case 'gbp-email': ui.overlay = ''; openApp('email'); break;
       case 'gbp-clear-log': ui.overlay = 'gb-dialog-clearlog'; renderOverlay(); break;
-      case 'gbp-clear-log-ok': data.callHistory = []; ui.overlay = ''; save(); render(); break;
+      case 'gbp-clear-log-ok': if (window.GBRealPhone?.allowed()) data.realLogCleared = Date.now(); data.callHistory = []; ui.overlay = ''; save(); render(); break;
       case 'phone-search': ui.phoneTab = 'favorites'; ui.phoneSearch = ''; ui.overlay = ''; render(); viewport.querySelector('.phone-search input')?.focus(); break;
       case 'phone-menu': ui.overlay = 'phone-menu'; renderOverlay(); break;
       case 'phone-add-contact': openApp('people'); editPerson(true); ui.peopleDraft.phone=ui.dial; render(); break;
@@ -2525,7 +2586,7 @@
       const grid = viewport.querySelector('.home-grid:not([inert])')?.getBoundingClientRect(), size = widgetSize(dragState.widgetType);
       const box = source ? source.getBoundingClientRect() : grid && {width: (grid.width - 12) / 4 * size.width, height: (grid.height - 5) / 4 * size.height};
       if (box) { ghost.classList.add('widget-span-ghost', `widget-${dragState.widgetType}`); ghost.style.width = `${box.width}px`; ghost.style.height = `${box.height}px`; }
-      if (source) { ghost.innerHTML = source.innerHTML; ghost.querySelectorAll('button,[tabindex]').forEach(node => node.setAttribute('tabindex', '-1')); }
+      if (source) { ghost.innerHTML = source.innerHTML; freezeGhost(source, ghost); ghost.querySelectorAll('button,[tabindex]').forEach(node => node.setAttribute('tabindex', '-1')); }
     }
     dragState.ghost = ghost;
     if (!dragState.widgetType && !reducedMotion?.matches) ICSTransitions.play(ghost, ICSTransitions.specs['drag-lift'].enter);
@@ -2533,6 +2594,19 @@
     screen.classList.add('dragging');
     screen.classList.toggle('dragging-from-drawer', dragState.type === 'drawer');
     suppressClickUntil = Date.now() + 500;
+  }
+  /* A moved widget keeps its exact size and look while dragged: its copy leaves the home grid (whose rules sized it),
+     so every part of it takes the sizes, fonts and art the original has on the home screen. */
+  const GHOST_SKIP = /^(visibility|opacity|transition|animation|pointer-events|cursor|will-change)/;
+  const GHOST_ROOT_SKIP = /^(position|left|top|right|bottom|inset|z-index|transform|translate|scale|rotate|margin|filter|width|height|min-|max-|grid-|order|flex$|flex-grow|flex-shrink|flex-basis|align-self|justify-self|place-self)/;
+  function freezeGhost(source, ghost) {
+    try {
+      const copy = (from, to, root) => { const cs = getComputedStyle(from); for (const p of cs) { if (GHOST_SKIP.test(p) || root && GHOST_ROOT_SKIP.test(p)) continue; to.style.setProperty(p, cs.getPropertyValue(p)); } };
+      copy(source, ghost, true);
+      const from = source.querySelectorAll('*'), to = ghost.querySelectorAll('*');
+      if (from.length === to.length) from.forEach((node, i) => copy(node, to[i], false));
+      ghost.style.transform = 'none'; ghost.style.boxSizing = 'border-box';
+    } catch (error) { /* keep the plain copy */ }
   }
   function moveGhost(x, y) {
     if (!dragState) return;
@@ -2933,8 +3007,8 @@
     if (data.settings.showTouches) { const dot = document.createElement('span'); const rect = screen.getBoundingClientRect(); dot.className = 'touch-indicator'; dot.style.left = `${event.clientX - rect.left}px`; dot.style.top = `${event.clientY - rect.top}px`; screen.append(dot); setTimeout(() => dot.remove(), 400); }
     const widgetList = ui.view === 'home' && !ui.overlay ? event.target.closest('.calw-list') : null;
     // The app drawer scrolls under a finger as well as the mouse (its view takes touch-action:none for the swipes).
-    // In the launcher APK a finger scrolls the drawer natively (no slide or fling); the mouse keeps the old path.
-    const drawerGrid = ui.view === 'drawer' && !ui.overlay && !(GBRealApps.active && event.pointerType !== 'mouse') ? event.target.closest('.gbl-allapps-grid') : null;
+    // In the launcher APK the drawer only scrolls: it follows the finger and stops where the finger lifts (no fling).
+    const drawerGrid = ui.view === 'drawer' && !ui.overlay ? event.target.closest('.gbl-allapps-grid') : null;
     if (drawerGrid) stopFling();
     const scrollTarget = widgetList || drawerGrid || (event.pointerType === 'mouse' && !ui.overlay && !event.target.closest('input, select, textarea, .wallpaper-choice')
       ? (ui.view === 'settings' && event.target.closest('.settings-app .app-content') ? event.target.closest('.settings-app') : event.target.closest('.play-content,.mms-scroll,.people-scroll,.browser-page,.web-tabs,.web-library,.gbdc-alarms,.gallery-scroll,.cal-scroll,.music-library-scroll,.email-scroll')) : null);
@@ -3116,7 +3190,7 @@
       lockRelease(active);
       pointerStart = null; return;
     }
-    if (pointerStart.scrolling) { screen.classList.remove('settings-scrolling'); suppressClickUntil = Date.now() + 350; if (pointerStart.scrollTarget.classList.contains('gbl-allapps-grid')) startFling(pointerStart.scrollTarget); pointerStart = null; return; }
+    if (pointerStart.scrolling) { screen.classList.remove('settings-scrolling'); suppressClickUntil = Date.now() + 350; if (pointerStart.scrollTarget.classList.contains('gbl-allapps-grid') && !GBRealApps.active) startFling(pointerStart.scrollTarget); pointerStart = null; return; }
     if (pointerStart.swiping || pointerStart.pageSwipeEligible && !dragState && Math.abs(dx) > dp(52) && Math.abs(dx) > Math.abs(dy) && (!pointerStart.source || pointerStart.source.type === 'home' && performance.now() - pointerStart.downTime < 260)) {
       finishHomePage(dx); pointerStart = null; return;
     }

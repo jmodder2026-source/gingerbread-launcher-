@@ -14,6 +14,10 @@
     <!-- Status bar: Call forwarding is on (asked together with the SMS permission). -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Phone: the Gingerbread call log shows the phone's real calls. -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <!-- Messaging: Send in the Gingerbread Messaging app sends a real text message. -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
     <!-- Launcher settings > Uninstall launcher opens Android's own uninstall prompt. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- The status bar's Wi-Fi icon shows only while the phone is connected to Wi-Fi. -->

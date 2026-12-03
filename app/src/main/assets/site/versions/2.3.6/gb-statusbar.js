@@ -170,6 +170,27 @@
     const off = () => { setTimeout(() => el.classList.remove('gb-press'), 120); window.removeEventListener('pointerup', off, true); window.removeEventListener('pointercancel', off, true); };
     window.addEventListener('pointerup', off, true); window.addEventListener('pointercancel', off, true);
   }, true);
+  // The Google search widget's box, G button and mic: orange from the moment the finger touches them (the phone's
+  // WebView does not always show :active for a short tap).
+  document.addEventListener('pointerdown', event => {
+    const el = event.target.closest?.('.gbqsb-field, .gbqsb-corpus, .gbqsb-voice');
+    if (!el) return;
+    el.classList.add('gb-orange');
+    const off = () => { setTimeout(() => { if (!el.dataset.pressPass) el.classList.remove('gb-orange'); }, 450); window.removeEventListener('pointerup', off, true); window.removeEventListener('pointercancel', off, true); };
+    window.addEventListener('pointerup', off, true); window.addEventListener('pointercancel', off, true);
+  }, true);
+  // Pressed text turns black (menus, buttons, list rows, the app drawer's labels) while the finger is on it.
+  const PRESS_TEXT = '.gbmenu-item, .gbdlg-item, .gbdlg-button, .gbl-allapps-grid .launcher-icon, .gbfolder-grid .launcher-icon, #viewport button:not(.launcher-icon), #viewport [role="button"], #viewport a';
+  document.addEventListener('pointerdown', event => {
+    const el = event.target.closest?.(PRESS_TEXT);
+    if (!el || !el.closest('.screen')) return;
+    el.classList.add('gb-pressed-text');
+    const x = event.clientX, y = event.clientY;
+    const done = () => { el.classList.remove('gb-pressed-text'); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', done, true); window.removeEventListener('pointermove', move, true); };
+    const up = () => setTimeout(done, 90);
+    const move = e => { if (Math.abs(e.clientX - x) > 12 || Math.abs(e.clientY - y) > 12) done(); };
+    window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', done, true); window.addEventListener('pointermove', move, true);
+  }, true);
   // Load the orange images now, so the first press is orange at once instead of after the screen has changed.
   for (const name of ['gb-qsb-textfield_search_empty_pressed', 'gb-qsb-corpus_indicator_bg_pressed', 'gb-qsb-btn_search_dialog_voice_pressed', 'gb-qsb-corpus_grid_item_bg_pressed', 'gb-qsb-textfield_search_empty_selected', 'gb-qsb-textfield_search_pressed', 'gb-btn_search_dialog_pressed']) new Image().src = `assets/${name}.png`;
   document.addEventListener('click', event => {

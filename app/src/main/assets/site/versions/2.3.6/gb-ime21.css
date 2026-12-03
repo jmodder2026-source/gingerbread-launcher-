@@ -1,0 +1,34 @@
+/* Launcher APK: Android 2.1's keyboard (../2.1/ec-ime.css and its nine-patches from ../2.1/ec-ninepatch.css) for
+   gb-ime21.js. */
+.ime21 .ec-bg,.ime21-preview .ec-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.ime21.ecime{position:absolute;left:0;right:0;bottom:0;z-index:30;touch-action:none;user-select:none}
+.ime21.ecime[hidden]{display:none}
+.ime21 .ecime-keys{position:relative}
+.ime21 .ecime-row{position:relative;z-index:1;display:flex;height:calc(54 * var(--dp))}
+.ime21 .ecime-key{position:relative;flex:none;height:100%;border:0;padding:0;background:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:calc(22 * var(--dp));text-shadow:0 0 calc(2.75 * var(--dp)) #000000bb}
+.ime21 .ecime-key.small{font-size:calc(14 * var(--dp));font-weight:700}
+.ime21 .ecime-key>span,.ime21 .ecime-key>img{position:relative;z-index:1}
+.ime21 .ecime-key>img{width:calc(36 * var(--dp));height:calc(34 * var(--dp))}
+.ime21 .ecime-key .ec-pressed{opacity:0}
+.ime21 .ecime-key.down .ec-pressed{opacity:1}
+.ime21-preview{position:absolute;z-index:31;height:calc(80 * var(--dp));min-width:calc(32 * var(--dp));display:flex;align-items:center;justify-content:center;color:#000;font-size:calc(40 * var(--dp));pointer-events:none}
+.ime21-preview span{position:relative;z-index:1}
+.ime21-preview[hidden]{display:none}
+.np-lk-btn_keyboard_key_normal{box-sizing:border-box;border-style:solid;border-color:transparent;border-width:calc(26.6667 * var(--dp)) calc(15.3333 * var(--dp)) calc(16.6667 * var(--dp)) calc(16 * var(--dp));border-image:url('../2.1/assets/lk-btn_keyboard_key_normal.9.png') 40 23 25 24 fill / calc(26.6667 * var(--dp)) calc(15.3333 * var(--dp)) calc(16.6667 * var(--dp)) calc(16 * var(--dp)) stretch;padding:0 0 0 0}
+.npp-lk-btn_keyboard_key_normal{padding:calc(6 * var(--dp)) calc(4 * var(--dp)) calc(4 * var(--dp)) calc(4 * var(--dp))}
+.np-lk-btn_keyboard_key_pressed{box-sizing:border-box;border-style:solid;border-color:transparent;border-width:calc(26.6667 * var(--dp)) calc(15.3333 * var(--dp)) calc(16.6667 * var(--dp)) calc(16 * var(--dp));border-image:url('../2.1/assets/lk-btn_keyboard_key_pressed.9.png') 40 23 25 24 fill / calc(26.6667 * var(--dp)) calc(15.3333 * var(--dp)) calc(16.6667 * var(--dp)) calc(16 * var(--dp)) stretch;padding:0 0 0 0}
+.npp-lk-btn_keyboard_key_pressed{padding:calc(6 * var(--dp)) calc(4 * var(--dp)) calc(4 * var(--dp)) calc(4 * var(--dp))}
+.np-lk-btn_keyboard_key_normal_on{box-sizing:border-box;border-style:solid;border-color:transparent;border-width:calc(26.6667 * var(--dp)) calc(15.3333 * var(--dp)) calc(16.6667 * var(--dp)) calc(16 * var(--dp));border-image:url('../2.1/assets/lk-btn_keyboard_key_normal_on.9.png') 40 23 25 24 fill / calc(26.6667 * var(--dp)) calc(15.3333 * var(--dp)) calc(16.6667 * var(--dp)) calc(16 * var(--dp)) stretch;padding:0 0 0 0}
+.npp-lk-btn_keyboard_key_normal_on{padding:calc(6 * var(--dp)) calc(4 * var(--dp)) calc(4 * var(--dp)) calc(4 * var(--dp))}
+.np-lk-btn_keyboard_key_normal_off{box-sizing:border-box;border-style:solid;border-color:transparent;border-width:calc(26.6667 * var(--dp)) calc(15.3333 * var(--dp)) calc(16.6667 * var(--dp)) calc(16 * var(--dp));border-image:url('../2.1/assets/lk-btn_keyboard_key_normal_off.9.png') 40 23 25 24 fill / calc(26.6667 * var(--dp)) calc(15.3333 * var(--dp)) calc(16.6667 * var(--dp)) calc(16 * var(--dp)) stretch;padding:0 0 0 0}
+.npp-lk-btn_keyboard_key_normal_off{padding:calc(6 * var(--dp)) calc(4 * var(--dp)) calc(4 * var(--dp)) calc(4 * var(--dp))}
+.np-lk-btn_keyboard_key_pressed_on{box-sizing:border-box;border-style:solid;border-color:transparent;border-width:calc(26.6667 * var(--dp)) calc(15.3333 * var(--dp)) calc(16.6667 * var(--dp)) calc(16 * var(--dp));border-image:url('../2.1/assets/lk-btn_keyboard_key_pressed_on.9.png') 40 23 25 24 fill / calc(26.6667 * var(--dp)) calc(15.3333 * var(--dp)) calc(16.6667 * var(--dp)) calc(16 * var(--dp)) stretch;padding:0 0 0 0}
+.npp-lk-btn_keyboard_key_pressed_on{padding:calc(6 * var(--dp)) calc(4 * var(--dp)) calc(4 * var(--dp)) calc(4 * var(--dp))}
+.np-lk-btn_keyboard_key_pressed_off{box-sizing:border-box;border-style:solid;border-color:transparent;border-width:calc(26.6667 * var(--dp)) calc(15.3333 * var(--dp)) calc(16.6667 * var(--dp)) calc(16 * var(--dp));border-image:url('../2.1/assets/lk-btn_keyboard_key_pressed_off.9.png') 40 23 25 24 fill / calc(26.6667 * var(--dp)) calc(15.3333 * var(--dp)) calc(16.6667 * var(--dp)) calc(16 * var(--dp)) stretch;padding:0 0 0 0}
+.npp-lk-btn_keyboard_key_pressed_off{padding:calc(6 * var(--dp)) calc(4 * var(--dp)) calc(4 * var(--dp)) calc(4 * var(--dp))}
+.np-lk-keyboard_background{box-sizing:border-box;border-style:solid;border-color:transparent;border-width:calc(16.6667 * var(--dp)) calc(12.6667 * var(--dp)) 0 calc(6.66667 * var(--dp));border-image:url('../2.1/assets/lk-keyboard_background.9.png') 25 19 0 10 fill / calc(16.6667 * var(--dp)) calc(12.6667 * var(--dp)) 0 calc(6.66667 * var(--dp)) stretch;padding:0 0 calc(4 * var(--dp)) 0}
+.npp-lk-keyboard_background{padding:calc(1.33333 * var(--dp)) 0 calc(4 * var(--dp)) 0}
+.np-fw-keyboard_key_feedback_background{box-sizing:border-box;border-style:solid;border-color:transparent;border-width:calc(20 * var(--dp)) calc(22.6667 * var(--dp)) calc(26.6667 * var(--dp)) calc(22 * var(--dp));border-image:url('../2.1/assets/fw-keyboard_key_feedback_background.9.png') 30 34 40 33 fill / calc(20 * var(--dp)) calc(22.6667 * var(--dp)) calc(26.6667 * var(--dp)) calc(22 * var(--dp)) stretch;padding:0 0 0 0}
+.npp-fw-keyboard_key_feedback_background{padding:calc(10.6667 * var(--dp)) calc(18 * var(--dp)) calc(16.6667 * var(--dp)) calc(18 * var(--dp))}
+.ime21.ecime{z-index:60}
+.ime21-preview{z-index:61}
