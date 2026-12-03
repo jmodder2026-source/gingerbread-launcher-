@@ -354,6 +354,9 @@
       const mic = pending; pending = null;
       text = String(text || '').trim();
       if (!text) return;
+      // A screen that handles the words itself (the 2.3.6 Voice Dialer): it gets them.
+      const own = window.GBRealVoice?.current?.();
+      if (own?.heard) { window.GBRealVoice.take(); try { own.heard(text); } catch (error) { /* the screen is gone */ } return; }
       // Heard behind the version's own Voice Search screen: Google's results for the words, as Voice Search did.
       if (window.GBRealVoice?.take()) {
         if (window.RealFrame && window.RealWeb) {
@@ -566,6 +569,7 @@
   window.GBRealVoice = {
     available,
     get listening() { return !!active; },
+    current: () => active,
     start(callbacks) {
       if (!available || active) return false;
       let ok = false;

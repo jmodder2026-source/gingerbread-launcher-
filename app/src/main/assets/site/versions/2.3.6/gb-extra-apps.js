@@ -197,10 +197,55 @@
   let vdTimer = 0, gvTimer = 0;
   function mounted(ctx) {
     const {ui} = ctx;
+    // Launcher APK: the phone's real microphone listens, and the Voice Dialer does what it heard: "Call <name>",
+    // "Dial <number>" (or just a number), "Open <app>"; otherwise "No results, try again."
+    if (ctx.view === 'voice-dialer' && ui.vdState === 'listening' && window.GBRealVoice?.available) {
+      clearTimeout(vdTimer);
+      const mic = ctx.root.querySelector('.vd-mic img');
+      // Another screen's listening (Voice Search left open) stops: the Dialer listens for itself.
+      if (window.GBRealVoice.listening && !window.GBRealVoice.current?.()?.heard) window.GBRealVoice.stop();
+      if (window.GBRealVoice.listening || window.GBRealVoice.start({
+        level: l => { if (mic?.isConnected) mic.style.filter = `brightness(${(1 + Math.min(1, l) * 0.8).toFixed(2)})`; },
+        state: () => {},
+        fail: () => { if (ui.view === 'voice-dialer') { ui.vdState = 'failed'; ctx.render(); } },
+        heard: words => { if (ui.view === 'voice-dialer') voiceCommand(ctx, words); }
+      })) return;
+    }
     if (ctx.view === 'voice-dialer' && (ui.vdState || 'starting') !== 'failed') {
       clearTimeout(vdTimer);
       vdTimer = setTimeout(() => { if (ui.view !== 'voice-dialer') return; ui.vdState = ui.vdState === 'listening' ? 'failed' : 'listening'; ctx.render(); }, ui.vdState === 'listening' ? 3500 : 900);
     }
+  }
+  const press = dataset => { const b = document.createElement('button'); b.hidden = true; Object.assign(b.dataset, dataset); document.querySelector('#screen')?.append(b); b.click(); b.remove(); };
+  const fold = v => String(v || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/[^\p{L}\p{N} +]/gu, ' ').replace(/\s+/g, ' ').trim();
+  const APPS = ['browser', 'calculator', 'calendar', 'camera', 'clock', 'people', 'downloads', 'email', 'gallery', 'gmail', 'maps', 'play-store', 'messaging', 'music', 'navigation', 'news-weather', 'phone', 'places', 'search', 'settings', 'talk', 'youtube', 'latitude', 'earth', 'books', 'car-home', 'voice-search'];
+  const WORDS = {people: ['contacts', 'kisiler', 'rehber'], 'play-store': ['market', 'play store', 'android market'], messaging: ['messages', 'mesajlar', 'sms', 'text', 'texts'], phone: ['dialer', 'telefon'], settings: ['ayarlar'], camera: ['kamera'], gallery: ['galeri', 'photos', 'pictures'], clock: ['alarm', 'saat'], browser: ['internet', 'tarayici', 'web'], music: ['muzik'], calendar: ['takvim'], maps: ['haritalar', 'harita', 'map'], calculator: ['hesap makinesi']};
+  // A spoken command: "Call Ayse (mobile)", "Dial 555 1234" (or just the number), "Open Calendar" (Turkish works too).
+  function voiceCommand(ctx, heard) {
+    const {ui} = ctx, words = fold(heard);
+    const fail = () => { ui.vdState = 'failed'; ctx.render(); };
+    if (!words) { fail(); return; }
+    const digitsOf = v => String(v).replace(/[^\d+]/g, '');
+    let m = words.match(/^(?:call|phone|ring|ara|arayin)\s+(.+?)(?:\s+(?:mobile|home|work|cep|ev|is))?$/) || words.match(/^(.+?)\s+(?:i ara|yi ara|yu ara|u ara|ara)$/);
+    if (m && digitsOf(m[1]).length >= 3) { ui.vdState = 'starting'; press({action: 'phone-redial', id: digitsOf(m[1])}); return; }
+    if (m) {
+      const want = fold(m[1]), people = [...(ctx.contacts || []), ...(window.GBRealPhone?.contacts?.() || [])];
+      const person = people.find(p => fold(p.name) === want) || people.find(p => fold(p.name).startsWith(want)) || people.find(p => fold(p.name).split(' ').includes(want)) || people.find(p => fold(p.name).includes(want));
+      if (person) { ui.vdState = 'starting'; press({action: 'phone-redial', id: person.phone}); return; }
+      fail(); return;
+    }
+    m = words.match(/^(?:dial|cevir|numara)\s+(.+)$/);
+    if ((m || /^[\d +]+$/.test(words)) && digitsOf(m ? m[1] : words).length >= 3) { ui.vdState = 'starting'; press({action: 'phone-redial', id: digitsOf(m ? m[1] : words)}); return; }
+    m = words.match(/^(?:open|launch|start|run|ac|baslat)\s+(.+)$/) || words.match(/^(.+?)\s+(?:i ac|yi ac|u ac|yu ac|ac)$/);
+    if (m) {
+      const want = fold(m[1]);
+      const sim = APPS.find(id => fold(ctx.appName(id)) === want || (WORDS[id] || []).includes(want)) || APPS.find(id => fold(ctx.appName(id)).startsWith(want));
+      if (sim) { ui.vdState = 'starting'; ctx.openApp(sim); return; }
+      const real = window.RealLauncher?.all?.() || [];
+      const app = real.find(a => fold(a.label) === want) || real.find(a => fold(a.label).startsWith(want));
+      if (app) { ui.vdState = 'starting'; window.RealLauncher.launch(app.id); return; }
+    }
+    fail();
   }
   function menu(ctx) {
     const {view, ui, lang} = ctx, t = k => T(lang, k);
@@ -275,7 +320,7 @@
       case 'tg-intro': close(); { const n = Number(id); ui.tgIntro = n > 1 || n < 0 ? undefined : n; } ctx.render(); break;
       case 'tg-share': { const s = tgStore(data); s.myTag.on = !s.myTag.on; ctx.save(); break; }
       case 'tg-settings': close(); ctx.openApp('settings'); break;
-      case 'vd-retry': ui.vdState = 'listening'; ctx.render(); break;
+      case 'vd-retry': window.GBRealVoice?.stop?.(); ui.vdState = 'listening'; ctx.render(); break;
       default: return false;
     }
     return true;

@@ -86,7 +86,11 @@ a,input,select,textarea,label,[data-action],[role="button"],[role="option"],[rol
 .apk-launcher .gbl-allapps-grid{overflow-y:auto!important;touch-action:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .apk-launcher .gbl-allapps-grid::-webkit-scrollbar{display:none}
 /* Launcher APK: Voice Search's "Speak now" box sits in the middle of the screen, its hint under it. */
-.apk-launcher .vs{justify-content:center;padding-top:0;padding-bottom:calc(36 * var(--dp))}
+.apk-launcher .vs{justify-content:center;padding:0;background:rgba(0,0,0,.3)}
+/* Launcher APK: no black hint box under the Voice Search dialog; its buttons fill light grey (not orange) while pressed. */
+.apk-launcher .vs-hint{display:none!important}
+.apk-launcher .screen .vs-buttons button:active,.apk-launcher .screen .vs-buttons button.gb-pressed-text{background:#c8c8c8!important;color:#000!important}
+.apk-launcher .screen .vs-act:active,.apk-launcher .screen .vs-act.gb-pressed-text{background:#c8c8c8!important;color:#000!important}
 
 /* The trash can while dragging: bigger, still square, kept inside the 70 dp delete zone. */
 .gbl .drop-target-bar.gbl-delete{padding-top:calc(8 * var(--dp))}
