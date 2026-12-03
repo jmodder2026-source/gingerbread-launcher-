@@ -1,0 +1,58 @@
+name: Froyo Launcher APK patch
+
+# Only on this branch: patches froyo-patch/base.apk (the 2.2-only Froyo Launcher build) with
+# GBSystemBridge.java and patch.py, and commits froyo-patch/patched-unsigned.apk back here.
+on:
+  push:
+    branches: [froyo-apk-patch]
+    paths: ['froyo-patch/base.apk', 'froyo-patch/*.java', 'froyo-patch/patch.py', '.github/workflows/froyo-patch.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Tools
+        run: |
+          curl -sSfL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.10.0/apktool_2.10.0.jar
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          PL=$(ls "$ANDROID_HOME/platforms" | sort -V | tail -1)
+          echo "BT=$ANDROID_HOME/build-tools/$BT" >> "$GITHUB_ENV"
+          echo "ANDROID_JAR=$ANDROID_HOME/platforms/$PL/android.jar" >> "$GITHUB_ENV"
+          echo "build-tools $BT, platform $PL"
+
+      - name: Compile GBSystemBridge
+        run: |
+          mkdir -p cls dex
+          javac -source 8 -target 8 -nowarn -cp "$ANDROID_JAR" -d cls froyo-patch/GBSystemBridge.java
+          "$BT/d8" --release --min-api 24 --lib "$ANDROID_JAR" --output dex $(find cls -name '*.class')
+          ls -la dex
+
+      - name: Decode, patch, rebuild
+        run: |
+          java -jar apktool.jar d -f froyo-patch/base.apk -o dec
+          python3 froyo-patch/patch.py dec
+          java -jar apktool.jar b dec -o rebuilt.apk
+          n=$(unzip -l rebuilt.apk | grep -cE ' classes[0-9]*\.dex$')
+          cp dex/classes.dex "classes$((n + 1)).dex"
+          zip -0 rebuilt.apk "classes$((n + 1)).dex"
+          "$BT/zipalign" -f -p 4 rebuilt.apk froyo-patch/patched-unsigned.apk
+          unzip -l froyo-patch/patched-unsigned.apk | grep -E 'dex|Manifest|arsc'
+
+      - name: Commit the patched APK
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add froyo-patch/patched-unsigned.apk
+          git commit -m "Froyo Launcher: patched APK (GBSys, 2.2 access dialogs only)" || exit 0
+          git push
