@@ -24,8 +24,8 @@
     if (state.callForward) slots.push('gb-stat_sys_call_forward_pic.png');
     if (state.vpn) slots.push('gb-stat_sys_vpn_pic.png');
     if (state.tetherWifi && state.tetherUsb) slots.push('gb-stat_sys_tether_general_pic.png');
-    else if (state.tetherWifi) slots.push('gb-stat_sys_tether_wifi.png');
-    else if (state.tetherUsb) slots.push('gb-stat_sys_tether_usb.png');
+    else if (state.tetherWifi) slots.push('gb-stat_sys_tether_wifi_white.png');   // USB and Wi-Fi tethering: filled white
+    else if (state.tetherUsb) slots.push('gb-stat_sys_tether_usb_white.png');
     if (state.speaker) slots.push('gb-u_speaker.png');
     if (state.micMute) slots.push('gb-u_micmute.png');
     if (state.ringer) slots.push(`gb-stat_sys_ringer_${state.ringer}.png`);
