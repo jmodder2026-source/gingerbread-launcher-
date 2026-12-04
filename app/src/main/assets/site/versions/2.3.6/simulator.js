@@ -2878,7 +2878,7 @@
     const lwSub = ui.view === 'live-wallpapers' ? String(ui.sub || '') : '';
     const preview = lwSub.startsWith('preview:') || lwSub === 'settings:magicsmoke';
     const id = lwSub.startsWith('preview:') ? lwSub.slice(8) : preview ? 'magicsmoke' : data.liveWallpaper?.id || '';
-    const visible = !!id && (preview || ['home', 'lock'].includes(ui.view) || ui.view === 'clock' && !ui.sub) && !ui.sleeping && !ui.power;
+    const visible = !!id && (preview || ['home', 'lock', 'voice-search'].includes(ui.view) || ui.view === 'clock' && !ui.sub) && !ui.sleeping && !ui.power;
     const key = id ? `${id}:${preview}` : '';
     if (liveWallpaper && liveWallpaper.key !== key) { liveWallpaper.destroy(); liveWallpaper = null; }
     if (key && !liveWallpaper) {

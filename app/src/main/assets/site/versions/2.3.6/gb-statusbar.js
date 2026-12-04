@@ -30,10 +30,12 @@
     if (state.micMute) slots.push('gb-u_micmute.png');
     if (state.ringer) slots.push(`gb-stat_sys_ringer_${state.ringer}.png`);
     if (!state.airplane && state.wifi) slots.push(state.wifiLevel === 0 ? 'gb-stat_sys_wifi_signal_0.png' : `gb-stat_sys_wifi_signal_${Math.min(4, state.wifiLevel ?? 4)}_fully.png`);
-    // GPRS (G), EDGE (E), 3G and H: connected, and the in-and-out arrows while data is in use.
+    // GPRS (G), EDGE (E) and 3G: connected, and the in-and-out arrows while data is in use.
+    // No H: a faster network (HSPA, LTE...) shows as 3G.
     if (!state.airplane && state.data) {
-      const use = state.dataActive && ['3g', 'h', 'g', 'e'].includes(state.data);
-      slots.push(use && (state.data === 'g' || state.data === 'e') ? `gb-u_${state.data}_use.png` : `gb-stat_sys_data_fully_${use ? 'inandout' : 'connected'}_${state.data}.png`);
+      const type = state.data === 'h' ? '3g' : state.data;
+      const use = state.dataActive && ['3g', 'g', 'e'].includes(type);
+      slots.push(use && (type === 'g' || type === 'e') ? `gb-u_${type}_use.png` : `gb-stat_sys_data_fully_${use ? 'inandout' : 'connected'}_${type}.png`);
     }
     const sig = Math.min(4, Math.max(0, state.signal ?? 4));
     slots.push(state.airplane ? 'gb-stat_sys_signal_flightmode.png' : state.noSim ? 'gb-stat_sys_no_sim.png' : state.signal === null || state.signal === -1 ? 'gb-stat_sys_signal_null.png' : state.roaming ? 'gb-u_roaming.png' : `gb-stat_sys_signal_${sig}_fully.png`);
