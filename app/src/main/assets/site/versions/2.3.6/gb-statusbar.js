@@ -5,13 +5,14 @@
   const PX = () => (globalThis.document?.querySelector?.('#screen')?.clientWidth || 276) / 480;
   const e = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
-  // stat_sys_battery.xml level-list: each 5% step covers the levels up to 2 above it (0-2, 3-7, ... 98-100).
   // Every tray icon the simulator has is its own original art (gb-stat_*.png); only the ones it does not have (GPS,
   // speakerphone, muted microphone) are the user's icons; roaming is the original bars with the R from the user's picture (gb-u_*.png).
+  // The battery is the user's picture (cleaned up, gb-n_bat_*.png): it drains through five icons, and charging is one
+  // still icon (no animation).
   const batteryIcon = (level, charging) => {
-    if (charging) return 'gb-stat_sys_battery_charge_anim5.png';
-    const step = Math.min(100, Math.max(0, Math.round(Number(level) / 5) * 5));
-    return `gb-stat_sys_battery_${step}.png`;
+    if (charging) return 'gb-n_bat_chg.png';
+    const v = Math.min(100, Math.max(0, Number(level) || 0));
+    return v <= 15 ? 'gb-n_bat_vlow.png' : v <= 35 ? 'gb-n_bat_low.png' : v < 90 ? 'gb-n_bat_part.png' : 'gb-n_bat_full.png';
   };
   // config_statusBarIcons order, left to right: bluetooth, mute/volume, wifi, data_connection, phone_signal, battery,
   // alarm_clock. StatusBarService puts every icon in a 25 dp square (status_bar_icon_size).
