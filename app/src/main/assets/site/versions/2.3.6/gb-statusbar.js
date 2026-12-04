@@ -7,7 +7,7 @@
 
   // Every tray icon the simulator has is its own original art (gb-stat_*.png); only the ones it does not have (GPS,
   // speakerphone, muted microphone) are the user's icons; roaming is the original bars with the R from the user's picture (gb-u_*.png).
-  // The battery is the user's picture (cleaned up, gb-n_bat_*.png): it drains through five icons, and charging is one
+  // The battery is cut from the user's picture (its own pixels, edges cleaned up, gb-n_bat_*.png): it drains through five icons, and charging is one
   // still icon (no animation).
   const batteryIcon = (level, charging) => {
     if (charging) return 'gb-n_bat_chg.png';
