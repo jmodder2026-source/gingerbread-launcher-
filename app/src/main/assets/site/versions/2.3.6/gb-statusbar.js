@@ -7,7 +7,7 @@
 
   // stat_sys_battery.xml level-list: each 5% step covers the levels up to 2 above it (0-2, 3-7, ... 98-100).
   // Every tray icon the simulator has is its own original art (gb-stat_*.png); only the ones it does not have (GPS,
-  // speakerphone, muted microphone, roaming, G / E data in use) are the user's icons (gb-u_*.png).
+  // speakerphone, muted microphone, roaming) are the user's icons (gb-u_*.png).
   const batteryIcon = (level, charging) => {
     if (charging) return 'gb-stat_sys_battery_charge_anim5.png';
     const step = Math.min(100, Math.max(0, Math.round(Number(level) / 5) * 5));
@@ -35,7 +35,8 @@
     if (!state.airplane && state.data) {
       const type = state.data === 'h' ? '3g' : state.data;
       const use = state.dataActive && ['3g', 'g', 'e'].includes(type);
-      slots.push(use && (type === 'g' || type === 'e') ? `gb-u_${type}_use.png` : `gb-stat_sys_data_fully_${use ? 'inandout' : 'connected'}_${type}.png`);
+      // G and E in use wear the 3G icon's green in-and-out arrows.
+      slots.push(use && (type === 'g' || type === 'e') ? `gb-stat_sys_data_fully_inandout_${type}_3g_arrows.png` : `gb-stat_sys_data_fully_${use ? 'inandout' : 'connected'}_${type}.png`);
     }
     const sig = Math.min(4, Math.max(0, state.signal ?? 4));
     slots.push(state.airplane ? 'gb-stat_sys_signal_flightmode.png' : state.noSim ? 'gb-stat_sys_no_sim.png' : state.signal === null || state.signal === -1 ? 'gb-stat_sys_signal_null.png' : state.roaming ? 'gb-u_roaming.png' : `gb-stat_sys_signal_${sig}_fully.png`);
