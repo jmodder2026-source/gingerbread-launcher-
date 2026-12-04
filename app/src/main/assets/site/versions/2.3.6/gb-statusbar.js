@@ -17,33 +17,30 @@
   // config_statusBarIcons order, left to right: bluetooth, mute/volume, wifi, data_connection, phone_signal, battery,
   // alarm_clock. StatusBarService puts every icon in a 25 dp square (status_bar_icon_size).
   function statusIcons(state) {
+    // The tray icons are the ones from the user's own launcher APK (GingerbreadLauncher-fixed.apk); the battery keeps
+    // its five original icons.
     const slots = [];
     if (state.bluetooth) slots.push(state.bluetoothConnected ? 'gb-stat_sys_data_bluetooth_connected.png' : 'gb-stat_sys_data_bluetooth.png');
     // GPS (launcher): receiving location data while Google Maps is open, otherwise GPS is on while location is on.
-    if (state.gpsFix) slots.push('gb-u_gps_fix.png'); else if (state.gps) slots.push('gb-u_gps_on.png');
+    if (state.gpsFix) slots.push('gb-stat_sys_gps_fix_pic.png'); else if (state.gps) slots.push('gb-stat_sys_gps_on_pic.png');
     if (state.headset) slots.push('gb-stat_sys_headset.png');
     if (state.callForward) slots.push('gb-stat_sys_call_forward_pic.png');
     if (state.vpn) slots.push('gb-stat_sys_vpn_pic.png');
     if (state.tetherWifi && state.tetherUsb) slots.push('gb-stat_sys_tether_general_pic.png');
-    else if (state.tetherWifi) slots.push('gb-stat_sys_tether_wifi_white.png');   // USB and Wi-Fi tethering: filled white
-    else if (state.tetherUsb) slots.push('gb-stat_sys_tether_usb_white.png');
-    if (state.speaker) slots.push('gb-u_speaker.png');
-    if (state.micMute) slots.push('gb-u_micmute.png');
+    else if (state.tetherWifi) slots.push('gb-stat_sys_tether_wifi.png');
+    else if (state.tetherUsb) slots.push('gb-stat_sys_tether_usb.png');
+    if (state.speaker) slots.push('gb-stat_sys_speakerphone_pic.png');
+    if (state.micMute) slots.push('gb-stat_sys_mic_mute_pic.png');
     if (state.ringer) slots.push(`gb-stat_sys_ringer_${state.ringer}.png`);
     if (!state.airplane && state.wifi) slots.push(state.wifiLevel === 0 ? 'gb-stat_sys_wifi_signal_0.png' : `gb-stat_sys_wifi_signal_${Math.min(4, state.wifiLevel ?? 4)}_fully.png`);
-    // GPRS (G), EDGE (E) and 3G: connected, and the in-and-out arrows while data is in use.
-    // No H: a faster network (HSPA, LTE...) shows as 3G.
-    if (!state.airplane && state.data) {
-      const type = state.data === 'h' ? '3g' : state.data;
-      const use = state.dataActive && ['3g', 'g', 'e'].includes(type);
-      // G and E in use wear the 3G icon's green in-and-out arrows.
-      slots.push(use && (type === 'g' || type === 'e') ? `gb-stat_sys_data_fully_inandout_${type}_3g_arrows.png` : `gb-stat_sys_data_fully_${use ? 'inandout' : 'connected'}_${type}.png`);
-    }
+    // GPRS (G), EDGE (E) and 3G: grey arrows while connected, green arrows while data is in use. No H: shown as 3G.
+    const dataType = state.data === 'h' ? '3g' : state.data;
+    if (!state.airplane && dataType) slots.push(`gb-stat_sys_data_fully_${state.dataActive && ['3g', 'g', 'e'].includes(dataType) ? 'inandout' : 'connected'}_${dataType}.png`);
     const sig = Math.min(4, Math.max(0, state.signal ?? 4));
-    slots.push(state.airplane ? 'gb-stat_sys_signal_flightmode.png' : state.noSim ? 'gb-stat_sys_no_sim.png' : state.signal === null || state.signal === -1 ? 'gb-stat_sys_signal_null.png' : state.roaming ? `gb-stat_sys_signal_${sig}_roaming.png` : `gb-stat_sys_signal_${sig}_fully.png`);
+    slots.push(state.airplane ? 'gb-stat_sys_signal_flightmode_pic.png' : state.noSim ? 'gb-stat_sys_no_sim.png' : state.signal === null || state.signal === -1 ? 'gb-stat_sys_signal_null_pic.png' : state.roaming ? 'gb-stat_sys_signal_roaming.png' : `gb-stat_sys_signal_${sig}_fully.png`);
     slots.push(batteryIcon(state.battery ?? 100, state.charging));
     if (state.alarm) slots.push('gb-stat_notify_alarm.png');
-    return slots.map(src => `<span class="gbsb-icon"><img src="assets/${src}${src.startsWith('gb-u_') ? '?v=2' : ''}" alt=""></span>`).join('');
+    return slots.map(src => `<span class="gbsb-icon"><img src="assets/${src}" alt=""></span>`).join('');
   }
   const notificationIcons = icons => icons.map(src => `<span class="gbsb-icon"><img src="assets/${src}" alt=""></span>`).join('');
 
