@@ -277,10 +277,6 @@ class GBMail {
         return out.toByteArray();
     }
 
-    /* JADX WARN: Can't wrap try/catch for region: R(14:0|1|(1:3)|4|(4:33|(7:35|(1:37)|38|(1:40)|41|(1:43)|(1:45))|46|(8:48|11|12|(1:14)(2:27|(1:29)(1:30))|15|(1:26)(1:19)|20|(2:22|23)(1:25)))|10|11|12|(0)(0)|15|(1:17)|26|20|(0)(0)) */
-    /* JADX WARN: Code restructure failed: missing block: B:32:0x0155, code lost:
-    
-        r0 = r8.getBytes();
     /** A message body as plain text: the first part of a multipart message, decoded (base64 / quoted-printable), HTML
         turned into text, at most 3000 characters. */
     static String text(String body, String type, String encoding) {

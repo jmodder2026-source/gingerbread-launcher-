@@ -43,11 +43,9 @@ public class GBSmsBridge {
             }
         };
         IntentFilter intentFilter = new IntentFilter(SENT);
-        if (Build.VERSION.SDK_INT >= 26) {
-            if (android.os.Build.VERSION.SDK_INT >= 26) activity.registerReceiver(broadcastReceiver, intentFilter, null, null, 4); else activity.registerReceiver(broadcastReceiver, intentFilter, null, null);
-        } else {
-            activity.registerReceiver(broadcastReceiver, intentFilter);
-        }
+        // Android 8.0+: not exported (RECEIVER_NOT_EXPORTED); older Android has no flags.
+        if (Build.VERSION.SDK_INT >= 26) activity.registerReceiver(broadcastReceiver, intentFilter, null, null, 4);
+        else activity.registerReceiver(broadcastReceiver, intentFilter);
         try {
             final Handler handler = new Handler(Looper.getMainLooper());
             final Runnable runnable = new Runnable() { // from class: net.gingerbread.launcher.GBSmsBridge.2
