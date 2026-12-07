@@ -1,0 +1,62 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Froyo Launcher: the Android 2.2 Froyo and 2.1 Eclair launchers, for Android 4.4.2 (HTC Desire 320) and newer.
+android {
+    namespace 'net.gingerbread.launcher'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'net.gingerbread.launcher'
+        minSdk 19
+        targetSdk 34
+        versionCode 60
+        versionName '9.0'
+        multiDexEnabled false
+    }
+
+    signingConfigs {
+        froyo {
+            storeFile rootProject.file('signing/froyo.keystore')
+            storePassword 'gingerbread'
+            keyAlias 'gb'
+            keyPassword 'gingerbread'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.froyo
+        }
+    }
+
+    compileOptions {
+        // java.util APIs newer than Android 4.4 (List.sort and friends) come from the desugaring library.
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    androidResources {
+        noCompress += ['webp', 'jpg', 'png', 'ogg', 'mp3', 'm4a', 'ttf', 'woff2', 'webm']
+    }
+
+    // The web pages are generated from site/ by legacy/convert.js (ES5 + fallbacks for Android 4.4's WebView).
+    sourceSets {
+        main {
+            assets.srcDirs = ['build/generated-site']
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
+}

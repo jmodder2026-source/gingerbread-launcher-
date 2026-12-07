@@ -1,0 +1,27 @@
+/* Old WebViews without CSS grid (Android 4.4.2's Chromium 30): the grid screens whose parts are placed one by one.
+   1 dp = (100vmin / 320), as everywhere in the launcher APK. */
+/* Messaging: conversation rows (badge | from over subject + date) */
+.no-grid .ecms-row{display:block;position:relative}
+.no-grid .ecms-row > .ecms-badge{position:absolute;left:0;top:50%;margin-top:calc(-28 * (100vmin / 320))}
+.no-grid .ecms-row > .ecms-from{position:absolute;left:calc(57 * (100vmin / 320));right:0;bottom:50%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.no-grid .ecms-row > .ecms-subject{position:absolute;left:calc(57 * (100vmin / 320));right:calc(88 * (100vmin / 320));top:50%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.no-grid .ecms-row > .ecms-date{position:absolute;right:calc(5 * (100vmin / 320));top:50%}
+/* Call log rows (name over number, call type and date on the right) */
+.no-grid .ecph-call-main{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;position:relative;-webkit-align-self:stretch;align-self:stretch}
+.no-grid .ecph-call-main > .ecph-line1{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding-right:calc(30 * (100vmin / 320));box-sizing:border-box}
+.no-grid .ecph-call-main > .ecph-line2{padding-right:calc(84 * (100vmin / 320));box-sizing:border-box}
+.no-grid .ecph-call-main > .ecph-type{position:absolute;right:0;top:0}
+.no-grid .ecph-call-main > .ecph-date{position:absolute;right:0;bottom:0}
+/* Search suggestions (icon | one or two lines) */
+.no-grid .screen .gbqs-row{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center;position:relative;padding-left:calc(48 * (100vmin / 320));box-sizing:border-box}
+.no-grid .gbqs-row > img{position:absolute;left:0;top:50%;margin-top:calc(-23 * (100vmin / 320))}
+/* Dialer held sideways: digits and buttons on the left, keypad on the right */
+@media (orientation:landscape){
+  .no-grid.apk-launcher .ecph-dialer{display:block;position:absolute}
+  .no-grid.apk-launcher .ecph-digits{position:absolute;left:0;top:0;width:51%;box-sizing:border-box}
+  .no-grid.apk-launcher .ecph-actions{position:absolute;left:0;bottom:0;width:51%;-webkit-justify-content:center;justify-content:center}
+  .no-grid.apk-launcher .ecph-pad{position:absolute;right:1.5%;top:1.5%;bottom:1.5%;width:46%;box-sizing:border-box;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-content:space-between;align-content:space-between}
+  .no-grid.apk-launcher .ecph-pad > *{width:calc(33.333% - 6 * (100vmin / 320));height:calc(25% - 3 * (100vmin / 320));margin:0!important}
+}
+/* object-fit (Chrome 31+): pictures keep their own shape in the old WebView */
+.legacy-webview img{max-width:100%}

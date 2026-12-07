@@ -1,0 +1,42 @@
+/* Android 2.2 Froyo's home screen dock: one rounded see-through panel floating above the bottom edge, with the Phone,
+   the all-apps grid and the Browser in white, each lighting up light orange while pressed. Swiping changes screens. */
+.eclh-arrows{display:none!important}
+.frdock{position:absolute;left:calc(9 * var(--dp));right:calc(9 * var(--dp));bottom:calc(4 * var(--dp));height:calc(56 * var(--dp));display:flex;box-sizing:border-box;border:calc(1 * var(--dp)) solid rgba(255,255,255,.22);border-radius:calc(9 * var(--dp));background:linear-gradient(rgba(118,118,118,.55),rgba(52,52,52,.6) 50%,rgba(26,26,26,.68));box-shadow:inset 0 calc(1 * var(--dp)) 0 rgba(255,255,255,.12);overflow:hidden;z-index:3}
+.screen .frdock-btn{position:relative;flex:1;height:100%;border:0;padding:0;margin:0;background:none;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.frdock-btn+.frdock-btn{border-left:calc(1 * var(--dp)) solid rgba(255,255,255,.07)}
+.frdock-btn img{grid-area:1/1;width:calc(46 * var(--dp));height:calc(46 * var(--dp))}
+.frdock-btn .eclh-pressed{opacity:0}
+.frdock-btn:active .eclh-pressed,.frdock-btn.gb-orange .eclh-pressed{opacity:1}
+.frdock-btn:active .eclh-normal,.frdock-btn.gb-orange .eclh-normal{opacity:0}
+.eche-trash{bottom:calc(4 * var(--dp))}
+/* Sideways the dock stands at the right edge. */
+@media (orientation: landscape){
+  .apk-launcher .frdock{left:auto;right:calc(4 * var(--dp));top:calc(9 * var(--dp));bottom:calc(9 * var(--dp));width:calc(56 * var(--dp));height:auto;flex-direction:column}
+  .apk-launcher .frdock-btn+.frdock-btn{border-left:0;border-top:calc(1 * var(--dp)) solid rgba(255,255,255,.07)}
+}
+/* Sized like the real Froyo bar: about four times as wide as it is tall, centred, not stretched across the screen. */
+.frdock{left:50%;right:auto;width:calc(234 * var(--dp));height:calc(60 * var(--dp));margin-left:calc(-117 * var(--dp));bottom:calc(6 * var(--dp));border-radius:calc(10 * var(--dp))}
+.frdock-btn img{width:calc(42 * var(--dp));height:calc(42 * var(--dp))}
+@media (orientation: landscape){
+  .apk-launcher .frdock{left:auto;right:calc(6 * var(--dp));margin-left:0;top:50%;bottom:auto;width:calc(60 * var(--dp));height:calc(234 * var(--dp));margin-top:calc(-117 * var(--dp))}
+}
+/* The real Froyo Launcher2 size: all_apps_button_cluster, 56 dp tall with 2 dp top padding at the bottom edge; three
+   64 dp cells (a 40 dp icon with 12 dp each side) on hotseat_bg_left / center / right, the outer two 4 dp in. */
+.frdock{left:50%;right:auto;bottom:0;width:calc(200 * var(--dp));height:calc(54 * var(--dp));margin:0 0 0 calc(-100 * var(--dp));border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+.screen .frdock-btn{flex:none;width:calc(64 * var(--dp));border:0 solid transparent;box-sizing:border-box}
+.frdock-btn+.frdock-btn{border-left:0}
+.frdock-btn img{width:calc(40 * var(--dp));height:calc(40 * var(--dp))}
+.eche-trash{bottom:0}
+@media (orientation: landscape){
+  .apk-launcher .frdock{left:auto;right:0;top:50%;bottom:auto;width:calc(54 * var(--dp));height:calc(200 * var(--dp));margin:calc(-100 * var(--dp)) 0 0}
+  .apk-launcher .frdock-btn{width:100%;height:calc(64 * var(--dp))}
+  .apk-launcher .frdock-btn img{transform:none}
+}
+/* Froyo's own panel (not 2.3.6's pieces): one rounded see-through grey panel with a light edge, at the real dock size. */
+.screen .frdock{bottom:calc(2 * var(--dp));width:calc(200 * var(--dp));height:calc(54 * var(--dp));margin-left:calc(-100 * var(--dp));border:calc(1 * var(--dp)) solid rgba(255,255,255,.22);border-radius:calc(9 * var(--dp));background:linear-gradient(rgba(118,118,118,.55),rgba(52,52,52,.6) 50%,rgba(26,26,26,.68));box-shadow:inset 0 calc(1 * var(--dp)) 0 rgba(255,255,255,.12);overflow:hidden}
+.screen .frdock-btn:first-child,.screen .frdock-btn:nth-child(2),.screen .frdock-btn:last-child{margin:0;border:0;border-image:none;flex:1;width:auto}
+.screen .frdock-btn+.frdock-btn{border-left:calc(1 * var(--dp)) solid rgba(255,255,255,.07)}
+@media (orientation: landscape){
+  .apk-launcher .screen .frdock{right:calc(2 * var(--dp));width:calc(54 * var(--dp));height:calc(200 * var(--dp));margin:calc(-100 * var(--dp)) 0 0}
+  .apk-launcher .screen .frdock-btn+.frdock-btn{border-left:0;border-top:calc(1 * var(--dp)) solid rgba(255,255,255,.07)}
+}

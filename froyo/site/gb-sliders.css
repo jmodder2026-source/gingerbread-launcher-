@@ -1,0 +1,10 @@
+/* Every slider (volume, brightness, music position, camera zoom, ...) looks like the Gingerbread one: an orange bar
+   up to the knob, a grey bar after it, and a grey knob that turns orange while it is held. gb-sliders.js sets --pct. */
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;accent-color:auto;height:calc(30 * var(--dp,1px));margin:0;padding:0;--pct:50%;--gb-fill:linear-gradient(to right,#ffcb3d 0,#ffa800 100%);--gb-rest:linear-gradient(to right,#8a8f8a 0,#707570 100%);touch-action:pan-y}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:calc(13 * var(--dp,1px));border-radius:calc(6.5 * var(--dp,1px));border:calc(1 * var(--dp,1px)) solid #2b2e2b;box-sizing:border-box;
+  background:linear-gradient(to bottom,rgba(255,255,255,.38) 0,rgba(255,255,255,.05) 48%,rgba(0,0,0,.22) 100%),linear-gradient(to right,transparent 0,transparent var(--pct),#767b76 var(--pct),#767b76 100%),linear-gradient(to right,#ffb400 0,#ffb400 100%);
+  background-clip:padding-box}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:calc(24 * var(--dp,1px));height:calc(30 * var(--dp,1px));margin-top:calc(-9 * var(--dp,1px));border:0;border-radius:0;background:url('../../sliders/seek_thumb_normal.png') center/100% 100% no-repeat}
+input[type=range]:active::-webkit-slider-thumb,input[type=range].gb-held::-webkit-slider-thumb{background-image:url('../../sliders/seek_thumb_pressed.png')}
+input[type=range]:disabled{opacity:.5}

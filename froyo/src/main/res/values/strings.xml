@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Froyo Launcher</string>
+    <string name="gb_keys_desc">Lets the Recents key open the launcher\'s recent applications, and keeps One UI Home and its themes away so the launcher stays your home screen.</string>
+</resources>

@@ -1,0 +1,118 @@
+name: Froyo Launcher (Android 4.4+) build + emulator test
+
+on:
+  push:
+    branches: [froyo-apk-patch]
+    paths: ['froyo/**', 'signing/froyo.keystore', '.github/workflows/froyo-build.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '20'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.9'}
+      - name: Web pages for Android 4.4's WebView
+        run: |
+          cd froyo/legacy && npm ci --no-audit --no-fund
+          node convert.js ../site ../build/generated-site/site 2.2 2.1 | tee ../../convert.txt
+      - name: Build
+        run: gradle :froyo:assembleRelease --no-daemon 2>&1 | tee build.txt; test ${PIPESTATUS[0]} = 0
+      - name: Lint (calls newer than Android 4.4)
+        if: always()
+        run: |
+          gradle :froyo:lintRelease --no-daemon -Pandroid.lint.checkOnly=NewApi,InlinedApi,WrongConstant 2>&1 | tail -5 || true
+          cp froyo/build/reports/lint-results-release.txt lint.txt 2>/dev/null || find froyo/build/reports -name 'lint-results*' | head
+      - name: Report
+        if: always()
+        run: |
+          mkdir -p froyo/reports && cp build.txt convert.txt froyo/reports/ 2>/dev/null; cp lint.txt froyo/reports/ 2>/dev/null || true
+          grep -E "error:|warning: \[|e: " build.txt | head -200 > froyo/reports/errors.txt || true
+          cp froyo/build/outputs/apk/release/froyo-release.apk FroyoLauncher.apk 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: build, path: "FroyoLauncher.apk\nfroyo/reports"}
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [19, 21]
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: build}
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Android ${{ matrix.api }} emulator, HTC Desire 320 screen (480x854, 240 dpi)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: default
+          arch: x86
+          ram-size: 1024M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            mkdir -p out
+            adb shell wm size 480x854 || true
+            adb shell wm density 240 || true
+            adb install -r FroyoLauncher.apk > out/install.txt 2>&1 || true
+            adb logcat -c || true
+            adb shell am start -n net.gingerbread.launcher/.MainActivity || true
+            sleep 40
+            adb shell screencap -p /sdcard/a.png || true
+            adb pull /sdcard/a.png out/1-portrait-boot.png || true
+            sleep 30
+            adb shell screencap -p /sdcard/b.png || true
+            adb pull /sdcard/b.png out/2-portrait.png || true
+            adb shell input swipe 240 700 240 200 400 || true
+            sleep 6
+            adb shell screencap -p /sdcard/c.png || true
+            adb pull /sdcard/c.png out/3-after-swipe.png || true
+            adb shell content insert --uri content://settings/system --bind name:s:accelerometer_rotation --bind value:i:0 || true
+            adb shell content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:1 || true
+            sleep 12
+            adb shell screencap -p /sdcard/d.png || true
+            adb pull /sdcard/d.png out/4-landscape.png || true
+            adb shell content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:0 || true
+            sleep 8
+            adb shell screencap -p /sdcard/e.png || true
+            adb pull /sdcard/e.png out/5-portrait-again.png || true
+            adb logcat -d > out/logcat-all.txt || true
+            grep -iE "chromium|console|AndroidRuntime|FATAL|Uncaught|VFY|Could not find" out/logcat-all.txt > out/logcat.txt || true
+            adb shell dumpsys activity activities > out/activities.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "api${{ matrix.api }}", path: out}
+
+  collect:
+    needs: [build, emulator]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: art}
+      - name: Commit results
+        run: |
+          rm -rf froyo/test-out && mkdir -p froyo/test-out
+          cp -r art/api19 art/api21 froyo/test-out/ 2>/dev/null || true
+          cp -r art/build/froyo/reports froyo/ 2>/dev/null || true
+          cp art/build/FroyoLauncher.apk froyo/test-out/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A froyo/test-out froyo/reports
+          git commit -m "Froyo Launcher: build + emulator results" || exit 0
+          git pull --rebase -q || true
+          git push

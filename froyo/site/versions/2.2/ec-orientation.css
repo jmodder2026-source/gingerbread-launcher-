@@ -1,0 +1,42 @@
+/* Orientation (launcher APK): the activity follows the phone's rotation; 1 dp stays the short side / 320 (ec-real.css)
+   and the screens take their layout-land forms in landscape. */
+@media (orientation:landscape){
+  /* Lock screen held sideways: the SlidingTab lies across the bottom as when upright, the clock and date above it. */
+  .apk-launcher .eclk .ecst{bottom:calc(8 * var(--dp))}
+  .apk-launcher .eclk .eclk-time{margin-top:calc(14 * var(--dp))}
+}
+@media (orientation:landscape){
+  /* Launcher2 layout-land: 4 x 4 cells of 106 x 74 dp, the 55 dp kept free on the right; previous screen, all apps and
+     next screen stand down the right edge, their pictures turned to suit (home_arrows pointing up and down). */
+  .apk-launcher .eclh-page{padding:0 calc(55 * var(--dp)) 0 0;grid-template-columns:repeat(4,calc(106 * var(--dp)));grid-template-rows:repeat(4,calc(74 * var(--dp)))}
+  .apk-launcher .eclh-shortcut{margin:calc(2 * var(--dp)) calc(3 * var(--dp)) 0;padding-top:calc(2 * var(--dp))}
+  .apk-launcher .eclh-arrows,.apk-launcher .eclh-allapps{left:auto;right:0;bottom:auto;width:calc(56 * var(--dp));height:calc(93.333 * var(--dp));margin:0}
+  .apk-launcher .eclh-prev{top:calc(6 * var(--dp))}
+  .apk-launcher .eclh-next{top:auto;bottom:calc(6 * var(--dp))}
+  .apk-launcher .eclh-allapps{top:50%;margin-top:calc(-46.667 * var(--dp))}
+  .apk-launcher .eclh-arrows img,.apk-launcher .eclh-allapps img{transform:rotate(90deg)}
+}
+@media (orientation:landscape){
+  /* Camera.apk is a landscape activity: held sideways its layout stands as it is, filling the screen. */
+  .apk-launcher .eccm-land{left:0;top:0;width:100%;height:100%;transform:none}
+}
+@media (orientation:landscape){
+  /* Calculator layout-land: no pager, the basic and advanced panels side by side under the display. */
+  .apk-launcher .eccl-track{position:static;width:100%;height:100%;left:0!important}
+  .apk-launcher .eccl-switch{flex:5 1 0}
+  .apk-launcher .eccl-pad:first-child{flex:3 1 0}
+  .apk-launcher .eccl-advanced{flex:2 1 0}
+  .apk-launcher .eccl-btn,.apk-launcher .eccl-blank{font-size:calc(34 * var(--dp))}
+  .apk-launcher .eccl-small{font-size:calc(24 * var(--dp))}
+  .apk-launcher .eccl-del{font-size:calc(18 * var(--dp))}
+  .apk-launcher .eccl-text{font-size:calc(34 * var(--dp))}
+  .apk-launcher .eccl-caret{height:calc(38 * var(--dp))}
+  /* Dialer layout-land: the number and the action buttons on the left, the keypad on the right. */
+  .apk-launcher .ecph-dialer{display:grid;grid-template-columns:2fr 3fr;grid-template-rows:auto 1fr;align-items:stretch}
+  .apk-launcher .ecph-digits{grid-column:1;grid-row:1}
+  .apk-launcher .ecph-actions{grid-column:1;grid-row:2;align-self:end;justify-content:center}
+  .apk-launcher .ecph-pad{grid-column:2;grid-row:1 / 3;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);align-content:stretch;min-height:0}
+}
+@media (orientation:landscape){
+  .apk-launcher .eccm-land .eccm-indicators img,.apk-launcher .eccm-land .eccm-switch-set>img,.apk-launcher .eccm-land .eccm-shutter .ic,.apk-launcher .eccm-land .eccm-thumb>img,.apk-launcher .eccm-land .eccm-review-icon img{transform:none}
+}
