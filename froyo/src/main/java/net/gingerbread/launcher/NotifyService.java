@@ -118,7 +118,7 @@ public class NotifyService extends NotificationListenerService {
         if (sbn == null) return null;
         Notification n = sbn.getNotification();
         if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return null;
-        String pkg = sbn.getPackageName(), cat = n.category == null ? "" : n.category;
+        String pkg = sbn.getPackageName(), cat = android.os.Build.VERSION.SDK_INT >= 21 && n.category != null ? n.category : "";   // category: Android 5.0+
         Bundle x = n.extras;
         CharSequence t1 = x.getCharSequence(Notification.EXTRA_TITLE), t2 = x.getCharSequence(Notification.EXTRA_TEXT);
         String words = ((t1 == null ? "" : t1) + " " + (t2 == null ? "" : t2)).toLowerCase(java.util.Locale.ROOT);

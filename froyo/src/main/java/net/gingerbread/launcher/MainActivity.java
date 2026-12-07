@@ -1957,7 +1957,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String callNow() {
-            runOnUiThread(CallService::reportAll);
+            if (Compat.telecom()) runOnUiThread(CallService::reportAll);
             return "";
         }
 
