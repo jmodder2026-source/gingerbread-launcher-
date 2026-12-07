@@ -1,12 +1,44 @@
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796656322451.json
+> Task :froyo:preBuild UP-TO-DATE
+> Task :froyo:preReleaseBuild UP-TO-DATE
+> Task :froyo:mergeReleaseJniLibFolders
+> Task :froyo:mergeReleaseNativeLibs NO-SOURCE
+> Task :froyo:stripReleaseDebugSymbols NO-SOURCE
+> Task :froyo:extractReleaseNativeSymbolTables NO-SOURCE
+> Task :froyo:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :froyo:javaPreCompileRelease
+> Task :froyo:checkReleaseDuplicateClasses
+> Task :froyo:generateReleaseResValues
+> Task :froyo:checkReleaseAarMetadata
+> Task :froyo:mapReleaseSourceSetPaths
+> Task :froyo:generateReleaseResources
+> Task :froyo:packageReleaseResources
+> Task :froyo:mergeReleaseResources
+> Task :froyo:createReleaseCompatibleScreenManifests
+> Task :froyo:extractDeepLinksRelease
+> Task :froyo:parseReleaseLocalResources
+> Task :froyo:processReleaseMainManifest
+> Task :froyo:processReleaseManifest
+> Task :froyo:desugarReleaseFileDependencies
+> Task :froyo:mergeReleaseStartupProfile
+> Task :froyo:processReleaseManifestForPackage
+> Task :froyo:mergeReleaseArtProfile
+> Task :froyo:mergeReleaseShaders
+> Task :froyo:compileReleaseShaders NO-SOURCE
+> Task :froyo:generateReleaseAssets UP-TO-DATE
+> Task :froyo:processReleaseResources
+> Task :froyo:mergeExtDexRelease
+
+> Task :froyo:mergeReleaseAssets FAILED
+ERROR: [site/versions/2.1/assets/st-notice.html] /home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/build/generated-site/site/versions/2.1/assets/st-notice.html.gz [site/versions/2.1/assets/st-notice.html] /home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/build/generated-site/site/versions/2.1/assets/st-notice.html: Resource and asset merger: Duplicate resources
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796656448353.json
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-A problem occurred configuring project ':froyo'.
-> In order to use core library desugaring, please enable multidex.
+Execution failed for task ':froyo:mergeReleaseAssets'.
+> [site/versions/2.1/assets/st-notice.html] /home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/build/generated-site/site/versions/2.1/assets/st-notice.html.gz	[site/versions/2.1/assets/st-notice.html] /home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/build/generated-site/site/versions/2.1/assets/st-notice.html: Error: Duplicate resources
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
@@ -14,4 +46,5 @@ A problem occurred configuring project ':froyo'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 10s
+BUILD FAILED in 25s
+22 actionable tasks: 22 executed
