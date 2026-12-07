@@ -1,0 +1,5 @@
+test.apk: 1 file pushed, 0 skipped. 286.1 MB/s (32448869 bytes in 0.108s)
+Performing Push Install
+WARNING: linker: libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+	pkg: /data/local/tmp/test.apk
+Success
