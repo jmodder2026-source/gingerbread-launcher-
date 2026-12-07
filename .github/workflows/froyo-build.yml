@@ -63,7 +63,7 @@ jobs:
           arch: x86
           ram-size: 1024M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 480x854 -prop qemu.sf.lcd_density=240
           script: |
             mkdir -p out
             adb shell wm size 480x854 || true
@@ -75,6 +75,10 @@ jobs:
             adb shell dumpsys window windows | grep -E "mCurrentFocus" > out/focus1.txt || true
             grep -q gingerbread out/focus1.txt || adb shell input keyevent 4 || true
             sleep 40
+            adb shell screencap -p /data/local/tmp/s0.png || true
+            adb pull /data/local/tmp/s0.png out/0-lock.png || true
+            adb shell input swipe 70 640 440 640 700 || true
+            sleep 5
             adb shell screencap -p /data/local/tmp/s1.png || true
             adb pull /data/local/tmp/s1.png out/1-portrait.png || true
             adb shell input tap 240 815 || true
@@ -89,23 +93,26 @@ jobs:
             adb pull /data/local/tmp/s3.png out/3-shade.png || true
             adb shell input keyevent 4 || true
             sleep 3
-            adb shell content insert --uri content://settings/system --bind name:s:accelerometer_rotation --bind value:i:0 || true
-            adb shell content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:1 || true
+            adb shell settings put system accelerometer_rotation 0 || true
+            adb shell settings put system user_rotation 1 || true
             sleep 12
             adb shell screencap -p /data/local/tmp/s4.png || true
             adb pull /data/local/tmp/s4.png out/4-landscape.png || true
-            adb shell input tap 830 240 || true
+            adb shell input tap 826 240 || true
             sleep 6
             adb shell screencap -p /data/local/tmp/s5.png || true
             adb pull /data/local/tmp/s5.png out/5-landscape-drawer.png || true
             adb shell input keyevent 4 || true
-            adb shell content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:0 || true
+            adb shell settings put system user_rotation 0 || true
             sleep 8
             adb shell screencap -p /data/local/tmp/s6.png || true
             adb pull /data/local/tmp/s6.png out/6-portrait-again.png || true
             adb logcat -d > out/logcat-all.txt || true
             grep -iE "chromium|console|AndroidRuntime|FATAL|Uncaught" out/logcat-all.txt > out/logcat.txt || true
             adb shell dumpsys window windows | grep -E "mCurrentFocus" > out/focus-end.txt || true
+            adb shell wm size > out/wm.txt 2>&1 || true
+            adb shell wm density >> out/wm.txt 2>&1 || true
+            adb shell dumpsys display | grep -m3 -iE "mBaseDisplayInfo|real" >> out/wm.txt 2>&1 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "api${{ matrix.api }}", path: out}
