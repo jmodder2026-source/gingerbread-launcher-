@@ -1,0 +1,4 @@
+FroyoLauncher.apk: 1 file pushed, 0 skipped. 205.2 MB/s (43995621 bytes in 0.204s)
+Performing Push Install
+	pkg: /data/local/tmp/FroyoLauncher.apk
+Success

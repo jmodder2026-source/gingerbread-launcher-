@@ -1,0 +1,811 @@
+--------- beginning of /dev/log/main
+D/AndroidRuntime( 2230): 
+D/AndroidRuntime( 2230): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+W/linker  ( 2230): libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+D/AndroidRuntime( 2230): CheckJNI is ON
+D/dalvikvm( 2230): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2230): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2230): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2230): Added shared lib libnativehelper.so 0x0
+D/dalvikvm( 2230): No JNI_OnLoad found in libnativehelper.so 0x0, skipping init
+D/dalvikvm( 2230): Note: class Landroid/app/ActivityManagerNative; has 179 unimplemented (abstract) methods
+E/memtrack( 2230): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2230): failed to load memtrack module: -2
+D/AndroidRuntime( 2230): Calling main entry com.android.commands.am.Am
+--------- beginning of /dev/log/system
+I/ActivityManager( 1554): START u0 {flg=0x10000000 cmp=net.gingerbread.launcher/.MainActivity} from pid 2230
+D/gralloc_ranchu( 1142): gralloc_alloc: Creating ashmem region of size 192512
+D/        ( 1554): HostConnection::get() New Host Connection established 0xb8fb2a40, tid 1565
+D/AndroidRuntime( 2230): Shutting down VM
+D/dalvikvm( 2230): GC_CONCURRENT freed 93K, 15% free 576K/672K, paused 1ms+0ms, total 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 470K, 64% free 5841K/15796K, paused 2ms+1ms, total 11ms
+I/ActivityManager( 1554): Start proc net.gingerbread.launcher for activity net.gingerbread.launcher/.MainActivity: pid=2241 uid=10052 gids={50052, 3003, 3002, 3001, 1028, 1015}
+D/EGL_emulation( 1898): eglMakeCurrent: 0xb8e12d90: ver 3 0
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/webkit/PermissionRequest;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/webkit/PermissionRequest;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/webkit/PermissionRequest;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/webkit/PermissionRequest;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/app/role/RoleManager;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/app/role/RoleManager;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/app/role/RoleManager;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/webkit/PermissionRequest;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/webkit/PermissionRequest;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/webkit/PermissionRequest;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/webkit/PermissionRequest;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/webkit/PermissionRequest;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/view/WindowInsetsController;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/view/WindowInsetsController;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/view/WindowInsetsController;)
+W/dalvikvm( 2241): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (283)
+W/dalvikvm( 2241): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+I/dalvikvm( 2241): Could not find method net.gingerbread.launcher.CallService.act, referenced from method net.gingerbread.launcher.MainActivity.lambda$showFallbackCall$10
+W/dalvikvm( 2241): VFY: unable to resolve static method 7969: Lnet/gingerbread/launcher/CallService;.act (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+D/dalvikvm( 2241): VFY: replacing opcode 0x71 at 0x000a
+W/dalvikvm( 2241): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (283)
+W/dalvikvm( 2241): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+I/dalvikvm( 2241): Could not find method net.gingerbread.launcher.CallService.act, referenced from method net.gingerbread.launcher.MainActivity.lambda$showFallbackCall$11
+W/dalvikvm( 2241): VFY: unable to resolve static method 7969: Lnet/gingerbread/launcher/CallService;.act (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+D/dalvikvm( 2241): VFY: replacing opcode 0x71 at 0x000a
+W/dalvikvm( 2241): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (283)
+W/dalvikvm( 2241): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+I/dalvikvm( 2241): Could not find method net.gingerbread.launcher.CallService.act, referenced from method net.gingerbread.launcher.MainActivity.lambda$showFallbackCall$9
+W/dalvikvm( 2241): VFY: unable to resolve static method 7969: Lnet/gingerbread/launcher/CallService;.act (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+D/dalvikvm( 2241): VFY: replacing opcode 0x71 at 0x000a
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/telecom/TelecomManager;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/telecom/TelecomManager;)
+I/dalvikvm( 2241): Could not find method android.webkit.WebResourceResponse.<init>, referenced from method net.gingerbread.launcher.MainActivity.response
+W/dalvikvm( 2241): VFY: unable to resolve direct method 2038: Landroid/webkit/WebResourceResponse;.<init> (Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/util/Map;Ljava/io/InputStream;)V
+D/dalvikvm( 2241): VFY: replacing opcode 0x76 at 0x0011
+W/dalvikvm( 2241): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (283)
+W/dalvikvm( 2241): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+I/dalvikvm( 2241): Could not find method net.gingerbread.launcher.CallService.onEarpiece, referenced from method net.gingerbread.launcher.MainActivity.updateProximity
+W/dalvikvm( 2241): VFY: unable to resolve static method 7983: Lnet/gingerbread/launcher/CallService;.onEarpiece ()Z
+D/dalvikvm( 2241): VFY: replacing opcode 0x71 at 0x0007
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature ([Landroid/net/Network;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/net/Network;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/net/NetworkCapabilities;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/net/NetworkCapabilities;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/net/Network;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/net/NetworkCapabilities;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/net/NetworkCapabilities;)
+W/dalvikvm( 2241): Unable to resolve superclass of Lnet/gingerbread/launcher/MainActivity$8; (191)
+W/dalvikvm( 2241): Link of class 'Lnet/gingerbread/launcher/MainActivity$8;' failed
+E/dalvikvm( 2241): Could not find class 'net.gingerbread.launcher.MainActivity$8', referenced from method net.gingerbread.launcher.MainActivity.watchPhone
+W/dalvikvm( 2241): VFY: unable to resolve new-instance 1374 (Lnet/gingerbread/launcher/MainActivity$8;) in Lnet/gingerbread/launcher/MainActivity;
+D/dalvikvm( 2241): VFY: replacing opcode 0x22 at 0x004c
+W/dalvikvm( 2241): Unable to resolve superclass of Lnet/gingerbread/launcher/MainActivity$9; (191)
+W/dalvikvm( 2241): Link of class 'Lnet/gingerbread/launcher/MainActivity$9;' failed
+E/dalvikvm( 2241): Could not find class 'net.gingerbread.launcher.MainActivity$9', referenced from method net.gingerbread.launcher.MainActivity.watchWifi
+W/dalvikvm( 2241): VFY: unable to resolve new-instance 1375 (Lnet/gingerbread/launcher/MainActivity$9;) in Lnet/gingerbread/launcher/MainActivity;
+D/dalvikvm( 2241): VFY: replacing opcode 0x22 at 0x0015
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/app/role/RoleManager;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/app/role/RoleManager;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/app/role/RoleManager;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/telecom/TelecomManager;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/telecom/TelecomManager;)
+W/dalvikvm( 2241): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (283)
+W/dalvikvm( 2241): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+W/dalvikvm( 2241): VFY: unable to resolve static field 2526 (sink) in Lnet/gingerbread/launcher/CallService;
+D/dalvikvm( 2241): VFY: replacing opcode 0x69 at 0x00eb
+W/dalvikvm( 2241): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (283)
+W/dalvikvm( 2241): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+W/dalvikvm( 2241): VFY: unable to resolve static field 2526 (sink) in Lnet/gingerbread/launcher/CallService;
+D/dalvikvm( 2241): VFY: replacing opcode 0x62 at 0x0007
+W/dalvikvm( 2241): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (283)
+W/dalvikvm( 2241): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+I/dalvikvm( 2241): Could not find method net.gingerbread.launcher.CallService.reportAll, referenced from method net.gingerbread.launcher.MainActivity.onNewIntent
+W/dalvikvm( 2241): VFY: unable to resolve static method 7985: Lnet/gingerbread/launcher/CallService;.reportAll ()V
+D/dalvikvm( 2241): VFY: replacing opcode 0x71 at 0x004c
+I/dalvikvm( 2241): Could not find method android.app.Activity.onRequestPermissionsResult, referenced from method net.gingerbread.launcher.MainActivity.onRequestPermissionsResult
+W/dalvikvm( 2241): VFY: unable to resolve virtual method 38: Landroid/app/Activity;.onRequestPermissionsResult (I[Ljava/lang/String;[I)V
+D/dalvikvm( 2241): VFY: replacing opcode 0x6f at 0x0000
+W/dalvikvm( 2241): Unable to resolve superclass of Lnet/gingerbread/launcher/MainActivity$8; (191)
+W/dalvikvm( 2241): Link of class 'Lnet/gingerbread/launcher/MainActivity$8;' failed
+D/dalvikvm( 2241): DexOpt: unable to opt direct call 0x2067 at 0x4e in Lnet/gingerbread/launcher/MainActivity;.watchPhone
+D/dalvikvm( 2241): DexOpt: unable to opt direct call 0x032b at 0x55 in Lnet/gingerbread/launcher/MainActivity;.watchPhone
+W/dalvikvm( 2241): Unable to resolve superclass of Lnet/gingerbread/launcher/MainActivity$9; (191)
+W/dalvikvm( 2241): Link of class 'Lnet/gingerbread/launcher/MainActivity$9;' failed
+D/dalvikvm( 2241): DexOpt: unable to opt direct call 0x206a at 0x17 in Lnet/gingerbread/launcher/MainActivity;.watchWifi
+D/dalvikvm( 2241): DexOpt: unable to opt direct call 0x032b at 0x1f in Lnet/gingerbread/launcher/MainActivity;.watchWifi
+V/WebViewChromium( 2241): Binding Chromium to the background looper Looper (main, tid 1) {a4fc8e70}
+I/ActivityThread( 2241): Switching default density from 160 to 240
+D/dalvikvm( 2241): GC_CONCURRENT freed 339K, 13% free 2710K/3112K, paused 1ms+1ms, total 3ms
+I/chromium( 2241): [INFO:library_loader_hooks.cc(112)] Chromium logging enabled: level = 0, default verbosity = 0
+I/BrowserProcessMain( 2241): Initializing chromium process, renderers=0
+D/EGL_emulation( 1898): eglMakeCurrent: 0xb8e12d90: ver 3 0
+D/gralloc_ranchu( 1142): gralloc_alloc: Creating ashmem region of size 1642496
+W/chromium( 2241): [WARNING:proxy_service.cc(888)] PAC support disabled because there is no system implementation
+D/        ( 2241): HostConnection::get() New Host Connection established 0xb8de2220, tid 2241
+D/EGL_emulation( 2241): eglCreateContext: 0xb8de3110: maj 3 min 0 rcv 3
+D/EGL_emulation( 2241): eglMakeCurrent: 0xb8de3110: ver 3 0
+E/eglCodecCommon( 2241): glUtilsParamSize: unknow param 0x00008cdf
+E/eglCodecCommon( 2241): glUtilsParamSize: unknow param 0x00008824
+D/dalvikvm( 2241): GC_FOR_ALLOC freed 14K, 13% free 2785K/3168K, paused 2ms, total 2ms
+I/dalvikvm-heap( 2241): Grow heap (frag case) to 3.381MB for 635808-byte allocation
+D/dalvikvm( 2241): GC_CONCURRENT freed <1K, 11% free 3406K/3792K, paused 0ms+0ms, total 1ms
+D/EGL_emulation( 1898): eglMakeCurrent: 0xb8e12d90: ver 3 0
+D/dalvikvm( 2241): WAIT_FOR_CONCURRENT_GC blocked 1ms
+W/dalvikvm( 2241): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (283)
+W/dalvikvm( 2241): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+I/dalvikvm( 2241): Could not find method net.gingerbread.launcher.CallService.act, referenced from method net.gingerbread.launcher.MainActivity$Bridge.lambda$callAction$10
+W/dalvikvm( 2241): VFY: unable to resolve static method 7969: Lnet/gingerbread/launcher/CallService;.act (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+D/dalvikvm( 2241): VFY: replacing opcode 0x71 at 0x0006
+W/dalvikvm( 2241): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (283)
+W/dalvikvm( 2241): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+I/dalvikvm( 2241): Could not find method net.gingerbread.launcher.CallService.reportAll, referenced from method net.gingerbread.launcher.MainActivity$3.onPageFinished
+W/dalvikvm( 2241): VFY: unable to resolve static method 7985: Lnet/gingerbread/launcher/CallService;.reportAll ()V
+D/dalvikvm( 2241): VFY: replacing opcode 0x71 at 0x0006
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/webkit/WebResourceRequest;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/webkit/WebResourceRequest;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/webkit/WebResourceRequest;)
+W/dalvikvm( 2241): VFY: unable to find class referenced in signature (Landroid/webkit/WebResourceRequest;)
+D/dalvikvm( 1554): GC_CONCURRENT freed 698K, 64% free 5825K/15796K, paused 1ms+1ms, total 8ms
+E/dalvikvm( 2241): Could not find class 'android.app.NotificationManager$Policy', referenced from method net.gingerbread.launcher.GBPeek.off
+W/dalvikvm( 2241): VFY: unable to resolve new-instance 48 (Landroid/app/NotificationManager$Policy;) in Lnet/gingerbread/launcher/GBPeek;
+D/dalvikvm( 2241): VFY: replacing opcode 0x22 at 0x0059
+E/dalvikvm( 2241): Could not find class 'android.app.NotificationManager$Policy', referenced from method net.gingerbread.launcher.GBPeek.on
+W/dalvikvm( 2241): VFY: unable to resolve new-instance 48 (Landroid/app/NotificationManager$Policy;) in Lnet/gingerbread/launcher/GBPeek;
+D/dalvikvm( 2241): VFY: replacing opcode 0x22 at 0x00a9
+D/dalvikvm( 2241): DexOpt: unable to opt direct call 0x00da at 0x73 in Lnet/gingerbread/launcher/GBPeek;.off
+D/dalvikvm( 2241): DexOpt: unable to opt direct call 0x00da at 0xaf in Lnet/gingerbread/launcher/GBPeek;.on
+E/BluetoothAdapter( 2241): Bluetooth binder is null
+I/ActivityManager( 1554): START u0 {act=android.settings.MANAGE_DEFAULT_APPS_SETTINGS flg=0x10000000} from pid 2241
+D/dalvikvm( 1554): GC_CONCURRENT freed 775K, 64% free 5827K/15796K, paused 1ms+1ms, total 15ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 800K, 64% free 5824K/15796K, paused 0ms+1ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 1ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 796K, 64% free 5825K/15796K, paused 1ms+1ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+E/BluetoothAdapter( 2241): Bluetooth binder is null
+E/BluetoothAdapter( 2241): Bluetooth binder is null
+E/BluetoothAdapter( 2241): Bluetooth binder is null
+E/BluetoothAdapter( 2241): Bluetooth binder is null
+E/BluetoothAdapter( 2241): Bluetooth binder is null
+E/BluetoothAdapter( 2241): Bluetooth binder is null
+E/BluetoothAdapter( 2241): Bluetooth binder is null
+E/BluetoothAdapter( 2241): Bluetooth binder is null
+E/BluetoothAdapter( 2241): Bluetooth binder is null
+E/BluetoothAdapter( 2241): Bluetooth binder is null
+D/dalvikvm( 1554): GC_CONCURRENT freed 783K, 64% free 5828K/15796K, paused 1ms+1ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 758K, 64% free 5831K/15796K, paused 2ms+1ms, total 8ms
+D/EGL_emulation( 2241): eglCreateContext: 0xb8df3b90: maj 3 min 0 rcv 3
+D/EGL_emulation( 2241): eglMakeCurrent: 0xb8df3b90: ver 3 0
+E/eglCodecCommon( 2241): glUtilsParamSize: unknow param 0x00008cdf
+E/eglCodecCommon( 2241): glUtilsParamSize: unknow param 0x00008824
+D/OpenGLRenderer( 2241): Enabling debug mode 0
+W/AwContents( 2241): nativeOnDraw failed; clearing to background color.
+D/dalvikvm( 1554): GC_CONCURRENT freed 801K, 64% free 5829K/15796K, paused 0ms+0ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 799K, 64% free 5828K/15796K, paused 1ms+1ms, total 7ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 798K, 64% free 5828K/15796K, paused 0ms+1ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 798K, 64% free 5828K/15796K, paused 1ms+1ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 797K, 64% free 5828K/15796K, paused 2ms+0ms, total 12ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 798K, 64% free 5829K/15796K, paused 0ms+0ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 1ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+I/ActivityManager( 1554): Displayed net.gingerbread.launcher/.MainActivity: +401ms
+W/AwContents( 2241): nativeOnDraw failed; clearing to background color.
+D/dalvikvm( 1554): GC_CONCURRENT freed 800K, 64% free 5826K/15796K, paused 3ms+1ms, total 12ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 668K, 64% free 5828K/15796K, paused 2ms+0ms, total 6ms
+D/dalvikvm( 2241): GC_CONCURRENT freed 892K, 25% free 2936K/3896K, paused 0ms+0ms, total 1ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 684K, 64% free 5814K/15796K, paused 1ms+0ms, total 7ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 667K, 64% free 5814K/15796K, paused 1ms+1ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 667K, 64% free 5814K/15796K, paused 2ms+0ms, total 7ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 667K, 64% free 5814K/15796K, paused 1ms+0ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 698K, 64% free 5814K/15796K, paused 1ms+1ms, total 8ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 668K, 64% free 5813K/15796K, paused 2ms+0ms, total 7ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 666K, 64% free 5813K/15796K, paused 2ms+1ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 666K, 64% free 5813K/15796K, paused 1ms+1ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 666K, 64% free 5812K/15796K, paused 1ms+0ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 666K, 64% free 5813K/15796K, paused 2ms+0ms, total 7ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 666K, 64% free 5813K/15796K, paused 2ms+0ms, total 6ms
+I/chromium( 2241): [INFO:CONSOLE(27)] "Viewport argument key "viewport-fit" not recognized and ignored.", source: https://appassets.androidplatform.net/assets/site/versions/2.2/index.html (27)
+I/chromium( 2241): [INFO:CONSOLE(27)] "Viewport argument key "interactive-widget" not recognized and ignored.", source: https://appassets.androidplatform.net/assets/site/versions/2.2/index.html (27)
+D/dalvikvm( 1554): GC_CONCURRENT freed 666K, 64% free 5813K/15796K, paused 1ms+0ms, total 5ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 666K, 64% free 5813K/15796K, paused 2ms+0ms, total 5ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 666K, 64% free 5813K/15796K, paused 1ms+1ms, total 5ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 733K, 64% free 5745K/15796K, paused 2ms+0ms, total 6ms
+I/GlobalDismissManager( 1953): no sender configured
+D/AlertService( 1953): Beginning updateAlertNotification
+D/AlertService( 1953): No fired or scheduled alerts
+D/AlertService( 1953): Scheduling next alarm with AlarmScheduler. sEventReminderReceived: null
+D/dalvikvm( 1979): GC_CONCURRENT freed 207K, 9% free 2832K/3100K, paused 0ms+0ms, total 1ms
+D/AlarmScheduler( 1953): No events found starting within 1 week.
+D/dalvikvm( 1953): GC_CONCURRENT freed 275K, 11% free 2762K/3100K, paused 1ms+1ms, total 2ms
+I/ActivityManager( 1554): Resuming delayed broadcast
+E/StrictMode( 1953): A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+E/StrictMode( 1953): java.lang.Throwable: Explicit termination method 'close' not called
+E/StrictMode( 1953): 	at dalvik.system.CloseGuard.open(CloseGuard.java:184)
+E/StrictMode( 1953): 	at android.content.ContentResolver$CursorWrapperInner.<init>(ContentResolver.java:2255)
+E/StrictMode( 1953): 	at android.content.ContentResolver.query(ContentResolver.java:485)
+E/StrictMode( 1953): 	at android.content.CursorLoader.loadInBackground(CursorLoader.java:65)
+E/StrictMode( 1953): 	at android.content.CursorLoader.loadInBackground(CursorLoader.java:43)
+E/StrictMode( 1953): 	at android.content.AsyncTaskLoader.onLoadInBackground(AsyncTaskLoader.java:312)
+E/StrictMode( 1953): 	at android.content.AsyncTaskLoader$LoadTask.doInBackground(AsyncTaskLoader.java:69)
+E/StrictMode( 1953): 	at android.content.AsyncTaskLoader$LoadTask.doInBackground(AsyncTaskLoader.java:57)
+E/StrictMode( 1953): 	at android.os.AsyncTask$2.call(AsyncTask.java:288)
+E/StrictMode( 1953): 	at java.util.concurrent.FutureTask.run(FutureTask.java:237)
+E/StrictMode( 1953): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1112)
+E/StrictMode( 1953): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:587)
+E/StrictMode( 1953): 	at java.lang.Thread.run(Thread.java:841)
+W/CursorWrapperInner( 1953): Cursor finalized without prior close()
+I/ActivityManager( 1554): Delay finish: com.android.providers.contacts/.PackageIntentReceiver
+D/dalvikvm( 2241): GC_CONCURRENT freed 462K, 27% free 2858K/3896K, paused 1ms+0ms, total 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 638K, 64% free 5758K/15796K, paused 4ms+0ms, total 29ms
+I/ActivityManager( 1554): Resuming delayed broadcast
+I/PackageManager( 1554): Running dexopt on: com.svox.pico
+W/linker  ( 2306): libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+I/ActivityManager( 1554): Start proc com.svox.pico for broadcast com.svox.pico/.VoiceDataInstallerReceiver: pid=2293 uid=10037 gids={50037, 1028, 1015}
+D/dalvikvm( 2306): DexOpt: load 1ms, verify+opt 10ms, 225028 bytes
+D/dalvikvm( 2241): GC_CONCURRENT freed 194K, 22% free 3049K/3896K, paused 1ms+0ms, total 3ms
+I/ActivityThread( 2293): Switching default density from 160 to 240
+I/ActivityManager( 1554): Delay finish: com.android.providers.calendar/.CalendarProviderBroadcastReceiver
+I/ActivityManager( 1554): Resuming delayed broadcast
+D/dalvikvm( 1554): GC_CONCURRENT freed 657K, 64% free 5754K/15796K, paused 2ms+1ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 653K, 64% free 5751K/15796K, paused 1ms+1ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 651K, 64% free 5751K/15796K, paused 2ms+0ms, total 7ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 650K, 64% free 5751K/15796K, paused 2ms+0ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 651K, 64% free 5751K/15796K, paused 2ms+1ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 650K, 64% free 5751K/15796K, paused 1ms+0ms, total 5ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 650K, 64% free 5751K/15796K, paused 1ms+1ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 652K, 64% free 5751K/15796K, paused 2ms+1ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 650K, 64% free 5751K/15796K, paused 2ms+1ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 651K, 64% free 5751K/15796K, paused 2ms+0ms, total 7ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 651K, 64% free 5751K/15796K, paused 2ms+0ms, total 7ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 759K, 64% free 5751K/15796K, paused 2ms+2ms, total 9ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 652K, 64% free 5751K/15796K, paused 1ms+0ms, total 5ms
+D/dalvikvm( 2241): GC_CONCURRENT freed 537K, 26% free 2910K/3896K, paused 0ms+1ms, total 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 651K, 64% free 5751K/15796K, paused 1ms+1ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 649K, 64% free 5752K/15796K, paused 2ms+0ms, total 6ms
+E/BluetoothAdapter( 2241): Bluetooth binder is null
+D/dalvikvm( 1554): GC_CONCURRENT freed 652K, 64% free 5752K/15796K, paused 1ms+1ms, total 5ms
+I/chromium( 2241): [INFO:async_pixel_transfer_manager_android.cc(56)] Async pixel transfers not supported
+I/chromium( 2241): [INFO:async_pixel_transfer_manager_android.cc(56)] Async pixel transfers not supported
+D/dalvikvm( 1554): GC_CONCURRENT freed 651K, 64% free 5752K/15796K, paused 2ms+0ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 651K, 64% free 5752K/15796K, paused 1ms+1ms, total 8ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 651K, 64% free 5752K/15796K, paused 1ms+0ms, total 6ms
+I/chromium( 2241): [INFO:simple_index_file.cc(397)] Simple Cache Index is being restored from disk.
+D/dalvikvm( 1554): GC_CONCURRENT freed 779K, 64% free 5752K/15796K, paused 1ms+0ms, total 14ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 651K, 64% free 5774K/15796K, paused 1ms+3ms, total 10ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 679K, 64% free 5752K/15796K, paused 1ms+0ms, total 8ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 651K, 64% free 5752K/15796K, paused 1ms+0ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 651K, 64% free 5752K/15796K, paused 1ms+0ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 651K, 64% free 5752K/15796K, paused 1ms+0ms, total 6ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 651K, 64% free 5752K/15796K, paused 1ms+0ms, total 5ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 778K, 64% free 5752K/15796K, paused 1ms+1ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+E/BluetoothAdapter( 2241): Bluetooth binder is null
+V/NFC     ( 2241): this device does not have NFC support
+W/dalvikvm( 2241): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (283)
+W/dalvikvm( 2241): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+I/dalvikvm( 2241): Could not find method net.gingerbread.launcher.CallService.reportAll, referenced from method net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda18.run
+W/dalvikvm( 2241): VFY: unable to resolve static method 7985: Lnet/gingerbread/launcher/CallService;.reportAll ()V
+D/dalvikvm( 2241): VFY: replacing opcode 0x71 at 0x0000
+D/AndroidRuntime( 2241): Shutting down VM
+W/dalvikvm( 2241): threadid=1: thread exiting with uncaught exception (group=0xa4d2eb20)
+E/AndroidRuntime( 2241): FATAL EXCEPTION: main
+E/AndroidRuntime( 2241): Process: net.gingerbread.launcher, PID: 2241
+E/AndroidRuntime( 2241): java.lang.NoClassDefFoundError: net.gingerbread.launcher.CallService
+E/AndroidRuntime( 2241): 	at net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda18.run(D8$$SyntheticClass:0)
+E/AndroidRuntime( 2241): 	at android.os.Handler.handleCallback(Handler.java:733)
+E/AndroidRuntime( 2241): 	at android.os.Handler.dispatchMessage(Handler.java:95)
+E/AndroidRuntime( 2241): 	at android.os.Looper.loop(Looper.java:136)
+E/AndroidRuntime( 2241): 	at android.app.ActivityThread.main(ActivityThread.java:5017)
+E/AndroidRuntime( 2241): 	at java.lang.reflect.Method.invokeNative(Native Method)
+E/AndroidRuntime( 2241): 	at java.lang.reflect.Method.invoke(Method.java:515)
+E/AndroidRuntime( 2241): 	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:779)
+E/AndroidRuntime( 2241): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:595)
+E/AndroidRuntime( 2241): 	at dalvik.system.NativeStart.main(Native Method)
+D/gralloc_ranchu( 1142): gralloc_alloc: Creating ashmem region of size 430080
+D/        ( 1554): HostConnection::get() New Host Connection established 0xb8fb2780, tid 1763
+W/ActivityManager( 1554):   Force finishing activity net.gingerbread.launcher/.MainActivity
+D/dalvikvm( 1554): GC_CONCURRENT freed 644K, 64% free 5759K/15796K, paused 1ms+0ms, total 7ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1554): GC_FOR_ALLOC freed 63K, 61% free 6253K/15796K, paused 3ms, total 3ms
+I/dalvikvm-heap( 1554): Grow heap (frag case) to 6.774MB for 635808-byte allocation
+D/dalvikvm( 1554): GC_FOR_ALLOC freed <1K, 59% free 6873K/16420K, paused 3ms, total 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 852K, 58% free 6953K/16420K, paused 1ms+0ms, total 8ms
+D/gralloc_ranchu( 1142): gralloc_alloc: Creating ashmem region of size 368640
+D/        ( 1554): HostConnection::get() New Host Connection established 0xb8fc16b0, tid 1569
+D/dalvikvm( 1554): GC_CONCURRENT freed 949K, 58% free 6955K/16420K, paused 1ms+0ms, total 8ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1081K, 58% free 6954K/16420K, paused 0ms+0ms, total 7ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1080K, 58% free 6955K/16420K, paused 1ms+1ms, total 12ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1080K, 58% free 6954K/16420K, paused 2ms+1ms, total 7ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1080K, 58% free 6955K/16420K, paused 0ms+1ms, total 8ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1081K, 58% free 6954K/16420K, paused 1ms+0ms, total 8ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 5ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1079K, 58% free 6955K/16420K, paused 1ms+0ms, total 8ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/Tethering( 1554): MasterInitialState.processMessage what=3
+D/Tethering( 1554): MasterInitialState.processMessage what=3
+D/CaptivePortalTracker( 1554): NoActiveNetworkState{ when=-1ms what=1 obj=NetworkInfo: type: mobile_hipri[LTE], state: DISCONNECTED/DISCONNECTED, reason: dataDisabled, extra: epc.tmobile.com, roaming: false, failover: false, isAvailable: true, isConnectedToProvisioningNetwork: false target=com.android.internal.util.StateMachine$SmHandler }
+D/CaptivePortalTracker( 1554): NoActiveNetworkState not a wifi connectivity change, ignore
+D/CaptivePortalTracker( 1554): NoActiveNetworkState{ when=-1ms what=1 obj=NetworkInfo: type: mobile[LTE], state: CONNECTED/CONNECTED, reason: connected, extra: epc.tmobile.com, roaming: false, failover: false, isAvailable: true, isConnectedToProvisioningNetwork: false target=com.android.internal.util.StateMachine$SmHandler }
+D/CaptivePortalTracker( 1554): NoActiveNetworkState not a wifi connectivity change, ignore
+W/BroadcastQueue( 1554): Skipping deliver [background] BroadcastRecord{a5c18838 u-1 android.net.conn.CONNECTIVITY_CHANGE} to ReceiverList{a59d41a0 2241 net.gingerbread.launcher/10052/u0 remote:a59d3fb8}: process crashing
+W/BroadcastQueue( 1554): Skipping deliver [background] BroadcastRecord{a58c3f88 u-1 android.net.conn.CONNECTIVITY_CHANGE} to ReceiverList{a59d41a0 2241 net.gingerbread.launcher/10052/u0 remote:a59d3fb8}: process crashing
+D/dalvikvm( 1554): GC_CONCURRENT freed 1072K, 58% free 6963K/16420K, paused 0ms+0ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1089K, 58% free 6956K/16420K, paused 1ms+0ms, total 7ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1080K, 58% free 6956K/16420K, paused 0ms+0ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1080K, 58% free 6956K/16420K, paused 0ms+0ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1080K, 58% free 6957K/16420K, paused 1ms+0ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1080K, 58% free 6957K/16420K, paused 1ms+0ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1081K, 58% free 6957K/16420K, paused 1ms+1ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+W/ActivityManager( 1554): Activity pause timeout for ActivityRecord{a526a940 u0 net.gingerbread.launcher/.MainActivity t4 f}
+D/EGL_emulation( 1898): eglMakeCurrent: 0xb8e12d90: ver 3 0
+D/dalvikvm( 1554): GC_CONCURRENT freed 1174K, 59% free 6864K/16420K, paused 1ms+1ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1898): GC_FOR_ALLOC freed 3421K, 14% free 7474K/8636K, paused 3ms, total 3ms
+I/dalvikvm-heap( 1898): Grow heap (frag case) to 8.875MB for 1591692-byte allocation
+D/dalvikvm( 1898): GC_CONCURRENT freed 784K, 20% free 8244K/10192K, paused 2ms+0ms, total 4ms
+D/dalvikvm( 1898): WAIT_FOR_CONCURRENT_GC blocked 1ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 930K, 59% free 6864K/16420K, paused 2ms+0ms, total 8ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1051K, 59% free 6871K/16420K, paused 1ms+1ms, total 7ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 5ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1062K, 59% free 6868K/16420K, paused 1ms+0ms, total 8ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 5ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1058K, 59% free 6868K/16420K, paused 0ms+1ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1059K, 59% free 6868K/16420K, paused 1ms+1ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1058K, 59% free 6869K/16420K, paused 1ms+1ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1059K, 59% free 6868K/16420K, paused 0ms+1ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1059K, 59% free 6868K/16420K, paused 0ms+0ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1059K, 59% free 6868K/16420K, paused 1ms+0ms, total 10ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1059K, 59% free 6868K/16420K, paused 0ms+1ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1058K, 59% free 6868K/16420K, paused 1ms+0ms, total 7ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1059K, 59% free 6868K/16420K, paused 0ms+0ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1059K, 59% free 6867K/16420K, paused 0ms+1ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1058K, 59% free 6867K/16420K, paused 0ms+1ms, total 8ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1059K, 59% free 6867K/16420K, paused 1ms+2ms, total 7ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1058K, 59% free 6867K/16420K, paused 1ms+1ms, total 8ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1060K, 59% free 6865K/16420K, paused 0ms+0ms, total 7ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/gralloc_ranchu( 1142): gralloc_alloc: Creating ashmem region of size 368640
+D/dalvikvm( 1554): GC_CONCURRENT freed 1058K, 59% free 6865K/16420K, paused 1ms+2ms, total 9ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6864K/16420K, paused 1ms+0ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6864K/16420K, paused 1ms+0ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6865K/16420K, paused 0ms+1ms, total 4ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 1ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6864K/16420K, paused 0ms+0ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6864K/16420K, paused 1ms+1ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6864K/16420K, paused 0ms+0ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6864K/16420K, paused 1ms+0ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/gralloc_ranchu( 1142): gralloc_alloc: Creating ashmem region of size 368640
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6865K/16420K, paused 0ms+0ms, total 4ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 1ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6865K/16420K, paused 1ms+0ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1058K, 59% free 6865K/16420K, paused 0ms+1ms, total 8ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1058K, 59% free 6865K/16420K, paused 0ms+1ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6865K/16420K, paused 2ms+0ms, total 8ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6866K/16420K, paused 1ms+1ms, total 7ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 1ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1063K, 59% free 6861K/16420K, paused 0ms+1ms, total 7ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1056K, 59% free 6862K/16420K, paused 0ms+0ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6862K/16420K, paused 2ms+1ms, total 7ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 0ms+0ms, total 8ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 1ms+1ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1056K, 59% free 6861K/16420K, paused 0ms+0ms, total 4ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 1ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 0ms+1ms, total 4ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 1ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 0ms+1ms, total 4ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 0ms+0ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 0ms+0ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1056K, 59% free 6861K/16420K, paused 1ms+1ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 0ms+0ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1056K, 59% free 6861K/16420K, paused 0ms+1ms, total 4ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 0ms+0ms, total 4ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 0ms+0ms, total 4ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 1ms+0ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 1ms+0ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 1ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1056K, 59% free 6861K/16420K, paused 0ms+1ms, total 4ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 1ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 0ms+0ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 0ms+0ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1056K, 59% free 6861K/16420K, paused 0ms+0ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1056K, 59% free 6861K/16420K, paused 0ms+1ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 1ms+1ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 1ms+1ms, total 6ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 1ms+1ms, total 13ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 0ms+0ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6861K/16420K, paused 1ms+0ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+I/InputReader( 1554): Reconfiguring input devices.  changes=0x00000010
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "sms"
+W/BroadcastQueue( 1554): Skipping deliver [background] BroadcastRecord{a5949530 u0 android.intent.action.PACKAGE_CHANGED} to ReceiverList{a5ad7c30 2241 net.gingerbread.launcher/10052/u0 remote:a5adc728}: process crashing
+W/BroadcastQueue( 1554): Skipping deliver [background] BroadcastRecord{a5945938 u0 android.intent.action.PACKAGE_CHANGED} to ReceiverList{a5ad7c30 2241 net.gingerbread.launcher/10052/u0 remote:a5adc728}: process crashing
+W/BroadcastQueue( 1554): Skipping deliver [background] BroadcastRecord{a52ced38 u0 android.intent.action.PACKAGE_CHANGED} to ReceiverList{a5ad7c30 2241 net.gingerbread.launcher/10052/u0 remote:a5adc728}: process crashing
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "smsto"
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "mms"
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "mmsto"
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+D/dalvikvm( 1748): GC_CONCURRENT freed 413K, 14% free 3322K/3852K, paused 0ms+1ms, total 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 875K, 58% free 6914K/16420K, paused 2ms+0ms, total 6ms
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "sms"
+E/BluetoothAdapter( 1767): Bluetooth binder is null
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "smsto"
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "mms"
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "mmsto"
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "sms"
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "smsto"
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "mms"
+D/dalvikvm( 1748): GC_CONCURRENT freed 480K, 16% free 3297K/3880K, paused 1ms+0ms, total 2ms
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+D/dalvikvm( 1554): GC_CONCURRENT freed 1065K, 58% free 6920K/16420K, paused 1ms+1ms, total 7ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 4ms
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "mmsto"
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "sms"
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "smsto"
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "mms"
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "mmsto"
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+D/dalvikvm( 1748): GC_CONCURRENT freed 478K, 16% free 3269K/3880K, paused 0ms+0ms, total 2ms
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "sms"
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+D/dalvikvm( 1554): GC_CONCURRENT freed 1060K, 58% free 6934K/16420K, paused 0ms+1ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 3ms
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "smsto"
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "mms"
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "mmsto"
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "sms"
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "smsto"
+D/dalvikvm( 1554): GC_CONCURRENT freed 1077K, 58% free 6932K/16420K, paused 1ms+0ms, total 9ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 5ms
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 8ms
+D/dalvikvm( 1748): GC_CONCURRENT freed 410K, 15% free 3306K/3880K, paused 0ms+0ms, total 1ms
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "mms"
+I/PackageManager( 1554):   Action: "android.intent.action.SENDTO"
+I/PackageManager( 1554):   Category: "android.intent.category.DEFAULT"
+I/PackageManager( 1554):   Scheme: "mmsto"
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+I/PackageManager( 1554): Adding preferred activity ComponentInfo{com.android.mms/com.android.mms.ui.ComposeMessageActivity} for user 0 :
+D/dalvikvm( 1554): GC_CONCURRENT freed 1141K, 59% free 6865K/16420K, paused 0ms+0ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1059K, 59% free 6863K/16420K, paused 0ms+0ms, total 5ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6863K/16420K, paused 0ms+1ms, total 4ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 1ms
+D/dalvikvm( 1554): GC_CONCURRENT freed 1057K, 59% free 6864K/16420K, paused 0ms+0ms, total 4ms
+D/dalvikvm( 1554): WAIT_FOR_CONCURRENT_GC blocked 2ms
+D/ConnectivityService( 1554): [CheckMp] isMobileOk: X result=1
+D/ConnectivityService( 1554): [CheckMp] onPostExecute: result=1
+D/ConnectivityService( 1554): CheckMp.onComplete: result=1
+D/ConnectivityService( 1554): CheckMp.onComplete: ignore, connected or no connection
+D/dalvikvm( 1554): GC_EXPLICIT freed 95K, 59% free 6859K/16420K, paused 1ms+0ms, total 5ms
+I/ActivityManager( 1554): Waited long enough for: ServiceRecord{a56dbe70 u0 com.android.music/.MediaPlaybackService}
+I/ActivityManager( 1554): Waited long enough for: ServiceRecord{a585a4d0 u0 com.android.calendar/.alerts.InitAlarmsService}
+W/ActivityManager( 1554): Activity destroy timeout for ActivityRecord{a526a940 u0 net.gingerbread.launcher/.MainActivity t4 f}
+D/AlarmManagerService( 1554): Kernel timezone updated to 0 minutes west of GMT
+V/AlarmClock( 1992): AlarmInitReceiver android.intent.action.TIME_SET
+I/AlarmClock( 1992): Displaying next alarm time: ''
+V/AlarmClock( 1992): AlarmInitReceiver finished
+D/        ( 1748): Setting time of day to sec=1796658082
+D/InitAlarmsService( 1953): Clearing and rescheduling alarms.
+D/dalvikvm( 2241): GC_CONCURRENT freed 379K, 17% free 2914K/3508K, paused 0ms+0ms, total 1ms
+I/MediaFocusControl( 1554):  AudioFocus  abandonAudioFocus() from android.media.AudioManager@a4fd44e8com.android.music.MediaPlaybackService$3@a4fd33e8
+D/ConnectivityService( 1554): Sampling interval elapsed, updating statistics ..
+D/ConnectivityService( 1554): Done.
+D/ConnectivityService( 1554): Setting timer for 720seconds
+D/gralloc_ranchu( 1142): gralloc_alloc: Creating ashmem region of size 819200
+D/        ( 2324): HostConnection::get() New Host Connection established 0xb7fd8130, tid 2324
+D/AndroidRuntime( 2329): 
+D/AndroidRuntime( 2329): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+W/linker  ( 2329): libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+D/AndroidRuntime( 2329): CheckJNI is ON
+D/dalvikvm( 2329): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2329): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2329): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2329): Added shared lib libnativehelper.so 0x0
+D/dalvikvm( 2329): No JNI_OnLoad found in libnativehelper.so 0x0, skipping init
+D/dalvikvm( 2329): Note: class Landroid/app/ActivityManagerNative; has 179 unimplemented (abstract) methods
+E/memtrack( 2329): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2329): failed to load memtrack module: -2
+D/AndroidRuntime( 2329): Calling main entry com.android.commands.input.Input
+I/Input   ( 2329): injectMotionEvent: MotionEvent { action=ACTION_DOWN, id[0]=0, x[0]=240.0, y[0]=815.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=70433, downTime=70433, deviceId=0, source=0x1002 }
+I/Input   ( 2329): injectMotionEvent: MotionEvent { action=ACTION_UP, id[0]=0, x[0]=240.0, y[0]=815.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=70433, downTime=70433, deviceId=0, source=0x1002 }
+D/AndroidRuntime( 2329): Shutting down VM
+D/dalvikvm( 2329): GC_CONCURRENT freed 98K, 16% free 557K/660K, paused 0ms+0ms, total 1ms
+D/gralloc_ranchu( 1142): gralloc_alloc: Creating ashmem region of size 819200
+D/        ( 2340): HostConnection::get() New Host Connection established 0xb8f78130, tid 2340
+D/AndroidRuntime( 2345): 
+D/AndroidRuntime( 2345): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+W/linker  ( 2345): libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+D/AndroidRuntime( 2345): CheckJNI is ON
+D/dalvikvm( 2345): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2345): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2345): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2345): Added shared lib libnativehelper.so 0x0
+D/dalvikvm( 2345): No JNI_OnLoad found in libnativehelper.so 0x0, skipping init
+D/dalvikvm( 2345): Note: class Landroid/app/ActivityManagerNative; has 179 unimplemented (abstract) methods
+E/memtrack( 2345): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2345): failed to load memtrack module: -2
+D/AndroidRuntime( 2345): Calling main entry com.android.commands.input.Input
+I/Input   ( 2345): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=76741, downTime=76741, deviceId=-1, source=0x101 }
+I/Input   ( 2345): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=76741, downTime=76741, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 2345): Shutting down VM
+D/dalvikvm( 2345): GC_CONCURRENT freed 96K, 15% free 554K/652K, paused 0ms+0ms, total 1ms
+D/AndroidRuntime( 2356): 
+D/AndroidRuntime( 2356): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+W/linker  ( 2356): libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+D/AndroidRuntime( 2356): CheckJNI is ON
+D/dalvikvm( 2356): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2356): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2356): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2356): Added shared lib libnativehelper.so 0x0
+D/dalvikvm( 2356): No JNI_OnLoad found in libnativehelper.so 0x0, skipping init
+D/dalvikvm( 2356): Note: class Landroid/app/ActivityManagerNative; has 179 unimplemented (abstract) methods
+E/memtrack( 2356): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2356): failed to load memtrack module: -2
+D/AndroidRuntime( 2356): Calling main entry com.android.commands.input.Input
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_DOWN, id[0]=0, x[0]=240.0, y[0]=20.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81002, downTime=81002, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=20.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81002, downTime=81002, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=37.4, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81017, downTime=81017, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=55.96, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81033, downTime=81033, deviceId=0, source=0x1002 }
+D/EGL_emulation( 1630): eglMakeCurrent: 0xb8dfff40: ver 3 0
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=90.76, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81063, downTime=81063, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=116.28, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81085, downTime=81085, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=134.84, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81101, downTime=81101, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=153.40001, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81117, downTime=81117, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=174.28, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81135, downTime=81135, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=194.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81152, downTime=81152, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=254.32, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81204, downTime=81204, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=269.40002, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81217, downTime=81217, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=289.12, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81234, downTime=81234, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=308.84, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81251, downTime=81251, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=328.56, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81268, downTime=81268, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=347.12, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81284, downTime=81284, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=366.84, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81301, downTime=81301, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=385.4, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81317, downTime=81317, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=405.12, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81334, downTime=81334, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=424.84, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81351, downTime=81351, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=443.40002, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81367, downTime=81367, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=464.28, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81385, downTime=81385, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=482.84, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81401, downTime=81401, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=502.56, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81418, downTime=81418, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=521.12, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81434, downTime=81434, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=540.84, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81451, downTime=81451, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=560.56, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81468, downTime=81468, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=579.12, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81484, downTime=81484, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=597.68, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81500, downTime=81500, deviceId=0, source=0x1002 }
+I/Input   ( 2356): injectMotionEvent: MotionEvent { action=ACTION_UP, id[0]=0, x[0]=240.0, y[0]=600.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81517, downTime=81517, deviceId=0, source=0x1002 }
+V/PanelView( 1630): animationTick called with dtms=0; nothing to do (h=586.95996 v=1100.4353)
+V/PanelView( 1630): animationTick called with dtms=-2; nothing to do (h=586.95996 v=1100.4353)
+D/AndroidRuntime( 2356): Shutting down VM
+D/dalvikvm( 2356): GC_CONCURRENT freed 181K, 25% free 559K/744K, paused 0ms+0ms, total 0ms
+D/gralloc_ranchu( 1142): gralloc_alloc: Creating ashmem region of size 819200
+D/        ( 2367): HostConnection::get() New Host Connection established 0xb9185130, tid 2367
+D/AndroidRuntime( 2372): 
+D/AndroidRuntime( 2372): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+W/linker  ( 2372): libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+D/AndroidRuntime( 2372): CheckJNI is ON
+D/dalvikvm( 2372): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2372): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2372): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2372): Added shared lib libnativehelper.so 0x0
+D/dalvikvm( 2372): No JNI_OnLoad found in libnativehelper.so 0x0, skipping init
+D/dalvikvm( 2372): Note: class Landroid/app/ActivityManagerNative; has 179 unimplemented (abstract) methods
+E/memtrack( 2372): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2372): failed to load memtrack module: -2
+D/AndroidRuntime( 2372): Calling main entry com.android.commands.input.Input
+I/Input   ( 2372): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=85869, downTime=85869, deviceId=-1, source=0x101 }
+I/Input   ( 2372): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=85869, downTime=85869, deviceId=-1, source=0x101 }
+V/PanelView( 1630): animationTick called with dtms=0; nothing to do (h=854.0 v=-2000.0)
+D/AndroidRuntime( 2372): Shutting down VM
+D/dalvikvm( 2372): GC_CONCURRENT freed 96K, 15% free 554K/652K, paused 0ms+0ms, total 1ms
+D/EGL_emulation( 1630): eglMakeCurrent: 0xb8dfff40: ver 3 0
+D/AndroidRuntime( 2383): 
+D/AndroidRuntime( 2383): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+W/linker  ( 2383): libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+D/AndroidRuntime( 2383): CheckJNI is ON
+D/dalvikvm( 2383): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2383): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2383): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2383): Added shared lib libnativehelper.so 0x0
+D/dalvikvm( 2383): No JNI_OnLoad found in libnativehelper.so 0x0, skipping init
+D/dalvikvm( 2383): Note: class Landroid/app/ActivityManagerNative; has 179 unimplemented (abstract) methods
+E/memtrack( 2383): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2383): failed to load memtrack module: -2
+D/AndroidRuntime( 2383): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2383): Shutting down VM
+D/dalvikvm( 2383): GC_CONCURRENT freed 97K, 16% free 560K/660K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 2394): 
+D/AndroidRuntime( 2394): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+W/linker  ( 2394): libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+D/AndroidRuntime( 2394): CheckJNI is ON
+D/dalvikvm( 2394): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2394): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2394): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2394): Added shared lib libnativehelper.so 0x0
+D/dalvikvm( 2394): No JNI_OnLoad found in libnativehelper.so 0x0, skipping init
+D/dalvikvm( 2394): Note: class Landroid/app/ActivityManagerNative; has 179 unimplemented (abstract) methods
+E/memtrack( 2394): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2394): failed to load memtrack module: -2
+D/AndroidRuntime( 2394): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2394): Shutting down VM
+D/dalvikvm( 2394): GC_CONCURRENT freed 97K, 16% free 560K/660K, paused 1ms+0ms, total 1ms
+D/gralloc_ranchu( 1142): gralloc_alloc: Creating ashmem region of size 819200
+D/        ( 2405): HostConnection::get() New Host Connection established 0xb7d3d130, tid 2405
+D/AndroidRuntime( 2410): 
+D/AndroidRuntime( 2410): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+W/linker  ( 2410): libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+D/AndroidRuntime( 2410): CheckJNI is ON
+D/dalvikvm( 2410): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2410): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2410): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2410): Added shared lib libnativehelper.so 0x0
+D/dalvikvm( 2410): No JNI_OnLoad found in libnativehelper.so 0x0, skipping init
+D/dalvikvm( 2410): Note: class Landroid/app/ActivityManagerNative; has 179 unimplemented (abstract) methods
+E/memtrack( 2410): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2410): failed to load memtrack module: -2
+D/AndroidRuntime( 2410): Calling main entry com.android.commands.input.Input
+I/Input   ( 2410): injectMotionEvent: MotionEvent { action=ACTION_DOWN, id[0]=0, x[0]=830.0, y[0]=240.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=101692, downTime=101692, deviceId=0, source=0x1002 }
+I/Input   ( 2410): injectMotionEvent: MotionEvent { action=ACTION_UP, id[0]=0, x[0]=830.0, y[0]=240.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=101692, downTime=101692, deviceId=0, source=0x1002 }
+D/AndroidRuntime( 2410): Shutting down VM
+D/dalvikvm( 2410): GC_CONCURRENT freed 98K, 16% free 557K/660K, paused 0ms+0ms, total 0ms
+D/gralloc_ranchu( 1142): gralloc_alloc: Creating ashmem region of size 819200
+D/        ( 2421): HostConnection::get() New Host Connection established 0xb7eae130, tid 2421
+D/AndroidRuntime( 2426): 
+D/AndroidRuntime( 2426): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+W/linker  ( 2426): libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+D/AndroidRuntime( 2426): CheckJNI is ON
+D/dalvikvm( 2426): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2426): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2426): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2426): Added shared lib libnativehelper.so 0x0
+D/dalvikvm( 2426): No JNI_OnLoad found in libnativehelper.so 0x0, skipping init
+D/dalvikvm( 2426): Note: class Landroid/app/ActivityManagerNative; has 179 unimplemented (abstract) methods
+E/memtrack( 2426): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2426): failed to load memtrack module: -2
+D/AndroidRuntime( 2426): Calling main entry com.android.commands.input.Input
+I/Input   ( 2426): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=107998, downTime=107998, deviceId=-1, source=0x101 }
+I/Input   ( 2426): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=107998, downTime=107998, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 2426): Shutting down VM
+D/dalvikvm( 2426): GC_CONCURRENT freed 96K, 15% free 554K/652K, paused 0ms+0ms, total 0ms
+D/AndroidRuntime( 2437): 
+D/AndroidRuntime( 2437): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+W/linker  ( 2437): libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
+D/AndroidRuntime( 2437): CheckJNI is ON
+D/dalvikvm( 2437): Trying to load lib libjavacore.so 0x0
+D/dalvikvm( 2437): Added shared lib libjavacore.so 0x0
+D/dalvikvm( 2437): Trying to load lib libnativehelper.so 0x0
+D/dalvikvm( 2437): Added shared lib libnativehelper.so 0x0
+D/dalvikvm( 2437): No JNI_OnLoad found in libnativehelper.so 0x0, skipping init
+D/dalvikvm( 2437): Note: class Landroid/app/ActivityManagerNative; has 179 unimplemented (abstract) methods
+E/memtrack( 2437): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2437): failed to load memtrack module: -2
+D/AndroidRuntime( 2437): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2437): Shutting down VM
+D/dalvikvm( 2437): GC_CONCURRENT freed 97K, 15% free 561K/660K, paused 0ms+0ms, total 0ms
+D/gralloc_ranchu( 1142): gralloc_alloc: Creating ashmem region of size 819200
+D/        ( 2448): HostConnection::get() New Host Connection established 0xb7bf9130, tid 2448

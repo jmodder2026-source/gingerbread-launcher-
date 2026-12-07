@@ -1,0 +1,1 @@
+  mCurrentFocus=Window{cf8ed87 u0 com.android.settings/com.android.settings.Settings$HomeSettingsActivity}

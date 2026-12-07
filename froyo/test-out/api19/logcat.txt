@@ -1,0 +1,74 @@
+D/AndroidRuntime( 2230): 
+D/AndroidRuntime( 2230): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2230): CheckJNI is ON
+D/AndroidRuntime( 2230): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2230): Shutting down VM
+V/WebViewChromium( 2241): Binding Chromium to the background looper Looper (main, tid 1) {a4fc8e70}
+I/chromium( 2241): [INFO:library_loader_hooks.cc(112)] Chromium logging enabled: level = 0, default verbosity = 0
+I/BrowserProcessMain( 2241): Initializing chromium process, renderers=0
+W/chromium( 2241): [WARNING:proxy_service.cc(888)] PAC support disabled because there is no system implementation
+I/chromium( 2241): [INFO:CONSOLE(27)] "Viewport argument key "viewport-fit" not recognized and ignored.", source: https://appassets.androidplatform.net/assets/site/versions/2.2/index.html (27)
+I/chromium( 2241): [INFO:CONSOLE(27)] "Viewport argument key "interactive-widget" not recognized and ignored.", source: https://appassets.androidplatform.net/assets/site/versions/2.2/index.html (27)
+I/chromium( 2241): [INFO:async_pixel_transfer_manager_android.cc(56)] Async pixel transfers not supported
+I/chromium( 2241): [INFO:async_pixel_transfer_manager_android.cc(56)] Async pixel transfers not supported
+I/chromium( 2241): [INFO:simple_index_file.cc(397)] Simple Cache Index is being restored from disk.
+D/AndroidRuntime( 2241): Shutting down VM
+W/dalvikvm( 2241): threadid=1: thread exiting with uncaught exception (group=0xa4d2eb20)
+E/AndroidRuntime( 2241): FATAL EXCEPTION: main
+E/AndroidRuntime( 2241): Process: net.gingerbread.launcher, PID: 2241
+E/AndroidRuntime( 2241): java.lang.NoClassDefFoundError: net.gingerbread.launcher.CallService
+E/AndroidRuntime( 2241): 	at net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda18.run(D8$$SyntheticClass:0)
+E/AndroidRuntime( 2241): 	at android.os.Handler.handleCallback(Handler.java:733)
+E/AndroidRuntime( 2241): 	at android.os.Handler.dispatchMessage(Handler.java:95)
+E/AndroidRuntime( 2241): 	at android.os.Looper.loop(Looper.java:136)
+E/AndroidRuntime( 2241): 	at android.app.ActivityThread.main(ActivityThread.java:5017)
+E/AndroidRuntime( 2241): 	at java.lang.reflect.Method.invokeNative(Native Method)
+E/AndroidRuntime( 2241): 	at java.lang.reflect.Method.invoke(Method.java:515)
+E/AndroidRuntime( 2241): 	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:779)
+E/AndroidRuntime( 2241): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:595)
+E/AndroidRuntime( 2241): 	at dalvik.system.NativeStart.main(Native Method)
+D/AndroidRuntime( 2329): 
+D/AndroidRuntime( 2329): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2329): CheckJNI is ON
+D/AndroidRuntime( 2329): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2329): Shutting down VM
+D/AndroidRuntime( 2345): 
+D/AndroidRuntime( 2345): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2345): CheckJNI is ON
+D/AndroidRuntime( 2345): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2345): Shutting down VM
+D/AndroidRuntime( 2356): 
+D/AndroidRuntime( 2356): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2356): CheckJNI is ON
+D/AndroidRuntime( 2356): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2356): Shutting down VM
+D/AndroidRuntime( 2372): 
+D/AndroidRuntime( 2372): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2372): CheckJNI is ON
+D/AndroidRuntime( 2372): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2372): Shutting down VM
+D/AndroidRuntime( 2383): 
+D/AndroidRuntime( 2383): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2383): CheckJNI is ON
+D/AndroidRuntime( 2383): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2383): Shutting down VM
+D/AndroidRuntime( 2394): 
+D/AndroidRuntime( 2394): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2394): CheckJNI is ON
+D/AndroidRuntime( 2394): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2394): Shutting down VM
+D/AndroidRuntime( 2410): 
+D/AndroidRuntime( 2410): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2410): CheckJNI is ON
+D/AndroidRuntime( 2410): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2410): Shutting down VM
+D/AndroidRuntime( 2426): 
+D/AndroidRuntime( 2426): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2426): CheckJNI is ON
+D/AndroidRuntime( 2426): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2426): Shutting down VM
+D/AndroidRuntime( 2437): 
+D/AndroidRuntime( 2437): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2437): CheckJNI is ON
+D/AndroidRuntime( 2437): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2437): Shutting down VM

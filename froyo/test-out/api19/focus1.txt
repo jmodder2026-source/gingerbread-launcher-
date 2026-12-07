@@ -1,0 +1,1 @@
+  mCurrentFocus=Window{a5793008 u0 Application Error: net.gingerbread.launcher}

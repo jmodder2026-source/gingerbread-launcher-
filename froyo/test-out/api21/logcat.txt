@@ -1,0 +1,71 @@
+D/AndroidRuntime( 2497): Shutting down VM
+D/AndroidRuntime( 2552): 
+D/AndroidRuntime( 2552): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2552): CheckJNI is ON
+D/AndroidRuntime( 2552): Calling main entry com.android.commands.am.Am
+D/AndroidRuntime( 2552): Shutting down VM
+I/LibraryLoader( 2564): Loading: webviewchromium
+V/WebViewChromiumFactoryProvider( 2564): Binding Chromium to main looper Looper (main, tid 1) {167e469a}
+I/chromium( 2564): [INFO:library_loader_hooks.cc(106)] Chromium logging enabled: level = 0, default verbosity = 0
+I/BrowserStartupController( 2564): Initializing chromium process, renderers=0
+W/chromium( 2564): [WARNING:resource_bundle.cc(315)] locale_file_path.empty()
+I/chromium( 2564): [INFO:aw_browser_main_parts.cc(63)] Load from apk succesful, fd=29 off=46092 len=2953
+I/chromium( 2564): [INFO:aw_browser_main_parts.cc(78)] Loading webviewchromium.pak from, fd:30 off:228796 len:643667
+W/chromium( 2564): [WARNING:proxy_service.cc(901)] PAC support disabled because there is no system implementation
+W/chromium( 2564): [WARNING:data_reduction_proxy_settings.cc(403)] SPDY proxy OFF at startup
+I/chromium( 2564): [INFO:CONSOLE(27)] "The key "viewport-fit" is not recognized and ignored.", source: https://appassets.androidplatform.net/assets/site/versions/2.2/index.html (27)
+I/chromium( 2564): [INFO:CONSOLE(27)] "The key "interactive-widget" is not recognized and ignored.", source: https://appassets.androidplatform.net/assets/site/versions/2.2/index.html (27)
+W/chromium( 2564): [WARNING:simple_index_file.cc(337)] Could not map Simple Index file.
+I/chromium( 2564): [INFO:CONSOLE(27)] "The key "viewport-fit" is not recognized and ignored.", source: https://appassets.androidplatform.net/assets/site/versions/2.2/index.html (27)
+I/chromium( 2564): [INFO:CONSOLE(27)] "The key "interactive-widget" is not recognized and ignored.", source: https://appassets.androidplatform.net/assets/site/versions/2.2/index.html (27)
+D/AndroidRuntime( 2646): 
+D/AndroidRuntime( 2646): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2646): CheckJNI is ON
+D/AndroidRuntime( 2646): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2646): Shutting down VM
+D/AndroidRuntime( 2665): 
+D/AndroidRuntime( 2665): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2665): CheckJNI is ON
+D/AndroidRuntime( 2665): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2665): Shutting down VM
+I/AndroidRuntime( 2665): NOTE: attach of thread 'Binder_1' failed
+D/AndroidRuntime( 2681): 
+D/AndroidRuntime( 2681): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2681): CheckJNI is ON
+D/AndroidRuntime( 2681): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2681): Shutting down VM
+D/AndroidRuntime( 2693): 
+D/AndroidRuntime( 2693): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2693): CheckJNI is ON
+D/AndroidRuntime( 2693): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2693): Shutting down VM
+D/AndroidRuntime( 2710): 
+D/AndroidRuntime( 2710): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2710): CheckJNI is ON
+D/AndroidRuntime( 2710): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2710): Shutting down VM
+D/AndroidRuntime( 2722): 
+D/AndroidRuntime( 2722): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2722): CheckJNI is ON
+D/AndroidRuntime( 2722): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2722): Shutting down VM
+D/AndroidRuntime( 2734): 
+D/AndroidRuntime( 2734): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2734): CheckJNI is ON
+D/AndroidRuntime( 2734): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2734): Shutting down VM
+D/AndroidRuntime( 2751): 
+D/AndroidRuntime( 2751): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2751): CheckJNI is ON
+D/AndroidRuntime( 2751): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2751): Shutting down VM
+D/AndroidRuntime( 2768): 
+D/AndroidRuntime( 2768): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2768): CheckJNI is ON
+D/AndroidRuntime( 2768): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2768): Shutting down VM
+D/AndroidRuntime( 2780): 
+D/AndroidRuntime( 2780): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2780): CheckJNI is ON
+D/AndroidRuntime( 2780): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2780): Shutting down VM

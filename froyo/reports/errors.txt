@@ -1,10 +1,4 @@
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1551: error: incompatible types: <anonymous WebChromeClient> cannot be converted to Context
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1552: error: incompatible types: <anonymous WebChromeClient> cannot be converted to Context
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1557: error: incompatible types: <anonymous WebChromeClient> cannot be converted to Activity
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:2056: error: incompatible types: MainActivity.Bridge cannot be converted to Context
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:2061: error: incompatible types: MainActivity.Bridge cannot be converted to Activity
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: /home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBMail.java uses unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output

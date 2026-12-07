@@ -7,8 +7,8 @@ Daemon will be stopped at the end of the build
 > Task :froyo:stripReleaseDebugSymbols NO-SOURCE
 > Task :froyo:extractReleaseNativeSymbolTables NO-SOURCE
 > Task :froyo:mergeReleaseNativeDebugMetadata NO-SOURCE
-> Task :froyo:javaPreCompileRelease
 > Task :froyo:checkReleaseDuplicateClasses
+> Task :froyo:javaPreCompileRelease
 > Task :froyo:generateReleaseResValues
 > Task :froyo:checkReleaseAarMetadata
 > Task :froyo:mapReleaseSourceSetPaths
@@ -23,8 +23,8 @@ Daemon will be stopped at the end of the build
 > Task :froyo:desugarReleaseFileDependencies
 > Task :froyo:mergeReleaseStartupProfile
 > Task :froyo:processReleaseManifestForPackage
-> Task :froyo:mergeReleaseArtProfile
 > Task :froyo:mergeReleaseShaders
+> Task :froyo:mergeReleaseArtProfile
 > Task :froyo:compileReleaseShaders NO-SOURCE
 > Task :froyo:generateReleaseAssets UP-TO-DATE
 > Task :froyo:processReleaseResources
@@ -32,40 +32,28 @@ Daemon will be stopped at the end of the build
 > Task :froyo:mergeReleaseAssets
 
 > Task :froyo:compileReleaseJavaWithJavac
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1551: error: incompatible types: <anonymous WebChromeClient> cannot be converted to Context
-                if (Compat.granted(this, Manifest.permission.ACCESS_FINE_LOCATION)
-                                   ^
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1552: error: incompatible types: <anonymous WebChromeClient> cannot be converted to Context
-                        || Compat.granted(this, Manifest.permission.ACCESS_COARSE_LOCATION)) {
-                                          ^
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1557: error: incompatible types: <anonymous WebChromeClient> cannot be converted to Activity
-                Compat.request(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, GEO_PERMISSION_REQUEST);
-                               ^
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:2056: error: incompatible types: MainActivity.Bridge cannot be converted to Context
-            return Compat.granted(this, Manifest.permission.READ_SMS);
-                                  ^
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:2061: error: incompatible types: MainActivity.Bridge cannot be converted to Activity
-            runOnUiThread(() -> Compat.request(this, new String[]{Manifest.permission.READ_SMS, Manifest.permission.READ_CONTACTS, Manifest.permission.READ_PHONE_STATE}, SMS_PERMISSION_REQUEST));
-                                               ^
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: /home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBMail.java uses unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
-5 errors
 
-> Task :froyo:compileReleaseJavaWithJavac FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796657732305.json
+> Task :froyo:dexBuilderRelease
+> Task :froyo:extractReleaseVersionControlInfo
+> Task :froyo:processReleaseJavaRes NO-SOURCE
+> Task :froyo:mergeDexRelease
+> Task :froyo:mergeReleaseJavaResource
+> Task :froyo:compressReleaseAssets
+> Task :froyo:compileReleaseArtProfile
+> Task :froyo:collectReleaseDependencies
+> Task :froyo:sdkReleaseDependencyData
+> Task :froyo:validateSigningRelease
+> Task :froyo:optimizeReleaseResources
+> Task :froyo:writeReleaseAppMetadata
+> Task :froyo:writeReleaseSigningConfigVersions
+> Task :froyo:packageRelease
+> Task :froyo:createReleaseApkListingFileRedirect
+> Task :froyo:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796657926364.json
 
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':froyo:compileReleaseJavaWithJavac'.
-> Compilation failed; see the compiler error output for details.
-
-* Try:
-> Run with --info option to get more log output.
-> Run with --scan to get full insights.
-
-BUILD FAILED in 21s
-23 actionable tasks: 23 executed
+BUILD SUCCESSFUL in 33s
+37 actionable tasks: 37 executed
