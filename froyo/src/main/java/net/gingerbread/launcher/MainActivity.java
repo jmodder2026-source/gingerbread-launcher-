@@ -1100,29 +1100,18 @@ public class MainActivity extends Activity {
         return scanResult2.level - scanResult.level;
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
+    @SuppressWarnings("deprecation")
     public String wifiCurrent() {
-        WifiManager wifi;
-        String str;
-        if (!wifiConnected()) {
-            return "";
-        }
+        if (!wifiConnected()) return "";
         try {
-            wifi = wifi();
-        } catch (Exception unused) {
-        }
-        if (wifi != null && wifi.getConnectionInfo() != null) {
-            str = wifi.getConnectionInfo().getSSID();
-            if (str != null && !str.equals("<unknown ssid>")) {
-                return str.length() >= 2 ? str : str;
-            }
+            WifiManager wm = wifi();
+            String ssid = wm == null || wm.getConnectionInfo() == null ? "" : wm.getConnectionInfo().getSSID();
+            if (ssid == null || ssid.equals("<unknown ssid>")) return "";
+            if (ssid.length() >= 2 && ssid.startsWith("\"") && ssid.endsWith("\"")) ssid = ssid.substring(1, ssid.length() - 1);
+            return ssid;
+        } catch (Exception e) {
             return "";
         }
-        str = "";
-        if (str != null) {
-            return str.length() >= 2 ? str : str;
-        }
-        return "";
     }
 
     private WifiConfiguration configured(WifiManager wifiManager, String str) {
@@ -1769,11 +1758,11 @@ public class MainActivity extends Activity {
                 sendBroadcast(new Intent("android.intent.action.MEDIA_SCANNER_SCAN_FILE", Uri.fromFile(file2)));
                 return true;
             } finally {
+                try { fileOutputStream.close(); } catch (Exception ignored) { }
             }
         } catch (Exception unused) {
             return false;
         }
-        return false;
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -2689,7 +2678,7 @@ public class MainActivity extends Activity {
         public String wifiConnect(final String str, final String str2) {
             return onUi(new Callable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda17
                 @Override // java.util.concurrent.Callable
-                public final Object call() {
+                public final Object call() throws Exception {
                     String lambda$wifiConnect$5;
                     lambda$wifiConnect$5 = MainActivity.Bridge.this.lambda$wifiConnect$5(str, str2);
                     return lambda$wifiConnect$5;
@@ -2706,7 +2695,7 @@ public class MainActivity extends Activity {
         public String wifiForget(final String str) {
             return onUi(new Callable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda7
                 @Override // java.util.concurrent.Callable
-                public final Object call() {
+                public final Object call() throws Exception {
                     String lambda$wifiForget$6;
                     lambda$wifiForget$6 = MainActivity.Bridge.this.lambda$wifiForget$6(str);
                     return lambda$wifiForget$6;
