@@ -1,21 +1,7 @@
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBSmsBridge.java:140: error: variable str2 might already have been assigned
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBKeyService.java:52: error: non-static variable this cannot be referenced from a static context
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBKeyService.java:57: error: non-static variable this cannot be referenced from a static context
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBKeyService.java:57: error: non-static variable this cannot be referenced from a static context
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBKeyService.java:53: error: non-static variable this cannot be referenced from a static context
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBKeyService.java:68: error: non-static variable this cannot be referenced from a static context
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBKeyService.java:68: error: non-static variable this cannot be referenced from a static context
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBKeyService.java:72: error: non-static variable this cannot be referenced from a static context
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1030: error: cannot find symbol
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1038: error: cannot find symbol
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1068: error: cannot find symbol
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1069: error: cannot find symbol
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1114: error: cannot find symbol
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1151: error: cannot find symbol
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1214: error: cannot find symbol
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:2770: error: cannot find symbol
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:3015: error: not an enclosing class: NotifyService
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:3030: error: not an enclosing class: NotifyService
+/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1776: error: unreachable statement
+/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1114: error: variable wifi might not have been initialized
+/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:2694: error: unreported exception Exception; must be caught or declared to be thrown
+/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:2711: error: unreported exception Exception; must be caught or declared to be thrown
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.

@@ -7,9 +7,9 @@ Daemon will be stopped at the end of the build
 > Task :froyo:stripReleaseDebugSymbols NO-SOURCE
 > Task :froyo:extractReleaseNativeSymbolTables NO-SOURCE
 > Task :froyo:mergeReleaseNativeDebugMetadata NO-SOURCE
-> Task :froyo:checkReleaseDuplicateClasses
 > Task :froyo:javaPreCompileRelease
 > Task :froyo:generateReleaseResValues
+> Task :froyo:checkReleaseDuplicateClasses
 > Task :froyo:checkReleaseAarMetadata
 > Task :froyo:mapReleaseSourceSetPaths
 > Task :froyo:generateReleaseResources
@@ -22,88 +22,36 @@ Daemon will be stopped at the end of the build
 > Task :froyo:processReleaseManifest
 > Task :froyo:desugarReleaseFileDependencies
 > Task :froyo:mergeReleaseStartupProfile
+> Task :froyo:mergeReleaseArtProfile
 > Task :froyo:processReleaseManifestForPackage
+> Task :froyo:mergeReleaseShaders
+> Task :froyo:compileReleaseShaders NO-SOURCE
+> Task :froyo:generateReleaseAssets UP-TO-DATE
 > Task :froyo:processReleaseResources
 > Task :froyo:mergeExtDexRelease
+> Task :froyo:mergeReleaseAssets
 
 > Task :froyo:compileReleaseJavaWithJavac
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBSmsBridge.java:140: error: variable str2 might already have been assigned
-                    str2 = "{\"ok\":false,\"error\":\"failed\"}";
-                    ^
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBKeyService.java:52: error: non-static variable this cannot be referenced from a static context
-                    if (GBKeyService.this.flipAirplane()) {
-                                    ^
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBKeyService.java:57: error: non-static variable this cannot be referenced from a static context
-                                    GBKeyService.this.startActivity(GBKeyService.this.launcher());
-                                                ^
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBKeyService.java:57: error: non-static variable this cannot be referenced from a static context
-                                    GBKeyService.this.startActivity(GBKeyService.this.launcher());
-                                                                                ^
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBKeyService.java:53: error: non-static variable this cannot be referenced from a static context
-                        GBKeyService.this.handler.postDelayed(new Runnable() { // from class: net.gingerbread.launcher.GBKeyService.1.1
-                                    ^
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBKeyService.java:68: error: non-static variable this cannot be referenced from a static context
-                            GBKeyService.this.startActivity(GBKeyService.this.launcher());
-                                        ^
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBKeyService.java:68: error: non-static variable this cannot be referenced from a static context
-                            GBKeyService.this.startActivity(GBKeyService.this.launcher());
-                                                                        ^
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/GBKeyService.java:72: error: non-static variable this cannot be referenced from a static context
-                        GBKeyService.this.handler.postDelayed(this, 250L);
-                                    ^
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1030: error: cannot find symbol
-        if (!locationAllowed()) {
-             ^
-  symbol:   method locationAllowed()
-  location: class MainActivity
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1038: error: cannot find symbol
-        WifiManager wifi = wifi();
-                           ^
-  symbol:   method wifi()
-  location: class MainActivity
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1068: error: cannot find symbol
-        WifiManager wifi = wifi();
-                           ^
-  symbol:   method wifi()
-  location: class MainActivity
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1069: error: cannot find symbol
-        if (wifi == null || !locationAllowed()) {
-                             ^
-  symbol:   method locationAllowed()
-  location: class MainActivity
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1114: error: cannot find symbol
-            wifi = wifi();
-                   ^
-  symbol:   method wifi()
-  location: class MainActivity
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1151: error: cannot find symbol
-        WifiManager wifi = wifi();
-                           ^
-  symbol:   method wifi()
-  location: class MainActivity
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1214: error: cannot find symbol
-        WifiManager wifi = wifi();
-                           ^
-  symbol:   method wifi()
-  location: class MainActivity
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:2770: error: cannot find symbol
-                strArr[0] = MainActivity.this.setSetting(str, str2);
-                                             ^
-  symbol: method setSetting(String,String)
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:3015: error: not an enclosing class: NotifyService
-                        NotifyService.this.open(str);
-                                     ^
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:3030: error: not an enclosing class: NotifyService
-                        NotifyService.this.clearShown();
-                                     ^
+/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1776: error: unreachable statement
+        return false;
+        ^
+/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1114: error: variable wifi might not have been initialized
+        if (wifi != null && wifi.getConnectionInfo() != null) {
+            ^
+/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:2694: error: unreported exception Exception; must be caught or declared to be thrown
+                    lambda$wifiConnect$5 = MainActivity.Bridge.this.lambda$wifiConnect$5(str, str2);
+                                                                                        ^
+/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:2711: error: unreported exception Exception; must be caught or declared to be thrown
+                    lambda$wifiForget$6 = MainActivity.Bridge.this.lambda$wifiForget$6(str);
+                                                                                      ^
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-18 errors
+4 errors
 
 > Task :froyo:compileReleaseJavaWithJavac FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796656642163.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796657009331.json
 
 FAILURE: Build failed with an exception.
 
@@ -115,5 +63,5 @@ Execution failed for task ':froyo:compileReleaseJavaWithJavac'.
 > Run with --info option to get more log output.
 > Run with --scan to get full insights.
 
-BUILD FAILED in 17s
-20 actionable tasks: 20 executed
+BUILD FAILED in 29s
+23 actionable tasks: 23 executed
