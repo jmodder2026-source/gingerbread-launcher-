@@ -1,0 +1,46 @@
+name: Froyo Launcher - reference decompile of main at versionCode 56
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [froyo-apk-patch]
+    paths: ['.github/workflows/froyo-ref.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  ref:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.9'}
+      - name: Find main's commit with versionCode 56
+        run: |
+          git fetch -q origin main
+          C=""
+          for c in $(git rev-list origin/main -- app/build.gradle); do
+            if git show $c:app/build.gradle | grep -q "versionCode 56"; then C=$c; break; fi
+          done
+          echo "commit $C"; test -n "$C"
+          echo "REF=$C" >> "$GITHUB_ENV"
+          git worktree add -f ref $C
+      - name: Build it and decompile with the same jadx
+        run: |
+          cd ref && gradle :app:assembleRelease --no-daemon -q || gradle :app:assembleRelease --no-daemon
+          cd ..
+          curl -sSfL -o jadx.zip https://github.com/skylot/jadx/releases/download/v1.5.1/jadx-1.5.1.zip && unzip -q jadx.zip -d jadx
+          jadx/bin/jadx --no-res --show-bad-code -d jx ref/app/build/outputs/apk/release/app-release.apk || true
+          rm -rf froyo-ref && mkdir -p froyo-ref/jx froyo-ref/src
+          cp -r jx/sources/net froyo-ref/jx/
+          cp -r ref/app/src/main/java/net froyo-ref/src/
+          echo "$REF" > froyo-ref/COMMIT
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A froyo-ref && git commit -m "Froyo reference: main at versionCode 56, source + jadx" || exit 0
+          git pull --rebase -q || true; git push
