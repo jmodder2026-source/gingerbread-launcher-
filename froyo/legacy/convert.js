@@ -41,6 +41,8 @@ async function walk(dir) {
       // the hand-made grid fallbacks come after every other stylesheet
       h = h.replace(/<\/head>/i, '<link rel="stylesheet" href="../../legacy/legacy-22.css"></head>');
       fs.writeFileSync(o, h);
+    } else if (name.endsWith('.gz') && fs.existsSync(p.slice(0, -3))) {
+      // Android's build un-gzips .gz assets: the plain file is already there
     } else fs.copyFileSync(p, o);
   }
 }
