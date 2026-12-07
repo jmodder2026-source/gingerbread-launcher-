@@ -1,6 +1,5 @@
 package net.gingerbread.launcher;
 
-import android.app.ActivityOptions;
 import android.app.Notification;
 import android.app.PendingIntent;
 import android.content.ComponentName;
@@ -11,278 +10,194 @@ import android.provider.Settings;
 import android.provider.Telephony;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
-import androidx.core.app.NotificationCompat;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.Locale;
-import java.util.Set;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/* loaded from: classes.dex */
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * Hands the phone's SMS and email notifications to the launcher, which shows them in the 2.3.6 / 2.1 status bar and
+ * notification shade. Android starts this service once the user allows "Notification access" for the launcher.
+ */
 public class NotifyService extends NotificationListenerService {
-    private static final String HISTORY = "emailHistory";
+    /** The running listener (null while Android has it unbound). */
     static volatile NotifyService current;
-    static volatile Runnable inboxChanged;
+    /** Called with the full list (a JSON array) whenever it changes. */
     static volatile Sink sink;
-    private static final Set<String> EMAIL = new HashSet(Arrays.asList("com.google.android.gm", "com.google.android.gm.lite", "com.samsung.android.email.provider", "com.android.email", "com.microsoft.office.outlook", "com.yahoo.mobile.client.android.mail", "ch.protonmail.android", "com.yandex.mail", "me.bluemail.mail", "com.easilydo.mail", "com.fsck.k9", "com.huawei.email", "com.mi.android.globalmail"));
-    private static final Set<String> SMS = new HashSet(Arrays.asList("com.google.android.apps.messaging", "com.samsung.android.messaging", "com.android.mms", "com.android.messaging", "com.sonyericsson.conversations", "com.motorola.messaging", "com.oneplus.mms"));
-    private static final Set<String> STORES = new HashSet(Arrays.asList("com.android.vending", "com.sec.android.app.samsungapps"));
-    private static final Set<String> UPDATERS = new HashSet(Arrays.asList("com.sec.android.soagent", "com.wssyncmldm", "com.android.updater", "com.google.android.gms", "com.samsung.android.fmm", "com.oneplus.opbackup", "com.huawei.android.hwouc", "com.miui.updater"));
-    private static final Set<String> SYSTEM = new HashSet(Arrays.asList("android", "com.android.systemui", "com.android.settings", "com.android.phone"));
 
-    interface Sink {
-        void notes(String str);
-    }
+    interface Sink { void notes(String json); }
+    /** Called when a new text or email arrives (the Messaging / Email / Gmail apps refresh their lists). */
+    static volatile Runnable inboxChanged;
+    private static final String HISTORY = "emailHistory";
 
+    /** The emails the phone has notified about, newest first (kept after the notification is gone, at most 60). */
     static String emailHistory(Context context) {
-        return context.getSharedPreferences("launcher", 0).getString(HISTORY, "[]");
+        return context.getSharedPreferences("launcher", MODE_PRIVATE).getString(HISTORY, "[]");
     }
 
-    private void remember(StatusBarNotification statusBarNotification) {
+    private void remember(StatusBarNotification sbn) {
         try {
-            Bundle bundle = statusBarNotification.getNotification().extras;
-            CharSequence charSequence = bundle.getCharSequence(NotificationCompat.EXTRA_TITLE);
-            CharSequence charSequence2 = bundle.getCharSequence(NotificationCompat.EXTRA_TEXT);
-            CharSequence charSequence3 = bundle.getCharSequence(NotificationCompat.EXTRA_BIG_TEXT);
-            if (charSequence == null && charSequence2 == null) {
-                return;
+            Bundle extras = sbn.getNotification().extras;
+            CharSequence title = extras.getCharSequence(Notification.EXTRA_TITLE);
+            CharSequence text = extras.getCharSequence(Notification.EXTRA_TEXT);
+            CharSequence big = extras.getCharSequence(Notification.EXTRA_BIG_TEXT);
+            if (title == null && text == null) return;
+            String subject = text == null ? "" : text.toString();
+            String body = big == null ? subject : big.toString();
+            JSONObject mail = new JSONObject().put("key", Compat.key(sbn)).put("app", sbn.getPackageName())
+                    .put("from", title == null ? "" : title.toString()).put("subject", subject).put("body", body).put("when", sbn.getPostTime());
+            JSONArray old = new JSONArray(emailHistory(this)), next = new JSONArray().put(mail);
+            for (int i = 0; i < old.length() && next.length() < 60; i++) {
+                JSONObject o = old.getJSONObject(i);
+                if (!o.optString("key").equals(Compat.key(sbn))) next.put(o);
             }
-            String str = "";
-            String obj = charSequence2 == null ? "" : charSequence2.toString();
-            String obj2 = charSequence3 == null ? obj : charSequence3.toString();
-            JSONObject put = new JSONObject().put("key", Compat.key(statusBarNotification)).put("app", statusBarNotification.getPackageName());
-            if (charSequence != null) {
-                str = charSequence.toString();
-            }
-            JSONObject put2 = put.put("from", str).put("subject", obj).put("body", obj2).put("when", statusBarNotification.getPostTime());
-            JSONArray jSONArray = new JSONArray(emailHistory(this));
-            JSONArray put3 = new JSONArray().put(put2);
-            for (int i = 0; i < jSONArray.length() && put3.length() < 60; i++) {
-                JSONObject jSONObject = jSONArray.getJSONObject(i);
-                if (!jSONObject.optString("key").equals(Compat.key(statusBarNotification))) {
-                    put3.put(jSONObject);
-                }
-            }
-            getSharedPreferences("launcher", 0).edit().putString(HISTORY, put3.toString()).apply();
-        } catch (Exception unused) {
-        }
+            getSharedPreferences("launcher", MODE_PRIVATE).edit().putString(HISTORY, next.toString()).apply();
+        } catch (Exception ignored) { }
     }
+
+    // Email apps of common phones (anything posting with CATEGORY_EMAIL counts too).
+    private static final Set<String> EMAIL = new HashSet<>(Arrays.asList(
+            "com.google.android.gm", "com.google.android.gm.lite", "com.samsung.android.email.provider", "com.android.email",
+            "com.microsoft.office.outlook", "com.yahoo.mobile.client.android.mail", "ch.protonmail.android", "com.yandex.mail",
+            "me.bluemail.mail", "com.easilydo.mail", "com.fsck.k9", "com.huawei.email", "com.mi.android.globalmail"));
+    // Messaging apps besides the default SMS app.
+    private static final Set<String> SMS = new HashSet<>(Arrays.asList(
+            "com.google.android.apps.messaging", "com.samsung.android.messaging", "com.android.mms", "com.android.messaging",
+            "com.sonyericsson.conversations", "com.motorola.messaging", "com.oneplus.mms"));
 
     static boolean allowed(Context context) {
-        String string = Settings.Secure.getString(context.getContentResolver(), "enabled_notification_listeners");
-        return string != null && string.contains(new ComponentName(context, (Class<?>) NotifyService.class).flattenToString());
+        String enabled = Settings.Secure.getString(context.getContentResolver(), "enabled_notification_listeners");
+        return enabled != null && enabled.contains(new ComponentName(context, NotifyService.class).flattenToString());
     }
 
-    @Override // android.service.notification.NotificationListenerService
+    @Override
     public void onListenerConnected() {
         current = this;
         report();
     }
 
-    @Override // android.service.notification.NotificationListenerService
+    @Override
     public void onListenerDisconnected() {
-        if (current == this) {
-            current = null;
-        }
+        if (current == this) current = null;
     }
 
-    @Override // android.service.notification.NotificationListenerService
-    public void onNotificationPosted(StatusBarNotification statusBarNotification) {
-        if ("com.sec.android.app.launcher".equals(statusBarNotification.getPackageName())) {
-            if (statusBarNotification.isClearable()) {
-                Compat.cancel(this, statusBarNotification);
-                return;
-            }
+    @Override
+    public void onNotificationPosted(StatusBarNotification sbn) {
+        // Froyo Launcher: One UI Home's own notifications (its theme and launcher prompts) are dismissed straight away.
+        if ("com.sec.android.app.launcher".equals(sbn.getPackageName())) {
+            if (sbn.isClearable()) Compat.cancel(this, sbn);
             return;
         }
-        String kind = kind(statusBarNotification);
-        if (kind == null) {
-            return;
-        }
-        if (kind.equals(NotificationCompat.CATEGORY_EMAIL)) {
-            remember(statusBarNotification);
-        }
+        String kind = kind(sbn);
+        if (kind == null) return;
+        if (kind.equals("email")) remember(sbn);
         report();
-        Runnable runnable = inboxChanged;
-        if (runnable != null) {
-            runnable.run();
-        }
+        Runnable changed = inboxChanged;
+        if (changed != null) changed.run();
     }
 
-    @Override // android.service.notification.NotificationListenerService
-    public void onNotificationRemoved(StatusBarNotification statusBarNotification) {
-        if (kind(statusBarNotification) != null) {
-            report();
-        }
-    }
+    @Override
+    public void onNotificationRemoved(StatusBarNotification sbn) { if (kind(sbn) != null) report(); }
 
-    private String kind(StatusBarNotification statusBarNotification) {
-        String str;
-        if (statusBarNotification == null) {
-            return null;
+    /** "sms", "email" or null for a notification the launcher does not show. */
+    // App stores and the phones' own updaters (application / system update available).
+    private static final Set<String> STORES = new HashSet<>(Arrays.asList("com.android.vending", "com.sec.android.app.samsungapps"));
+    private static final Set<String> UPDATERS = new HashSet<>(Arrays.asList("com.sec.android.soagent", "com.wssyncmldm", "com.android.updater",
+            "com.google.android.gms", "com.samsung.android.fmm", "com.oneplus.opbackup", "com.huawei.android.hwouc", "com.miui.updater"));
+    private static final Set<String> SYSTEM = new HashSet<>(Arrays.asList("android", "com.android.systemui", "com.android.settings", "com.android.phone"));
+
+    /**
+     * What kind of status bar notification this is for the launcher's Gingerbread icons, or null to leave it out:
+     * sms, smsfail, email, missed, voicemail, event, chat, music, download, upload, downloaded, update, sysupdate,
+     * datalimit, syncerr.
+     */
+    private String kind(StatusBarNotification sbn) {
+        if (sbn == null) return null;
+        Notification n = sbn.getNotification();
+        if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return null;
+        String pkg = sbn.getPackageName(), cat = n.category == null ? "" : n.category;
+        Bundle x = n.extras;
+        CharSequence t1 = x.getCharSequence(Notification.EXTRA_TITLE), t2 = x.getCharSequence(Notification.EXTRA_TEXT);
+        String words = ((t1 == null ? "" : t1) + " " + (t2 == null ? "" : t2)).toLowerCase(java.util.Locale.ROOT);
+        String channel = android.os.Build.VERSION.SDK_INT >= 26 && n.getChannelId() != null ? n.getChannelId().toLowerCase(java.util.Locale.ROOT) : "";
+        boolean ongoing = sbn.isOngoing();
+        if (Notification.CATEGORY_TRANSPORT.equals(cat)) return "music";
+        if (Notification.CATEGORY_PROGRESS.equals(cat) || pkg.equals("com.android.providers.downloads")) {
+            if (ongoing) return words.contains("upload") ? "upload" : "download";
+            return words.contains("upload") ? null : "downloaded";
         }
-        Notification notification = statusBarNotification.getNotification();
-        if ((notification.flags & 512) != 0) {
-            return null;
-        }
-        String packageName = statusBarNotification.getPackageName();
-        String str2 = "";
-        String str3 = notification.category == null ? "" : notification.category;
-        Bundle bundle = notification.extras;
-        CharSequence charSequence = bundle.getCharSequence(NotificationCompat.EXTRA_TITLE);
-        CharSequence charSequence2 = bundle.getCharSequence(NotificationCompat.EXTRA_TEXT);
-        StringBuilder sb = new StringBuilder();
-        if (charSequence == null) {
-            charSequence = "";
-        }
-        StringBuilder append = sb.append((Object) charSequence).append(" ");
-        if (charSequence2 == null) {
-            charSequence2 = "";
-        }
-        String lowerCase = append.append((Object) charSequence2).toString().toLowerCase(Locale.ROOT);
-        if (Build.VERSION.SDK_INT >= 26 && notification.getChannelId() != null) {
-            str2 = notification.getChannelId().toLowerCase(Locale.ROOT);
-        }
-        boolean isOngoing = statusBarNotification.isOngoing();
-        if (NotificationCompat.CATEGORY_TRANSPORT.equals(str3)) {
-            return "music";
-        }
-        if (NotificationCompat.CATEGORY_PROGRESS.equals(str3) || packageName.equals("com.android.providers.downloads")) {
-            if (isOngoing) {
-                return lowerCase.contains("upload") ? "upload" : "download";
-            }
-            if (lowerCase.contains("upload")) {
-                return null;
-            }
-            return "downloaded";
-        }
-        if (isOngoing) {
-            return null;
-        }
-        try {
-            str = Telephony.Sms.getDefaultSmsPackage(this);
-        } catch (Exception unused) {
-            str = null;
-        }
-        if ("missed_call".equals(str3)) {
-            return "missed";
-        }
-        if (str2.contains("voicemail") || lowerCase.contains("voicemail")) {
-            return "voicemail";
-        }
-        if (packageName.equals(str) || SMS.contains(packageName)) {
-            return (lowerCase.contains("not sent") || lowerCase.contains("failed")) ? "smsfail" : "sms";
-        }
-        if (EMAIL.contains(packageName) || NotificationCompat.CATEGORY_EMAIL.equals(str3)) {
-            return NotificationCompat.CATEGORY_EMAIL;
-        }
-        if (NotificationCompat.CATEGORY_EVENT.equals(str3) || NotificationCompat.CATEGORY_REMINDER.equals(str3)) {
-            return NotificationCompat.CATEGORY_EVENT;
-        }
-        if (NotificationCompat.CATEGORY_MESSAGE.equals(str3)) {
-            return "chat";
-        }
-        if (STORES.contains(packageName) && lowerCase.contains("update")) {
-            return "update";
-        }
-        if ((UPDATERS.contains(packageName) || NotificationCompat.CATEGORY_SYSTEM.equals(str3)) && (lowerCase.contains("system update") || lowerCase.contains("software update") || lowerCase.contains("update available"))) {
-            return "sysupdate";
-        }
-        Set<String> set = SYSTEM;
-        if (set.contains(packageName) && (lowerCase.contains("data limit") || lowerCase.contains("data warning") || lowerCase.contains("data usage"))) {
-            return "datalimit";
-        }
-        if (set.contains(packageName) && lowerCase.contains("sync")) {
-            return "syncerr";
-        }
+        if (ongoing) return null;
+        String sms = null;
+        try { sms = Telephony.Sms.getDefaultSmsPackage(this); } catch (Exception ignored) { }
+        if ("missed_call".equals(cat)) return "missed";
+        if (channel.contains("voicemail") || words.contains("voicemail")) return "voicemail";
+        if (pkg.equals(sms) || SMS.contains(pkg)) return words.contains("not sent") || words.contains("failed") ? "smsfail" : "sms";
+        if (EMAIL.contains(pkg) || Notification.CATEGORY_EMAIL.equals(cat)) return "email";
+        if (Notification.CATEGORY_EVENT.equals(cat) || Notification.CATEGORY_REMINDER.equals(cat)) return "event";
+        if (Notification.CATEGORY_MESSAGE.equals(cat)) return "chat";
+        if (STORES.contains(pkg) && words.contains("update")) return "update";
+        if ((UPDATERS.contains(pkg) || Notification.CATEGORY_SYSTEM.equals(cat)) && (words.contains("system update") || words.contains("software update") || words.contains("update available"))) return "sysupdate";
+        if (SYSTEM.contains(pkg) && (words.contains("data limit") || words.contains("data warning") || words.contains("data usage"))) return "datalimit";
+        if (SYSTEM.contains(pkg) && words.contains("sync")) return "syncerr";
         return null;
     }
 
     String json() {
-        StatusBarNotification[] statusBarNotificationArr;
-        JSONArray jSONArray = new JSONArray();
-        try {
-            statusBarNotificationArr = getActiveNotifications();
-        } catch (Exception unused) {
-            statusBarNotificationArr = null;
+        JSONArray list = new JSONArray();
+        StatusBarNotification[] all;
+        try { all = getActiveNotifications(); } catch (Exception e) { all = null; }
+        if (all == null) return "[]";
+        Arrays.sort(all, (a, b) -> Long.compare(b.getPostTime(), a.getPostTime()));
+        for (StatusBarNotification sbn : all) {
+            String kind = kind(sbn);
+            if (kind == null) continue;
+            Bundle extras = sbn.getNotification().extras;
+            CharSequence title = extras.getCharSequence(Notification.EXTRA_TITLE);
+            CharSequence text = extras.getCharSequence(Notification.EXTRA_TEXT);
+            if (text == null) text = extras.getCharSequence(Notification.EXTRA_BIG_TEXT);
+            if (title == null && text == null) continue;
+            try {
+                list.put(new JSONObject().put("key", Compat.key(sbn)).put("kind", kind).put("app", sbn.getPackageName())
+                        .put("title", title == null ? "" : title.toString()).put("text", text == null ? "" : text.toString())
+                        .put("when", sbn.getPostTime()));
+            } catch (Exception ignored) { }
         }
-        if (statusBarNotificationArr == null) {
-            return "[]";
-        }
-        Arrays.sort(statusBarNotificationArr, new Comparator() { // from class: net.gingerbread.launcher.NotifyService$$ExternalSyntheticLambda0
-            @Override // java.util.Comparator
-            public final int compare(Object obj, Object obj2) {
-                int compare;
-                compare = Long.compare(((StatusBarNotification) obj2).getPostTime(), ((StatusBarNotification) obj).getPostTime());
-                return compare;
-            }
-        });
-        for (StatusBarNotification statusBarNotification : statusBarNotificationArr) {
-            String kind = kind(statusBarNotification);
-            if (kind != null) {
-                Bundle bundle = statusBarNotification.getNotification().extras;
-                CharSequence charSequence = bundle.getCharSequence(NotificationCompat.EXTRA_TITLE);
-                CharSequence charSequence2 = bundle.getCharSequence(NotificationCompat.EXTRA_TEXT);
-                if (charSequence2 == null) {
-                    charSequence2 = bundle.getCharSequence(NotificationCompat.EXTRA_BIG_TEXT);
-                }
-                if (charSequence != null || charSequence2 != null) {
-                    try {
-                        String str = "";
-                        JSONObject put = new JSONObject().put("key", Compat.key(statusBarNotification)).put("kind", kind).put("app", statusBarNotification.getPackageName()).put("title", charSequence == null ? "" : charSequence.toString());
-                        if (charSequence2 != null) {
-                            str = charSequence2.toString();
-                        }
-                        jSONArray.put(put.put("text", str).put("when", statusBarNotification.getPostTime()));
-                    } catch (Exception unused2) {
-                    }
-                }
-            }
-        }
-        return jSONArray.toString();
+        return list.toString();
     }
 
     private void report() {
-        Sink sink2 = sink;
-        if (sink2 != null) {
-            sink2.notes(json());
-        }
+        Sink s = sink;
+        if (s != null) s.notes(json());
     }
 
-    boolean open(String str) {
+    /** Runs the notification's own action (opens the conversation or the email) and clears it if it auto-cancels. */
+    boolean open(String key) {
         try {
-            for (StatusBarNotification statusBarNotification : getActiveNotifications()) {
-                if (Compat.key(statusBarNotification).equals(str)) {
-                    PendingIntent pendingIntent = statusBarNotification.getNotification().contentIntent;
-                    if (pendingIntent != null) {
-                        if (Build.VERSION.SDK_INT >= 34) {
-                            pendingIntent.send(this, 0, null, null, null, null, ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(1).toBundle());
-                        } else {
-                            pendingIntent.send();
-                        }
+            for (StatusBarNotification sbn : getActiveNotifications()) {
+                if (!Compat.key(sbn).equals(key)) continue;
+                PendingIntent action = sbn.getNotification().contentIntent;
+                if (action != null) {
+                    if (Build.VERSION.SDK_INT >= 34) {
+                        android.app.ActivityOptions options = android.app.ActivityOptions.makeBasic()
+                                .setPendingIntentBackgroundActivityStartMode(android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED);
+                        action.send(this, 0, null, null, null, null, options.toBundle());
+                    } else {
+                        action.send();
                     }
-                    if ((statusBarNotification.getNotification().flags & 16) != 0) {
-                        cancelNotification(str);
-                    }
-                    return pendingIntent != null;
                 }
+                if ((sbn.getNotification().flags & Notification.FLAG_AUTO_CANCEL) != 0) Compat.cancel(this, sbn);
+                return action != null;
             }
-            return false;
-        } catch (Exception unused) {
-            return false;
-        }
+        } catch (Exception ignored) { }
+        return false;
     }
 
     void clearShown() {
         try {
-            for (StatusBarNotification statusBarNotification : getActiveNotifications()) {
-                if (kind(statusBarNotification) != null && statusBarNotification.isClearable()) {
-                    Compat.cancel(this, statusBarNotification);
-                }
-            }
-        } catch (Exception unused) {
-        }
+            for (StatusBarNotification sbn : getActiveNotifications()) if (kind(sbn) != null && sbn.isClearable()) Compat.cancel(this, sbn);
+        } catch (Exception ignored) { }
     }
 }

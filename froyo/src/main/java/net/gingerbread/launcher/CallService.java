@@ -12,126 +12,100 @@ import android.telecom.InCallService;
 import android.telecom.PhoneAccount;
 import android.telecom.PhoneAccountHandle;
 import android.telecom.TelecomManager;
-import androidx.core.view.MotionEventCompat;
-import java.util.ArrayList;
-import java.util.IdentityHashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import android.telecom.VideoProfile;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/* loaded from: classes.dex */
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Android hands every phone call to this service while Gingerbread Launcher is the default phone app. Each change is
+ * reported to the launcher page (window.gbRealCall) as JSON, and the page's buttons come back through {@link #act}.
+ * Android itself still plays the ringtone and keeps the call log.
+ */
 public class CallService extends InCallService {
+    /** Receives one call's state as JSON; set by MainActivity while it is alive. */
+    public interface Sink { void onCall(String json, boolean anyLive); }
+
     static CallService instance;
     static Sink sink;
-    private static final Map<Call, String> ids = new IdentityHashMap();
-    private static final Map<Call, Boolean> incoming = new IdentityHashMap();
+    private static final Map<Call, String> ids = new IdentityHashMap<>();
+    private static final Map<Call, Boolean> incoming = new IdentityHashMap<>();
     private static int nextId = 1;
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final Call.Callback callback = new Call.Callback() { // from class: net.gingerbread.launcher.CallService.1
-        @Override // android.telecom.Call.Callback
-        public void onStateChanged(Call call, int i) {
-            CallService.this.report(call);
-        }
 
-        @Override // android.telecom.Call.Callback
-        public void onDetailsChanged(Call call, Call.Details details) {
-            CallService.this.report(call);
-        }
+    private final Call.Callback callback = new Call.Callback() {
+        @Override
+        public void onStateChanged(Call call, int state) { report(call); }
+
+        @Override
+        public void onDetailsChanged(Call call, Call.Details details) { report(call); }
     };
 
-    public interface Sink {
-        void onCall(String str, boolean z);
-    }
-
-    @Override // android.app.Service
+    @Override
     public void onCreate() {
         super.onCreate();
         instance = this;
     }
 
-    @Override // android.app.Service
+    @Override
     public void onDestroy() {
-        if (instance == this) {
-            instance = null;
-        }
+        if (instance == this) instance = null;
         super.onDestroy();
     }
 
-    @Override // android.telecom.InCallService
+    @Override
     public void onCallAdded(Call call) {
         super.onCallAdded(call);
-        Map<Call, String> map = ids;
-        synchronized (map) {
-            StringBuilder sb = new StringBuilder("c");
-            int i = nextId;
-            nextId = i + 1;
-            map.put(call, sb.append(i).toString());
-            incoming.put(call, Boolean.valueOf(state(call) == 2));
+        synchronized (ids) {
+            ids.put(call, "c" + (nextId++));
+            incoming.put(call, state(call) == Call.STATE_RINGING);
         }
-        call.registerCallback(this.callback);
+        call.registerCallback(callback);
         report(call);
-        try {
-            startActivity(new Intent(this, (Class<?>) MainActivity.class).addFlags(268566528).putExtra("gb_call", true));
-        } catch (Exception unused) {
-        }
+        // Bring the Gingerbread call screen up (over the lock screen too).
+        Intent show = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT).putExtra(MainActivity.EXTRA_CALL, true);
+        try { startActivity(show); } catch (Exception ignored) { }
     }
 
-    @Override // android.telecom.InCallService
+    @Override
     public void onCallRemoved(Call call) {
         super.onCallRemoved(call);
-        call.unregisterCallback(this.callback);
+        call.unregisterCallback(callback);
         String json = json(call, "disconnected");
-        Map<Call, String> map = ids;
-        synchronized (map) {
-            map.remove(call);
-            incoming.remove(call);
-        }
+        synchronized (ids) { ids.remove(call); incoming.remove(call); }
         send(json);
     }
 
-    @Override // android.telecom.InCallService
-    public void onCallAudioStateChanged(CallAudioState callAudioState) {
-        super.onCallAudioStateChanged(callAudioState);
-        Iterator<Call> it = calls().iterator();
-        while (it.hasNext()) {
-            report(it.next());
-        }
+    @Override
+    public void onCallAudioStateChanged(CallAudioState audioState) {
+        super.onCallAudioStateChanged(audioState);
+        for (Call call : calls()) report(call);
     }
 
+    // ---- reporting -----------------------------------------------------------------------------------------------
+
+    @SuppressWarnings("deprecation")
     private static int state(Call call) {
         return Build.VERSION.SDK_INT >= 31 ? call.getDetails().getState() : call.getState();
     }
 
     static List<Call> calls() {
-        ArrayList arrayList;
-        Map<Call, String> map = ids;
-        synchronized (map) {
-            arrayList = new ArrayList(map.keySet());
-        }
-        return arrayList;
+        synchronized (ids) { return new ArrayList<>(ids.keySet()); }
     }
 
     static boolean anyLive() {
-        Iterator<Call> it = calls().iterator();
-        while (it.hasNext()) {
-            int state = state(it.next());
-            if (state != 7 && state != 10) {
-                return true;
-            }
+        for (Call call : calls()) {
+            int s = state(call);
+            if (s != Call.STATE_DISCONNECTED && s != Call.STATE_DISCONNECTING) return true;
         }
         return false;
     }
 
-    /* JADX WARN: Code restructure failed: missing block: B:23:0x0042, code lost:
-    
-        if (r0.getRoute() != 1) goto L31;
-     */
-    /* JADX WARN: Code restructure failed: missing block: B:24:?, code lost:
-    
-        return false;
     /** True while a call is connecting or talking on the earpiece (the screen may go dark at the ear). */
     static boolean onEarpiece() {
         CallService service = instance;
@@ -144,223 +118,124 @@ public class CallService extends InCallService {
         return false;
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void report(Call call) {
-        send(json(call, null));
+    private void report(Call call) { send(json(call, null)); }
+
+    private void send(String json) {
+        main.post(() -> { Sink s = sink; if (s != null && json != null) s.onCall(json, anyLive()); });
     }
 
-    static /* synthetic */ void lambda$send$0(String str) {
-        Sink sink2 = sink;
-        if (sink2 == null || str == null) {
-            return;
-        }
-        sink2.onCall(str, anyLive());
-    }
-
-    private void send(final String str) {
-        this.main.post(new Runnable() { // from class: net.gingerbread.launcher.CallService$$ExternalSyntheticLambda1
-            @Override // java.lang.Runnable
-            public final void run() {
-                CallService.lambda$send$0(str);
-            }
-        });
-    }
-
+    /** Every call again, for a page that has just loaded. */
     static void reportAll() {
-        CallService callService = instance;
-        if (callService == null) {
-            return;
-        }
-        Iterator<Call> it = calls().iterator();
-        while (it.hasNext()) {
-            callService.report(it.next());
+        CallService service = instance;
+        if (service == null) return;
+        for (Call call : calls()) service.report(call);
+    }
+
+    static String stateName(int s) {
+        switch (s) {
+            case Call.STATE_RINGING: return "ringing";
+            case Call.STATE_NEW: case Call.STATE_CONNECTING: case Call.STATE_DIALING: case Call.STATE_PULLING_CALL: return "dialing";
+            case Call.STATE_SELECT_PHONE_ACCOUNT: return "select-account";
+            case Call.STATE_HOLDING: return "holding";
+            case Call.STATE_DISCONNECTING: return "disconnecting";
+            case Call.STATE_DISCONNECTED: return "disconnected";
+            default: return "active";
         }
     }
 
-    static String stateName(int i) {
-        if (i == 0 || i == 1) {
-            return "dialing";
-        }
-        if (i == 2) {
-            return "ringing";
-        }
-        if (i == 3) {
-            return "holding";
-        }
-        switch (i) {
-            case 7:
-                return "disconnected";
-            case 8:
-                return "select-account";
-            case 9:
-            case MotionEventCompat.AXIS_Z /* 11 */:
-                return "dialing";
-            case 10:
-                return "disconnecting";
-            default:
-                return "active";
-        }
-    }
-
-    private String json(Call call, String str) {
-        String str2;
-        boolean equals;
+    @SuppressWarnings("deprecation")
+    private String json(Call call, String forcedState) {
         try {
-            Map<Call, String> map = ids;
-            synchronized (map) {
-                str2 = map.get(call);
-                equals = Boolean.TRUE.equals(incoming.get(call));
-            }
-            if (str2 == null) {
-                return null;
-            }
+            String id;
+            boolean in;
+            synchronized (ids) { id = ids.get(call); in = Boolean.TRUE.equals(incoming.get(call)); }
+            if (id == null) return null;
             Call.Details details = call.getDetails();
             Uri handle = details == null ? null : details.getHandle();
-            String schemeSpecificPart = handle == null ? "" : handle.getSchemeSpecificPart();
-            if (schemeSpecificPart == null || schemeSpecificPart.isEmpty()) {
-                schemeSpecificPart = "Private number";
+            String number = handle == null ? "" : handle.getSchemeSpecificPart();
+            if (number == null || number.isEmpty()) number = "Private number";
+            if (Build.VERSION.SDK_INT >= 29 && details != null) in = details.getCallDirection() == Call.Details.DIRECTION_INCOMING;
+            JSONObject o = new JSONObject();
+            o.put("id", id);
+            o.put("number", number);
+            String st = forcedState != null ? forcedState : stateName(state(call));
+            o.put("state", st);
+            o.put("incoming", in);
+            if (details != null && details.getConnectTimeMillis() > 0) o.put("connectTime", details.getConnectTimeMillis());
+            CallAudioState audio = getCallAudioState();
+            if (audio != null) {
+                o.put("mute", audio.isMuted());
+                o.put("speaker", audio.getRoute() == CallAudioState.ROUTE_SPEAKER);
+                o.put("bluetooth", audio.getRoute() == CallAudioState.ROUTE_BLUETOOTH);
+                o.put("bluetoothAvailable", (audio.getSupportedRouteMask() & CallAudioState.ROUTE_BLUETOOTH) != 0);
             }
-            boolean z = true;
-            if (Build.VERSION.SDK_INT >= 29 && details != null) {
-                equals = details.getCallDirection() == 0;
+            if ("select-account".equals(st)) {
+                JSONArray labels = new JSONArray();
+                for (PhoneAccountHandle account : accounts(call)) labels.put(label(account));
+                o.put("accounts", labels);
             }
-            JSONObject jSONObject = new JSONObject();
-            jSONObject.put("id", str2);
-            jSONObject.put("number", schemeSpecificPart);
-            if (str == null) {
-                str = stateName(state(call));
-            }
-            jSONObject.put("state", str);
-            jSONObject.put("incoming", equals);
-            if (details != null && details.getConnectTimeMillis() > 0) {
-                jSONObject.put("connectTime", details.getConnectTimeMillis());
-            }
-            CallAudioState callAudioState = getCallAudioState();
-            if (callAudioState != null) {
-                jSONObject.put("mute", callAudioState.isMuted());
-                jSONObject.put("speaker", callAudioState.getRoute() == 8);
-                jSONObject.put("bluetooth", callAudioState.getRoute() == 2);
-                if ((callAudioState.getSupportedRouteMask() & 2) == 0) {
-                    z = false;
-                }
-                jSONObject.put("bluetoothAvailable", z);
-            }
-            if ("select-account".equals(str)) {
-                JSONArray jSONArray = new JSONArray();
-                Iterator<PhoneAccountHandle> it = accounts(call).iterator();
-                while (it.hasNext()) {
-                    jSONArray.put(label(it.next()));
-                }
-                jSONObject.put("accounts", jSONArray);
-            }
-            return jSONObject.toString();
-        } catch (Exception unused) {
+            return o.toString();
+        } catch (Exception e) {
             return null;
         }
     }
 
+    @SuppressWarnings("deprecation")
     private static List<PhoneAccountHandle> accounts(Call call) {
-        ArrayList arrayList = null;
-        Bundle intentExtras = call.getDetails() == null ? null : call.getDetails().getIntentExtras();
+        List<PhoneAccountHandle> list = null;
+        Bundle extras = call.getDetails() == null ? null : call.getDetails().getIntentExtras();
+        try { if (call.getDetails() != null && call.getDetails().getExtras() != null) list = call.getDetails().getExtras().getParcelableArrayList(Call.AVAILABLE_PHONE_ACCOUNTS); } catch (Exception ignored) { }
+        if (list == null && extras != null) try { list = extras.getParcelableArrayList(Call.AVAILABLE_PHONE_ACCOUNTS); } catch (Exception ignored) { }
+        return list == null ? new ArrayList<>() : list;
+    }
+
+    private String label(PhoneAccountHandle handle) {
         try {
-            if (call.getDetails() != null && call.getDetails().getExtras() != null) {
-                arrayList = call.getDetails().getExtras().getParcelableArrayList("selectPhoneAccountAccounts");
-            }
-        } catch (Exception unused) {
-        }
-        if (arrayList == null && intentExtras != null) {
-            try {
-                arrayList = intentExtras.getParcelableArrayList("selectPhoneAccountAccounts");
-            } catch (Exception unused2) {
-            }
-        }
-        return arrayList == null ? new ArrayList() : arrayList;
+            TelecomManager telecom = (TelecomManager) getSystemService(TELECOM_SERVICE);
+            PhoneAccount account = telecom == null ? null : telecom.getPhoneAccount(handle);
+            if (account != null && account.getLabel() != null) return account.getLabel().toString();
+        } catch (Exception ignored) { }
+        return "SIM";
     }
 
-    private String label(PhoneAccountHandle phoneAccountHandle) {
-        try {
-            TelecomManager telecomManager = (TelecomManager) getSystemService("telecom");
-            PhoneAccount phoneAccount = telecomManager == null ? null : telecomManager.getPhoneAccount(phoneAccountHandle);
-            return (phoneAccount == null || phoneAccount.getLabel() == null) ? "SIM" : phoneAccount.getLabel().toString();
-        } catch (Exception unused) {
-            return "SIM";
+    // ---- the page's buttons --------------------------------------------------------------------------------------
+
+    private static Call find(String id) {
+        synchronized (ids) {
+            for (Map.Entry<Call, String> entry : ids.entrySet()) if (entry.getValue().equals(id)) return entry.getKey();
         }
+        return null;
     }
 
-    private static Call find(String str) {
-        Map<Call, String> map = ids;
-        synchronized (map) {
-            for (Map.Entry<Call, String> entry : map.entrySet()) {
-                if (entry.getValue().equals(str)) {
-                    return entry.getKey();
-                }
-            }
-            return null;
-        }
-    }
-
-    /* JADX INFO: Access modifiers changed from: package-private */
-    public static String act(String str, String str2, String str3) {
-        boolean equals;
-        final Call find = find(str);
-        CallService callService = instance;
-        if (find == null || callService == null) {
-            return "no";
-        }
-        equals = "true".equals(str3);
-        str2.hashCode();
-        switch (str2) {
-            case "speaker":
-                callService.setAudioRoute(equals ? 8 : 5);
-                return "ok";
-            case "answer":
-                find.answer(0);
-                return "ok";
-            case "hangup":
-                find.disconnect();
-                return "ok";
-            case "account":
-                List<PhoneAccountHandle> accounts = accounts(find);
-                try {
-                    int parseInt = Integer.parseInt(str3);
-                    if (parseInt >= 0 && parseInt < accounts.size()) {
-                        find.phoneAccountSelected(accounts.get(parseInt), false);
-                        return "ok";
-                    }
-                } catch (NumberFormatException unused) {
-                }
-                return "no";
-            case "reject":
-                find.reject(false, null);
-                return "ok";
-            case "unhold":
-                find.unhold();
-                return "ok";
+    /** answer, reject, hangup, hold, unhold, mute, speaker, bluetooth, dtmf or account, for the call with this id. */
+    static String act(String id, String action, String value) {
+        Call call = find(id);
+        CallService service = instance;
+        if (call == null || service == null) return "no";
+        boolean on = "true".equals(value);
+        switch (action) {
+            case "answer": call.answer(VideoProfile.STATE_AUDIO_ONLY); return "ok";
+            case "reject": call.reject(false, null); return "ok";
+            case "hangup": call.disconnect(); return "ok";
+            case "hold": call.hold(); return "ok";
+            case "unhold": call.unhold(); return "ok";
+            case "mute": service.setMuted(on); return "ok";
+            case "speaker": service.setAudioRoute(on ? CallAudioState.ROUTE_SPEAKER : CallAudioState.ROUTE_WIRED_OR_EARPIECE); return "ok";
+            case "bluetooth": service.setAudioRoute(on ? CallAudioState.ROUTE_BLUETOOTH : CallAudioState.ROUTE_WIRED_OR_EARPIECE); return "ok";
             case "dtmf":
-                if (str3 == null || str3.isEmpty()) {
-                    return "no";
-                }
-                find.playDtmfTone(str3.charAt(0));
-                Handler handler = callService.main;
-                Objects.requireNonNull(find);
-                handler.postDelayed(new Runnable() { // from class: net.gingerbread.launcher.CallService$$ExternalSyntheticLambda0
-                    @Override // java.lang.Runnable
-                    public final void run() {
-                        find.stopDtmfTone();
-                    }
-                }, 150L);
+                if (value == null || value.isEmpty()) return "no";
+                call.playDtmfTone(value.charAt(0));
+                service.main.postDelayed(call::stopDtmfTone, 150);
                 return "ok";
-            case "hold":
-                find.hold();
+            case "account": {
+                List<PhoneAccountHandle> list = accounts(call);
+                int index;
+                try { index = Integer.parseInt(value); } catch (NumberFormatException e) { return "no"; }
+                if (index < 0 || index >= list.size()) return "no";
+                call.phoneAccountSelected(list.get(index), false);
                 return "ok";
-            case "mute":
-                callService.setMuted(equals);
-                return "ok";
-            case "bluetooth":
-                callService.setAudioRoute(equals ? 2 : 5);
-                return "ok";
-            default:
-                return "no";
+            }
+            default: return "no";
         }
     }
 }

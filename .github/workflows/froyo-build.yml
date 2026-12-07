@@ -71,28 +71,41 @@ jobs:
             adb install -r FroyoLauncher.apk > out/install.txt 2>&1 || true
             adb logcat -c || true
             adb shell am start -n net.gingerbread.launcher/.MainActivity || true
+            sleep 20
+            adb shell dumpsys window windows | grep -E "mCurrentFocus" > out/focus1.txt || true
+            grep -q gingerbread out/focus1.txt || adb shell input keyevent 4 || true
             sleep 40
-            adb shell screencap -p /sdcard/a.png || true
-            adb pull /sdcard/a.png out/1-portrait-boot.png || true
-            sleep 30
-            adb shell screencap -p /sdcard/b.png || true
-            adb pull /sdcard/b.png out/2-portrait.png || true
-            adb shell input swipe 240 700 240 200 400 || true
+            adb shell screencap -p /data/local/tmp/s1.png || true
+            adb pull /data/local/tmp/s1.png out/1-portrait.png || true
+            adb shell input tap 240 815 || true
             sleep 6
-            adb shell screencap -p /sdcard/c.png || true
-            adb pull /sdcard/c.png out/3-after-swipe.png || true
+            adb shell screencap -p /data/local/tmp/s2.png || true
+            adb pull /data/local/tmp/s2.png out/2-drawer.png || true
+            adb shell input keyevent 4 || true
+            sleep 4
+            adb shell input swipe 240 20 240 600 500 || true
+            sleep 4
+            adb shell screencap -p /data/local/tmp/s3.png || true
+            adb pull /data/local/tmp/s3.png out/3-shade.png || true
+            adb shell input keyevent 4 || true
+            sleep 3
             adb shell content insert --uri content://settings/system --bind name:s:accelerometer_rotation --bind value:i:0 || true
             adb shell content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:1 || true
             sleep 12
-            adb shell screencap -p /sdcard/d.png || true
-            adb pull /sdcard/d.png out/4-landscape.png || true
+            adb shell screencap -p /data/local/tmp/s4.png || true
+            adb pull /data/local/tmp/s4.png out/4-landscape.png || true
+            adb shell input tap 830 240 || true
+            sleep 6
+            adb shell screencap -p /data/local/tmp/s5.png || true
+            adb pull /data/local/tmp/s5.png out/5-landscape-drawer.png || true
+            adb shell input keyevent 4 || true
             adb shell content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:0 || true
             sleep 8
-            adb shell screencap -p /sdcard/e.png || true
-            adb pull /sdcard/e.png out/5-portrait-again.png || true
+            adb shell screencap -p /data/local/tmp/s6.png || true
+            adb pull /data/local/tmp/s6.png out/6-portrait-again.png || true
             adb logcat -d > out/logcat-all.txt || true
-            grep -iE "chromium|console|AndroidRuntime|FATAL|Uncaught|VFY|Could not find" out/logcat-all.txt > out/logcat.txt || true
-            adb shell dumpsys activity activities > out/activities.txt || true
+            grep -iE "chromium|console|AndroidRuntime|FATAL|Uncaught" out/logcat-all.txt > out/logcat.txt || true
+            adb shell dumpsys window windows | grep -E "mCurrentFocus" > out/focus-end.txt || true
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "api${{ matrix.api }}", path: out}

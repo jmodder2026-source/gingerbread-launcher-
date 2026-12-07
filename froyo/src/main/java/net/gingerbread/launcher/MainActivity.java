@@ -1,65 +1,51 @@
 package net.gingerbread.launcher;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlarmManager;
-import android.app.AlertDialog;
-import android.app.NotificationManager;
-import android.app.role.RoleManager;
 import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothProfile;
+import android.app.NotificationManager;
+import android.location.LocationManager;
+import android.media.AudioManager;
+import android.nfc.NfcAdapter;
+import android.net.TrafficStats;
+import android.net.wifi.WifiManager;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
-import android.content.ContentResolver;
-import android.content.ContentValues;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.Manifest;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
-import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
-import android.location.LocationManager;
-import android.media.AudioManager;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
-import android.net.TrafficStats;
 import android.net.Uri;
-import android.net.wifi.ScanResult;
-import android.net.wifi.WifiConfiguration;
-import android.net.wifi.WifiManager;
-import android.nfc.NfcAdapter;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
-import android.os.Handler;
-import android.os.Looper;
-import android.os.PowerManager;
-import android.os.StatFs;
-import android.os.SystemClock;
-import android.provider.ContactsContract;
 import android.provider.MediaStore;
 import android.provider.Settings;
-import android.provider.Telephony;
-import android.speech.RecognitionListener;
-import android.speech.SpeechRecognizer;
-import android.telecom.TelecomManager;
 import android.telephony.PhoneStateListener;
-import android.telephony.ServiceState;
 import android.telephony.SignalStrength;
 import android.telephony.TelephonyManager;
+import android.telecom.TelecomManager;
 import android.util.Base64;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
-import android.view.WindowManager;
-import android.webkit.CookieManager;
-import android.webkit.DownloadListener;
-import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
@@ -68,106 +54,83 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.FrameLayout;
 import android.widget.Toast;
-import androidx.core.app.NotificationCompat;
-import androidx.core.view.MotionEventCompat;
-import androidx.core.view.ViewCompat;
-import androidx.webkit.ProxyConfig;
+
 import androidx.webkit.WebViewAssetLoader;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import net.gingerbread.launcher.CallService;
-import net.gingerbread.launcher.MainActivity;
-import net.gingerbread.launcher.NotifyService;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/* loaded from: classes.dex */
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.List;
+
+/**
+ * A home screen app that runs the Android 2.3.6 Gingerbread simulator (bundled in assets/site) full screen.
+ * The page reads the phone's real apps through window.AndroidLauncher and opens them with it.
+ */
 public class MainActivity extends Activity {
-    private static final int CALL_REQUEST = 9;
-    private static final int CAMERA_REQUEST = 7;
-    private static final int DIALER_REQUEST = 13;
-    private static final long DOUBLE_BACK_MS = 300;
+    /** Set on the intent CallService uses to bring the call screen up. */
     static final String EXTRA_CALL = "gb_call";
-    private static final int GEO_PERMISSION_REQUEST = 21;
-    private static final String HOST = "appassets.androidplatform.net";
-    private static final String ICON_PATH = "/assets/site/real-icon/";
-    private static final int ICON_PX = 96;
-    private static final int SMS_PERMISSION_REQUEST = 23;
-    private static final int VOICE_PERMISSION_REQUEST = 19;
+    private static final int DIALER_REQUEST = 13;
     private static final int VOICE_REQUEST = 17;
-    private static final int WIFI_SCAN_REQUEST = 11;
+    private android.os.PowerManager.WakeLock proximityLock;
     private boolean askedDialer;
     private boolean askedDialerForCall;
-    private boolean askedHome;
-    private boolean backHeld;
-    private boolean backWaiting;
-    private volatile boolean batteryCharging;
-    private String callAfterDialerAsk;
-    private volatile boolean callForward;
-    private ConnectivityManager.NetworkCallback cellCallback;
-    private volatile boolean dataActive;
-    private boolean dialerAskExplicit;
-    private volatile boolean noService;
-    private BroadcastReceiver packageReceiver;
-    private String pendingCall;
-    private PermissionRequest pendingCamera;
-    private GeolocationPermissions.Callback pendingGeo;
-    private String pendingGeoOrigin;
-    private String pendingVoiceLanguage;
-    private PowerManager.WakeLock proximityLock;
-    private volatile boolean realBack;
-    private volatile boolean realForward;
-    private WebView realWeb;
-    private SpeechRecognizer recognizer;
-    private PhoneStateListener signalListener;
-    private FrameLayout stage;
-    private BroadcastReceiver statusReceiver;
-    private volatile boolean usbPlugged;
-    private WebView web;
-    private ConnectivityManager.NetworkCallback wifiCallback;
+    private static final String HOST = "appassets.androidplatform.net";
+    // The Android version the launcher runs, chosen in Launcher settings (2.3.6 Gingerbread at first).
     private static final String[] VERSIONS = {"2.2", "2.1", "2.3.6"};
-    private static final Pattern LAUNCHER_MODE = Pattern.compile("^/assets/site/versions/(4\\.0\\.4)/(index\\.html)?$");
-    private static final int[] TIMEOUTS = {15000, 30000, 60000, 120000, 600000, 1800000, Integer.MAX_VALUE};
+    // Versions whose page gets launcher-mode.js / .css added when the APK serves it (2.1 and 2.3.6 load their own).
+    private static final java.util.regex.Pattern LAUNCHER_MODE = java.util.regex.Pattern.compile("^/assets/site/versions/(4\\.0\\.4)/(index\\.html)?$");
+    private static final String ICON_PATH = "/assets/site/real-icon/";
+    private String startUrl() {
+        String version = getSharedPreferences("launcher", MODE_PRIVATE).getString("version", "2.2");
+        if (!java.util.Arrays.asList(VERSIONS).contains(version)) version = "2.2";
+        return "https://" + HOST + "/assets/site/versions/" + version + "/index.html";
+    }
+    private static final int ICON_PX = 96;
+
+    private static final int CAMERA_REQUEST = 7;
+    private static final int CALL_REQUEST = 9;
+    private static final int VOICE_PERMISSION_REQUEST = 19;
+    private static final int GEO_PERMISSION_REQUEST = 21;
+    private static final int SMS_PERMISSION_REQUEST = 23;
+    // The simulator page and, laid over it where the page asks, the real web view of the Browser and Maps (real-frame.js).
+    private android.widget.FrameLayout stage;
+    private WebView realWeb;
+    private volatile boolean realBack, realForward;
     private int realProgress = 100;
-    private final Set<Network> wifiNetworks = Collections.synchronizedSet(new HashSet());
-    private final Set<Network> cellNetworks = Collections.synchronizedSet(new HashSet());
-    // Android 4.4 (no network callbacks): Wi-Fi / mobile data from the CONNECTIVITY_ACTION broadcast.
+    private android.webkit.GeolocationPermissions.Callback pendingGeo;
+    private String pendingGeoOrigin;
+    // Voice Search: the phone's speech recognition behind the simulator's own "Speak now" screen.
+    private android.speech.SpeechRecognizer recognizer;
+    private String pendingVoiceLanguage;
+    private static final int WIFI_SCAN_REQUEST = 11;
+    // A number waiting for Android's call permission prompt.
+    private String pendingCall;
+
+    private WebView web;
+    private BroadcastReceiver packageReceiver;
+    // Wi-Fi networks the phone is connected to right now (normally zero or one).
+    private final java.util.Set<Network> wifiNetworks = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    private ConnectivityManager.NetworkCallback wifiCallback;
+    // Mobile data networks in use right now, the signal bars (0-4) and the phone listener that reports them.
+    private final java.util.Set<Network> cellNetworks = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    // Android 4.4 (no network callbacks before 5.0): Wi-Fi and mobile data from the CONNECTIVITY_ACTION broadcast.
     private volatile boolean legacyWifi, legacyCell;
     private BroadcastReceiver legacyNetReceiver;
 
-    private boolean cellUp() { return Build.VERSION.SDK_INT >= 21 ? !this.cellNetworks.isEmpty() : this.legacyCell; }
-    private boolean wifiUp() { return Build.VERSION.SDK_INT >= 21 ? !this.wifiNetworks.isEmpty() : this.legacyWifi; }
+    private boolean cellUp() { return Build.VERSION.SDK_INT >= 21 ? !cellNetworks.isEmpty() : legacyCell; }
 
     @SuppressWarnings("deprecation")
     private void watchNetworksKitKat() {
-        if (this.legacyNetReceiver != null) return;
-        this.legacyNetReceiver = new BroadcastReceiver() {
+        if (legacyNetReceiver != null) return;
+        legacyNetReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
                 ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -178,18 +141,18 @@ public class MainActivity extends Activity {
                     wifi = w != null && w.isConnected();
                     cell = m != null && m.isConnected();
                 } catch (Exception ignored) { }
-                boolean changed = wifi != MainActivity.this.legacyWifi || cell != MainActivity.this.legacyCell;
-                MainActivity.this.legacyWifi = wifi;
-                MainActivity.this.legacyCell = cell;
-                if (changed) { MainActivity.this.tellPageWifi(); MainActivity.this.tellPagePhone(); }
+                boolean changed = wifi != legacyWifi || cell != legacyCell;
+                legacyWifi = wifi;
+                legacyCell = cell;
+                if (changed) { tellPageWifi(); tellPagePhone(); }
             }
         };
-        try { registerReceiver(this.legacyNetReceiver, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION)); } catch (Exception ignored) { }
+        try { registerReceiver(legacyNetReceiver, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION)); } catch (Exception ignored) { }
     }
 
     /** Signal bars 0-4: SignalStrength.getLevel (6.0+), else from the GSM / CDMA readings as Android 4.4 did. */
     @SuppressWarnings("deprecation")
-    static int signalBars(SignalStrength s) {
+    static int signalBars(android.telephony.SignalStrength s) {
         if (Build.VERSION.SDK_INT >= 23) return s.getLevel();
         if (s.isGsm()) {
             int asu = s.getGsmSignalStrength();
@@ -206,721 +169,545 @@ public class MainActivity extends Activity {
         if (dbm >= -100) return 1;
         return 0;
     }
+    private ConnectivityManager.NetworkCallback cellCallback;
+    private PhoneStateListener signalListener;
     private volatile int signalLevel = 4;
-    private final Handler keys = new Handler(Looper.getMainLooper());
+    // Out of service / emergency calls only: the status bar shows "No signal" (bars with an x).
+    private volatile boolean noService;
+    // Call forwarding is on (the carrier's indicator; needs the phone permission).
+    private volatile boolean callForward;
+    private final android.os.Handler keys = new android.os.Handler(android.os.Looper.getMainLooper());
+    // Mobile data moving (bytes in or out during the last second), checked while the launcher is on screen.
+    private volatile boolean dataActive;
     private long lastMobileBytes = -1;
-    private final Runnable trafficCheck = new Runnable() { // from class: net.gingerbread.launcher.MainActivity.1
-        @Override // java.lang.Runnable
+    private final Runnable trafficCheck = new Runnable() {
+        @Override
         public void run() {
-            long mobileRxBytes = TrafficStats.getMobileRxBytes() + TrafficStats.getMobileTxBytes();
-            boolean z = MainActivity.this.cellUp() && MainActivity.this.lastMobileBytes >= 0 && mobileRxBytes > MainActivity.this.lastMobileBytes;
-            MainActivity.this.lastMobileBytes = mobileRxBytes;
-            if (z != MainActivity.this.dataActive) {
-                MainActivity.this.dataActive = z;
-                MainActivity.this.tellPagePhone();
-            }
-            MainActivity.this.keys.postDelayed(this, 1000L);
+            long bytes = TrafficStats.getMobileRxBytes() + TrafficStats.getMobileTxBytes();
+            boolean active = cellUp() && lastMobileBytes >= 0 && bytes > lastMobileBytes;
+            lastMobileBytes = bytes;
+            if (active != dataActive) { dataActive = active; tellPagePhone(); }
+            keys.postDelayed(this, 1000);
         }
     };
+    // Battery level and charging, and whether a real alarm is set, for the page's status bar.
+    private BroadcastReceiver statusReceiver;
     private volatile int batteryLevel = 100;
-    private final Set<String> shownCalls = Collections.synchronizedSet(new HashSet());
-    private final Map<String, AlertDialog> fallbackDialogs = new HashMap();
-    private final Map<String, String> callStates = new HashMap();
-    private final Map<String, String> callNumbers = new HashMap();
-    private final Set<String> fallbackScheduled = new HashSet();
-    private final Runnable singleBack = new Runnable() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda8
-        @Override // java.lang.Runnable
-        public final void run() {
-            MainActivity.this.lambda$new$13();
-        }
-    };
+    private volatile boolean batteryCharging;
+    // Plugged into a computer's USB port (the 2.3.6 "USB connected" and "USB debugging connected" notifications).
+    private volatile boolean usbPlugged;
+    // The page's camera request, held while Android asks for the camera permission.
+    private PermissionRequest pendingCamera;
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public String startUrl() {
-        String string = getSharedPreferences("launcher", 0).getString("version", "2.2");
-        return "https://appassets.androidplatform.net/assets/site/versions/" + (Arrays.asList(VERSIONS).contains(string) ? string : "2.2") + "/index.html";
-    }
-
-    @Override // android.app.Activity
-    protected void onCreate(Bundle bundle) {
-        super.onCreate(bundle);
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
         hideStatusBar();
-        final WebViewAssetLoader build = new WebViewAssetLoader.Builder().setDomain("appassets.androidplatform.net").addPathHandler(ICON_PATH, new WebViewAssetLoader.PathHandler() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda13
-            @Override // androidx.webkit.WebViewAssetLoader.PathHandler
-            public final WebResourceResponse handle(String str) {
-                WebResourceResponse lambda$onCreate$0;
-                lambda$onCreate$0 = MainActivity.this.lambda$onCreate$0(str);
-                return lambda$onCreate$0;
-            }
-        }).addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
-        WebView webView = new WebView(this);
-        this.web = webView;
-        webView.setBackgroundColor(ViewCompat.MEASURED_STATE_MASK);
-        this.web.setOverScrollMode(2);
-        WebSettings settings = this.web.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setCacheMode(2);
-        settings.setDatabaseEnabled(true);
-        settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setAllowFileAccess(false);
-        settings.setAllowContentAccess(false);
-        settings.setTextZoom(100);
-        settings.setSupportZoom(false);
-        WebView webView2 = this.web;
-        webView2.addJavascriptInterface(new Bridge(), "AndroidLauncher");
-        webView2.addJavascriptInterface(new GBSmsBridge(this, webView2), "GBSms");
-        webView2.addJavascriptInterface(new GBSystemBridge(this), "GBSys");
-        this.web.setWebViewClient(new WebViewClient() { // from class: net.gingerbread.launcher.MainActivity.2
-            // The launcher's own pages, app icons and the 4.0.4 launcher mode, from the app's assets.
-            private WebResourceResponse intercept(Uri url) {
-                String path = url.getPath();
-                if ("appassets.androidplatform.net".equals(url.getHost()) && path != null) {
-                    if (path.startsWith(MainActivity.ICON_PATH)) {
-                        WebResourceResponse icon = MainActivity.this.lambda$onCreate$0(path.substring(23));
-                        if (icon != null) return icon;
-                    }
-                    Matcher matcher = MainActivity.LAUNCHER_MODE.matcher(path);
-                    if (matcher.matches()) {
-                        WebResourceResponse page = MainActivity.this.launcherPage(matcher.group(1));
-                        if (page != null) return page;
-                    }
-                }
-                return build.shouldInterceptRequest(url);
-            }
 
-            @Override // Android 5.0 and up
+        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                .setDomain(HOST)
+                // The phone's app icons as image files: /assets/site/real-icon/<package>__<activity>.png
+                .addPathHandler("/assets/site/real-icon/", path -> appIconResponse(path))
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+
+        web = new WebView(this);
+        web.setBackgroundColor(Color.BLACK);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        s.setDatabaseEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setTextZoom(100);
+        s.setSupportZoom(false);
+        web.addJavascriptInterface(new Bridge(), "AndroidLauncher");
+        // Froyo Launcher: text messages and mail (GBSms), real RAM and running services (GBSys).
+        web.addJavascriptInterface(new GBSmsBridge(this, web), "GBSms");
+        web.addJavascriptInterface(new GBSystemBridge(this), "GBSys");
+        web.setWebViewClient(new WebViewClient() {
+            @Override
             @android.annotation.TargetApi(21)
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 return intercept(request.getUrl());
             }
 
-            @Override // Android 4.4 (HTC Desire 320): only this one is called
+            // Android 4.4 (HTC Desire 320) calls only this one.
+            @Override
             @SuppressWarnings("deprecation")
             public WebResourceResponse shouldInterceptRequest(WebView view, String url) {
                 if (Build.VERSION.SDK_INT >= 21) return super.shouldInterceptRequest(view, url);
                 return intercept(Uri.parse(url));
             }
 
-            @Override // android.webkit.WebViewClient
-            public void onPageFinished(WebView webView3, String str) {
-                if (Build.VERSION.SDK_INT >= 23) CallService.reportAll();
-                MainActivity mainActivity = MainActivity.this;
-                mainActivity.handleDialIntent(mainActivity.getIntent());
+            private WebResourceResponse intercept(Uri url) {
+                String path = url.getPath();
+                if (HOST.equals(url.getHost()) && path != null) {
+                    // App icons first, before the asset loader can answer the path with "not found".
+                    if (path.startsWith(ICON_PATH)) {
+                        WebResourceResponse icon = appIconResponse(path.substring(ICON_PATH.length()));
+                        if (icon != null) return icon;
+                    }
+                    java.util.regex.Matcher page = LAUNCHER_MODE.matcher(path);
+                    if (page.matches()) {
+                        WebResourceResponse html = launcherPage(page.group(1));
+                        if (html != null) return html;
+                    }
+                }
+                return loader.shouldInterceptRequest(url);
             }
 
-            private boolean open(Uri url) {
-                if ("appassets.androidplatform.net".equals(url.getHost())) return false;
-                MainActivity.this.startSafely(new Intent("android.intent.action.VIEW", url));
-                return true;
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (Compat.telecom()) CallService.reportAll();
+                handleDialIntent(getIntent());
             }
 
-            @Override // Android 7.0 and up
+            @Override
             @android.annotation.TargetApi(24)
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return open(request.getUrl());
+                return leave(request.getUrl());
             }
 
-            @Override // Android 4.4 - 6.0
+            // Android 4.4 - 6.0
+            @Override
             @SuppressWarnings("deprecation")
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                return open(Uri.parse(url));
+                return leave(Uri.parse(url));
+            }
+
+            private boolean leave(Uri url) {
+                if (HOST.equals(url.getHost())) return false;
+                // Real web links leave the simulator and open in the phone's browser.
+                startSafely(new Intent(Intent.ACTION_VIEW, url));
+                return true;
             }
         });
-        this.web.setWebChromeClient(new AnonymousClass3());
-        FrameLayout frameLayout = new FrameLayout(this);
-        this.stage = frameLayout;
-        frameLayout.addView(this.web, new FrameLayout.LayoutParams(-1, -1));
-        setContentView(this.stage);
-        NotifyService.sink = new NotifyService.Sink() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda14
-            @Override // net.gingerbread.launcher.NotifyService.Sink
-            public final void notes(String str) {
-                MainActivity.this.lambda$onCreate$2(str);
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> handleCameraRequest(request));
             }
-        };
-        NotifyService.inboxChanged = new Runnable() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda15
-            @Override // java.lang.Runnable
-            public final void run() {
-                MainActivity.this.tellPageInbox();
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (request == pendingCamera) pendingCamera = null;
             }
-        };
-        if (bundle != null) {
-            this.web.restoreState(bundle);
-        } else {
-            this.web.loadUrl(startUrl());
-        }
-        this.packageReceiver = new BroadcastReceiver() { // from class: net.gingerbread.launcher.MainActivity.4
-            @Override // android.content.BroadcastReceiver
+        });
+        stage = new android.widget.FrameLayout(this);
+        stage.addView(web, new android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(stage);
+        NotifyService.sink = json -> runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.gbRealNotes && window.gbRealNotes(" + JSONObject.quote(json) + ")", null); });
+        NotifyService.inboxChanged = this::tellPageInbox;
+        if (savedInstanceState != null) web.restoreState(savedInstanceState);
+        else web.loadUrl(startUrl());
+
+        // Reload the app list when an app is installed, updated or removed.
+        packageReceiver = new BroadcastReceiver() {
+            @Override
             public void onReceive(Context context, Intent intent) {
-                MainActivity.this.web.evaluateJavascript("window.gbRealAppsChanged && window.gbRealAppsChanged()", null);
+                web.evaluateJavascript("window.gbRealAppsChanged && window.gbRealAppsChanged()", null);
             }
         };
         watchWifi();
         watchBatteryAndAlarm();
-        if (Compat.telecom()) CallService.sink = new CallService.Sink() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda16
-            @Override // net.gingerbread.launcher.CallService.Sink
-            public final void onCall(String str, boolean z) {
-                MainActivity.this.onCallReport(str, z);
-            }
-        };
+        if (Compat.telecom()) CallService.sink = this::onCallReport;
         offerDefaults();
         watchPhone();
-        IntentFilter intentFilter = new IntentFilter();
-        intentFilter.addAction("android.intent.action.PACKAGE_ADDED");
-        intentFilter.addAction("android.intent.action.PACKAGE_REMOVED");
-        intentFilter.addAction("android.intent.action.PACKAGE_CHANGED");
-        intentFilter.addDataScheme("package");
-        if (Build.VERSION.SDK_INT >= 33) {
-            registerReceiver(this.packageReceiver, intentFilter, 2);
-        } else {
-            registerReceiver(this.packageReceiver, intentFilter);
-        }
+
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Intent.ACTION_PACKAGE_ADDED);
+        filter.addAction(Intent.ACTION_PACKAGE_REMOVED);
+        filter.addAction(Intent.ACTION_PACKAGE_CHANGED);
+        filter.addDataScheme("package");
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(packageReceiver, filter, Context.RECEIVER_EXPORTED);
+        else registerReceiver(packageReceiver, filter);
     }
 
-    /* renamed from: net.gingerbread.launcher.MainActivity$3, reason: invalid class name */
-    class AnonymousClass3 extends WebChromeClient {
-        AnonymousClass3() {
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$onPermissionRequest$0(PermissionRequest permissionRequest) {
-            MainActivity.this.handleCameraRequest(permissionRequest);
-        }
-
-        @Override // android.webkit.WebChromeClient
-        public void onPermissionRequest(final PermissionRequest permissionRequest) {
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$3$$ExternalSyntheticLambda0
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.AnonymousClass3.this.lambda$onPermissionRequest$0(permissionRequest);
-                }
-            });
-        }
-
-        @Override // android.webkit.WebChromeClient
-        public void onPermissionRequestCanceled(PermissionRequest permissionRequest) {
-            if (permissionRequest == MainActivity.this.pendingCamera) {
-                MainActivity.this.pendingCamera = null;
-            }
-        }
+    private void readBattery(Intent battery) {
+        if (battery == null) return;
+        int level = battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), scale = battery.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+        if (level >= 0 && scale > 0) batteryLevel = Math.round(level * 100f / scale);
+        usbPlugged = battery.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) == BatteryManager.BATTERY_PLUGGED_USB;
+        int status = battery.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+        batteryCharging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL && battery.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$onCreate$1(String str) {
-        WebView webView = this.web;
-        if (webView != null) {
-            webView.evaluateJavascript("window.gbRealNotes && window.gbRealNotes(" + JSONObject.quote(str) + ")", null);
-        }
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$onCreate$2(final String str) {
-        runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda3
-            @Override // java.lang.Runnable
-            public final void run() {
-                MainActivity.this.lambda$onCreate$1(str);
-            }
-        });
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public void readBattery(Intent intent) {
-        if (intent == null) {
-            return;
-        }
-        int intExtra = intent.getIntExtra("level", -1);
-        int intExtra2 = intent.getIntExtra("scale", 100);
-        if (intExtra >= 0 && intExtra2 > 0) {
-            this.batteryLevel = Math.round((intExtra * 100.0f) / intExtra2);
-        }
-        boolean z = false;
-        this.usbPlugged = intent.getIntExtra("plugged", 0) == 2;
-        int intExtra3 = intent.getIntExtra(NotificationCompat.CATEGORY_STATUS, -1);
-        if (intExtra3 == 2 || (intExtra3 == 5 && intent.getIntExtra("plugged", 0) != 0)) {
-            z = true;
-        }
-        this.batteryCharging = z;
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public boolean alarmSet() {
+    private boolean alarmSet() {
         return Compat.alarmSet(this);
     }
 
+    // The battery icon follows the real battery as it drains and charges; the alarm icon shows while an alarm is set.
     private void watchBatteryAndAlarm() {
-        this.statusReceiver = new BroadcastReceiver() { // from class: net.gingerbread.launcher.MainActivity.5
-            @Override // android.content.BroadcastReceiver
+        statusReceiver = new BroadcastReceiver() {
+            @Override
             public void onReceive(Context context, Intent intent) {
-                if ("android.intent.action.BATTERY_CHANGED".equals(intent.getAction())) {
-                    MainActivity.this.readBattery(intent);
-                    if (MainActivity.this.web != null) {
-                        MainActivity.this.web.evaluateJavascript("window.gbRealBattery && window.gbRealBattery(" + MainActivity.this.batteryLevel + "," + MainActivity.this.batteryCharging + ")", null);
-                    }
-                    MainActivity.this.tellPagePhone();
-                    return;
-                }
-                if ("android.net.wifi.SCAN_RESULTS".equals(intent.getAction()) || "android.net.wifi.STATE_CHANGE".equals(intent.getAction()) || "android.net.wifi.WIFI_STATE_CHANGED".equals(intent.getAction())) {
-                    MainActivity.this.tellPageWifiList();
-                    MainActivity.this.tellPagePhone();
-                    return;
-                }
-                if ("android.intent.action.SCREEN_OFF".equals(intent.getAction())) {
-                    if (MainActivity.this.web != null) {
-                        MainActivity.this.web.evaluateJavascript("window.gbLockNow && window.gbLockNow()", null);
-                    }
-                } else if (!"android.app.action.NEXT_ALARM_CLOCK_CHANGED".equals(intent.getAction())) {
-                    MainActivity.this.tellPagePhone();
-                } else if (MainActivity.this.web != null) {
-                    MainActivity.this.web.evaluateJavascript("window.gbRealAlarm && window.gbRealAlarm(" + MainActivity.this.alarmSet() + ")", null);
+                if (Intent.ACTION_BATTERY_CHANGED.equals(intent.getAction())) {
+                    readBattery(intent);
+                    if (web != null) web.evaluateJavascript("window.gbRealBattery && window.gbRealBattery(" + batteryLevel + "," + batteryCharging + ")", null);
+                    tellPagePhone();
+                } else if (WifiManager.SCAN_RESULTS_AVAILABLE_ACTION.equals(intent.getAction())
+                        || WifiManager.NETWORK_STATE_CHANGED_ACTION.equals(intent.getAction())
+                        || WifiManager.WIFI_STATE_CHANGED_ACTION.equals(intent.getAction())) {
+                    tellPageWifiList(); // new scan results, or the phone joined, left or switched Wi-Fi
+                    tellPagePhone();
+                } else if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
+                    // The screen went off: lock the Gingerbread phone so its lock screen shows when it comes back on.
+                    if (web != null) web.evaluateJavascript("window.gbLockNow && window.gbLockNow()", null);
+                } else if (!AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED.equals(intent.getAction())) {
+                    tellPagePhone(); // airplane mode, Wi-Fi strength, ringer or Bluetooth changed
+                } else if (web != null) {
+                    web.evaluateJavascript("window.gbRealAlarm && window.gbRealAlarm(" + alarmSet() + ")", null);
                 }
             }
         };
-        IntentFilter intentFilter = new IntentFilter("android.intent.action.BATTERY_CHANGED");
-        intentFilter.addAction("android.app.action.NEXT_ALARM_CLOCK_CHANGED");
-        intentFilter.addAction("android.intent.action.AIRPLANE_MODE");
-        intentFilter.addAction("android.intent.action.HEADSET_PLUG");
-        intentFilter.addAction("android.intent.action.SCREEN_OFF");
-        intentFilter.addAction("android.net.wifi.RSSI_CHANGED");
-        intentFilter.addAction("android.net.wifi.SCAN_RESULTS");
-        intentFilter.addAction("android.net.wifi.STATE_CHANGE");
-        intentFilter.addAction("android.net.wifi.WIFI_STATE_CHANGED");
-        intentFilter.addAction("android.media.RINGER_MODE_CHANGED");
-        intentFilter.addAction("android.bluetooth.adapter.action.STATE_CHANGED");
-        intentFilter.addAction("android.bluetooth.adapter.action.CONNECTION_STATE_CHANGED");
-        readBattery(Build.VERSION.SDK_INT >= 33 ? registerReceiver(this.statusReceiver, intentFilter, 2) : registerReceiver(this.statusReceiver, intentFilter));
+        IntentFilter filter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+        filter.addAction(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED);
+        filter.addAction(Intent.ACTION_AIRPLANE_MODE_CHANGED);
+        filter.addAction(AudioManager.ACTION_HEADSET_PLUG);
+        filter.addAction(Intent.ACTION_SCREEN_OFF);
+        filter.addAction(WifiManager.RSSI_CHANGED_ACTION);
+        filter.addAction(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION);
+        filter.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);
+        filter.addAction(WifiManager.WIFI_STATE_CHANGED_ACTION);
+        filter.addAction(AudioManager.RINGER_MODE_CHANGED_ACTION);
+        filter.addAction(BluetoothAdapter.ACTION_STATE_CHANGED);
+        filter.addAction(BluetoothAdapter.ACTION_CONNECTION_STATE_CHANGED);
+        Intent sticky = Build.VERSION.SDK_INT >= 33 ? registerReceiver(statusReceiver, filter, Context.RECEIVER_EXPORTED) : registerReceiver(statusReceiver, filter);
+        readBattery(sticky);
     }
 
+    // The Gingerbread data icon for the network mobile data is using: G, E, 3G or H (4G/LTE and 5G show as H,
+    // the fastest icon Gingerbread had). Android 10 and older tell any app; Android 11+ needs the phone permission.
+    @SuppressWarnings("deprecation")
     private String dataType() {
-        if (!cellUp()) {
-            return "";
+        if (!cellUp()) return "";
+        TelephonyManager tm = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+        int type = TelephonyManager.NETWORK_TYPE_UNKNOWN;
+        try {
+            if (tm != null) type = Build.VERSION.SDK_INT >= 30 ? tm.getDataNetworkType() : tm.getNetworkType();
+        } catch (SecurityException e) {
+            type = TelephonyManager.NETWORK_TYPE_UNKNOWN;
         }
-        TelephonyManager telephonyManager = (TelephonyManager) getSystemService("phone");
-        int i = 0;
-        if (telephonyManager != null) {
-            try {
-                i = Build.VERSION.SDK_INT >= 30 ? telephonyManager.getDataNetworkType() : telephonyManager.getNetworkType();
-            } catch (SecurityException unused) {
-            }
-        }
-        switch (i) {
-            case 1:
-            case 4:
-            case 7:
-            case 11:
-            case 16:
+        switch (type) {
+            case TelephonyManager.NETWORK_TYPE_GPRS: case TelephonyManager.NETWORK_TYPE_CDMA: case TelephonyManager.NETWORK_TYPE_1xRTT: case TelephonyManager.NETWORK_TYPE_IDEN: case TelephonyManager.NETWORK_TYPE_GSM:
                 return "g";
-            case 2:
+            case TelephonyManager.NETWORK_TYPE_EDGE:
                 return "e";
-            case 3:
-            case 5:
-            case 6:
-            case MotionEventCompat.AXIS_RX /* 12 */:
-            case MotionEventCompat.AXIS_RZ /* 14 */:
-            case 17:
+            case TelephonyManager.NETWORK_TYPE_UMTS: case TelephonyManager.NETWORK_TYPE_EVDO_0: case TelephonyManager.NETWORK_TYPE_EVDO_A: case TelephonyManager.NETWORK_TYPE_EVDO_B: case TelephonyManager.NETWORK_TYPE_EHRPD: case TelephonyManager.NETWORK_TYPE_TD_SCDMA:
                 return "3g";
-            case 8:
-            case 9:
-            case 10:
-            case 13:
-            case MotionEventCompat.AXIS_HAT_X /* 15 */:
             default:
                 return "h";
         }
     }
 
     private boolean noSim() {
-        TelephonyManager telephonyManager = (TelephonyManager) getSystemService("phone");
-        return telephonyManager == null || telephonyManager.getSimState() == 1;
+        TelephonyManager tm = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+        return tm == null || tm.getSimState() == TelephonyManager.SIM_STATE_ABSENT;
     }
 
     private boolean airplaneMode() {
-        return Settings.Global.getInt(getContentResolver(), "airplane_mode_on", 0) != 0;
+        return Settings.Global.getInt(getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) != 0;
     }
 
+    @SuppressWarnings("deprecation")
     private int wifiLevel() {
         try {
-            WifiManager wifiManager = (WifiManager) getApplicationContext().getSystemService("wifi");
-            if (wifiManager != null && wifiManager.getConnectionInfo() != null) {
-                return Math.max(0, Math.min(4, WifiManager.calculateSignalLevel(wifiManager.getConnectionInfo().getRssi(), 5)));
-            }
-            return 4;
-        } catch (RuntimeException unused) {
+            WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            if (wm == null || wm.getConnectionInfo() == null) return 4;
+            return Math.max(0, Math.min(4, WifiManager.calculateSignalLevel(wm.getConnectionInfo().getRssi(), 5)));
+        } catch (RuntimeException e) {
             return 4;
         }
     }
 
     private String ringer() {
-        AudioManager audioManager = (AudioManager) getSystemService("audio");
-        if (audioManager == null) {
-            return "";
-        }
-        int ringerMode = audioManager.getRingerMode();
-        if (ringerMode == 1) {
-            return "vibrate";
-        }
-        return ringerMode == 0 ? "silent" : "";
+        AudioManager audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        if (audio == null) return "";
+        int mode = audio.getRingerMode();
+        return mode == AudioManager.RINGER_MODE_VIBRATE ? "vibrate" : mode == AudioManager.RINGER_MODE_SILENT ? "silent" : "";
     }
 
+    // {on, connected}: Bluetooth switched on, and a headset or speaker connected.
+    @SuppressWarnings("MissingPermission")
     private boolean[] bluetooth() {
-        boolean z;
         try {
-            BluetoothAdapter defaultAdapter = BluetoothAdapter.getDefaultAdapter();
-            if (defaultAdapter != null && defaultAdapter.isEnabled()) {
-                if (defaultAdapter.getProfileConnectionState(2) != 2 && defaultAdapter.getProfileConnectionState(1) != 2) {
-                    z = false;
-                    return new boolean[]{true, z};
-                }
-                z = true;
-                return new boolean[]{true, z};
-            }
-            return new boolean[]{false, false};
-        } catch (SecurityException unused) {
+            BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+            if (adapter == null || !adapter.isEnabled()) return new boolean[]{false, false};
+            boolean connected = adapter.getProfileConnectionState(BluetoothProfile.A2DP) == BluetoothProfile.STATE_CONNECTED
+                    || adapter.getProfileConnectionState(BluetoothProfile.HEADSET) == BluetoothProfile.STATE_CONNECTED;
+            return new boolean[]{true, connected};
+        } catch (SecurityException e) {
             return new boolean[]{false, false};
         }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public String phoneJson() {
-        boolean[] bluetooth = bluetooth();
-        boolean z = false;
-        StringBuilder append = new StringBuilder("{\"signal\":").append(this.noService ? -1 : this.signalLevel).append(",\"data\":\"").append(dataType()).append("\",\"dataActive\":").append(this.dataActive).append(",\"noSim\":").append(noSim()).append(",\"airplane\":").append(airplaneMode()).append(",\"wifiLevel\":").append(wifiLevel()).append(",\"ringer\":\"").append(ringer()).append("\",\"bluetooth\":").append(bluetooth[0]).append(",\"bluetoothConnected\":").append(bluetooth[1]).append(",\"roaming\":").append(roaming()).append(",\"headset\":").append(headset()).append(",\"usb\":").append(this.usbPlugged).append(",\"adb\":");
-        if (this.usbPlugged && adbOn()) {
-            z = true;
-        }
-        return append.append(z).append(",\"vpn\":").append(vpnOn()).append(",\"syncing\":").append(syncing()).append(",\"lowStorage\":").append(lowStorage()).append(",\"openWifi\":").append(openWifiNearby()).append(",\"tetherWifi\":").append(hotspotOn()).append(",\"tetherUsb\":").append(usbTethered()).append(",\"callForward\":").append(this.callForward).append("}").toString();
+    private String phoneJson() {
+        boolean[] bt = bluetooth();
+        return "{\"signal\":" + (noService ? -1 : signalLevel) + ",\"data\":\"" + dataType() + "\",\"dataActive\":" + dataActive + ",\"noSim\":" + noSim()
+                + ",\"airplane\":" + airplaneMode() + ",\"wifiLevel\":" + wifiLevel() + ",\"ringer\":\"" + ringer() + "\",\"bluetooth\":" + bt[0]
+                + ",\"bluetoothConnected\":" + bt[1] + ",\"roaming\":" + roaming() + ",\"headset\":" + headset()
+                + ",\"usb\":" + usbPlugged + ",\"adb\":" + (usbPlugged && adbOn())
+                + ",\"vpn\":" + vpnOn() + ",\"syncing\":" + syncing() + ",\"lowStorage\":" + lowStorage() + ",\"openWifi\":" + openWifiNearby()
+                + ",\"tetherWifi\":" + hotspotOn() + ",\"tetherUsb\":" + usbTethered() + ",\"callForward\":" + callForward + "}";
     }
 
+    @SuppressWarnings("deprecation")
     private boolean vpnOn() {
-        if (Build.VERSION.SDK_INT < 21) return false;   // no VPN transport info before Android 5.0
+        if (Build.VERSION.SDK_INT < 21) return false;   // VPN transport info: Android 5.0+
         try {
-            ConnectivityManager connectivityManager = (ConnectivityManager) getSystemService("connectivity");
-            for (Network network : connectivityManager.getAllNetworks()) {
-                NetworkCapabilities networkCapabilities = connectivityManager.getNetworkCapabilities(network);
-                if (networkCapabilities != null && networkCapabilities.hasTransport(4)) {
-                    return true;
-                }
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            for (android.net.Network n : cm.getAllNetworks()) {
+                android.net.NetworkCapabilities c = cm.getNetworkCapabilities(n);
+                if (c != null && c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN)) return true;
             }
-        } catch (Exception unused) {
-        }
+        } catch (Exception ignored) { }
         return false;
     }
 
     private boolean syncing() {
-        try {
-            return !ContentResolver.getCurrentSyncs().isEmpty();
-        } catch (Exception unused) {
-            return false;
-        }
+        try { return !ContentResolver.getCurrentSyncs().isEmpty(); } catch (Exception e) { return false; }
     }
 
+    // Internal storage almost full (under 10% free), like Android's "storage space running out".
     private boolean lowStorage() {
         try {
-            StatFs statFs = new StatFs(Environment.getDataDirectory().getPath());
-            return statFs.getAvailableBytes() < statFs.getTotalBytes() / 10;
-        } catch (Exception unused) {
-            return false;
-        }
+            android.os.StatFs fs = new android.os.StatFs(android.os.Environment.getDataDirectory().getPath());
+            return fs.getAvailableBytes() < fs.getTotalBytes() / 10;
+        } catch (Exception e) { return false; }
     }
 
+    // Wi-Fi on but not connected, and an open (password-free) network in the last scan.
     private boolean openWifiNearby() {
         try {
-            WifiManager wifiManager = (WifiManager) getApplicationContext().getSystemService("wifi");
-            if (wifiManager != null && wifiManager.isWifiEnabled() && !wifiConnected()) {
-                for (ScanResult scanResult : wifiManager.getScanResults()) {
-                    String str = scanResult.capabilities == null ? "" : scanResult.capabilities;
-                    if (scanResult.SSID != null && !scanResult.SSID.isEmpty() && !str.contains("WPA") && !str.contains("WEP") && !str.contains("PSK") && !str.contains("EAP") && !str.contains("SAE")) {
-                        return true;
-                    }
-                }
-                return false;
+            WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            if (wm == null || !wm.isWifiEnabled() || wifiConnected()) return false;
+            for (android.net.wifi.ScanResult r : wm.getScanResults()) {
+                String caps = r.capabilities == null ? "" : r.capabilities;
+                if (r.SSID != null && !r.SSID.isEmpty() && !caps.contains("WPA") && !caps.contains("WEP") && !caps.contains("PSK") && !caps.contains("EAP") && !caps.contains("SAE")) return true;
             }
-            return false;
-        } catch (Exception unused) {
-            return false;
-        }
+        } catch (Exception ignored) { }
+        return false;
     }
 
+    // Portable Wi-Fi hotspot on (hidden API, read through reflection; false where the phone refuses).
     private boolean hotspotOn() {
         try {
-            return ((Boolean) WifiManager.class.getMethod("isWifiApEnabled", new Class[0]).invoke((WifiManager) getApplicationContext().getSystemService("wifi"), new Object[0])).booleanValue();
-        } catch (Throwable unused) {
-            return false;
-        }
+            WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            return (Boolean) WifiManager.class.getMethod("isWifiApEnabled").invoke(wm);
+        } catch (Throwable e) { return false; }
     }
 
     private boolean usbTethered() {
         try {
-            String[] strArr = (String[]) ConnectivityManager.class.getMethod("getTetheredIfaces", new Class[0]).invoke((ConnectivityManager) getSystemService("connectivity"), new Object[0]);
-            if (strArr == null) {
-                return false;
-            }
-            for (String str : strArr) {
-                if (str.startsWith("rndis") || str.startsWith("usb") || str.startsWith("ncm")) {
-                    return true;
-                }
-            }
-            return false;
-        } catch (Throwable unused) {
-            return false;
-        }
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            String[] ifaces = (String[]) ConnectivityManager.class.getMethod("getTetheredIfaces").invoke(cm);
+            if (ifaces != null) for (String i : ifaces) if (i.startsWith("rndis") || i.startsWith("usb") || i.startsWith("ncm")) return true;
+        } catch (Throwable ignored) { }
+        return false;
     }
 
     private boolean roaming() {
         try {
-            TelephonyManager telephonyManager = (TelephonyManager) getSystemService("phone");
-            if (telephonyManager != null) {
-                return telephonyManager.isNetworkRoaming();
-            }
-            return false;
-        } catch (Exception unused) {
+            TelephonyManager tm = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+            return tm != null && tm.isNetworkRoaming();
+        } catch (Exception e) {
             return false;
         }
     }
 
+    @SuppressWarnings("deprecation")
     private boolean headset() {
-        AudioManager audioManager = (AudioManager) getSystemService("audio");
-        return audioManager != null && audioManager.isWiredHeadsetOn();
+        AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        return am != null && am.isWiredHeadsetOn();
     }
 
     private boolean adbOn() {
-        try {
-            return Settings.Global.getInt(getContentResolver(), "adb_enabled", 0) == 1;
-        } catch (Exception unused) {
-            return false;
-        }
+        try { return Settings.Global.getInt(getContentResolver(), Settings.Global.ADB_ENABLED, 0) == 1; } catch (Exception e) { return false; }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$tellPagePhone$3() {
-        WebView webView = this.web;
-        if (webView != null) {
-            webView.evaluateJavascript("window.gbRealPhone && window.gbRealPhone(" + phoneJson() + ")", null);
-        }
+    private void tellPagePhone() {
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.gbRealPhone && window.gbRealPhone(" + phoneJson() + ")", null); });
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void tellPagePhone() {
-        runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda4
-            @Override // java.lang.Runnable
-            public final void run() {
-                MainActivity.this.lambda$tellPagePhone$3();
-            }
-        });
-    }
-
+    // Signal bars from the phone's signal strength, mobile data use, and airplane mode changes.
+    @SuppressWarnings("deprecation")
     private void watchPhone() {
-        TelephonyManager telephonyManager = (TelephonyManager) getSystemService("phone");
-        if (telephonyManager != null) {
-            PhoneStateListener phoneStateListener = new PhoneStateListener() { // from class: net.gingerbread.launcher.MainActivity.6
-                @Override // android.telephony.PhoneStateListener
-                public void onSignalStrengthsChanged(SignalStrength signalStrength) {
-                    MainActivity.this.signalLevel = Math.max(0, Math.min(4, MainActivity.signalBars(signalStrength)));
-                    MainActivity.this.tellPagePhone();
+        TelephonyManager tm = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+        if (tm != null) {
+            signalListener = new PhoneStateListener() {
+                @Override
+                public void onSignalStrengthsChanged(SignalStrength strength) {
+                    signalLevel = Math.max(0, Math.min(4, signalBars(strength)));
+                    tellPagePhone();
                 }
 
-                @Override // android.telephony.PhoneStateListener
-                public void onDataConnectionStateChanged(int i, int i2) {
-                    MainActivity.this.tellPagePhone();
+                @Override
+                public void onDataConnectionStateChanged(int state, int networkType) {
+                    tellPagePhone();
                 }
 
-                @Override // android.telephony.PhoneStateListener
-                public void onCallForwardingIndicatorChanged(boolean z) {
-                    MainActivity.this.callForward = z;
-                    MainActivity.this.tellPagePhone();
+                @Override
+                public void onCallForwardingIndicatorChanged(boolean on) {
+                    callForward = on;
+                    tellPagePhone();
                 }
 
-                @Override // android.telephony.PhoneStateListener
-                public void onServiceStateChanged(ServiceState serviceState) {
-                    int state = serviceState == null ? 0 : serviceState.getState();
-                    MainActivity.this.noService = state == 1 || state == 2;
-                    MainActivity.this.tellPagePhone();
+                @Override
+                public void onServiceStateChanged(android.telephony.ServiceState state) {
+                    int s = state == null ? android.telephony.ServiceState.STATE_IN_SERVICE : state.getState();
+                    noService = s == android.telephony.ServiceState.STATE_OUT_OF_SERVICE || s == android.telephony.ServiceState.STATE_EMERGENCY_ONLY;
+                    tellPagePhone();
                 }
             };
-            this.signalListener = phoneStateListener;
             try {
-                try {
-                    telephonyManager.listen(phoneStateListener, 321);
-                } catch (SecurityException unused) {
-                    telephonyManager.listen(this.signalListener, 256);
-                }
-            } catch (SecurityException unused2) {
-                this.signalListener = null;
+                tm.listen(signalListener, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS | PhoneStateListener.LISTEN_DATA_CONNECTION_STATE | PhoneStateListener.LISTEN_SERVICE_STATE);
+            } catch (SecurityException e) {
+                try { tm.listen(signalListener, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS); } catch (SecurityException ignored) { signalListener = null; }
             }
-            if (this.signalListener != null && Compat.granted(this, "android.permission.READ_PHONE_STATE")) {
-                try {
-                    telephonyManager.listen(this.signalListener, 329);
-                } catch (SecurityException unused3) {
-                }
+            if (signalListener != null && Compat.granted(this, Manifest.permission.READ_PHONE_STATE)) {
+                try { tm.listen(signalListener, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS | PhoneStateListener.LISTEN_DATA_CONNECTION_STATE | PhoneStateListener.LISTEN_SERVICE_STATE | PhoneStateListener.LISTEN_CALL_FORWARDING_INDICATOR); } catch (SecurityException ignored) { }
             }
         }
-        ConnectivityManager connectivityManager = (ConnectivityManager) getSystemService("connectivity");
-        if (connectivityManager == null) {
-            return;
-        }
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm == null) return;
         if (Build.VERSION.SDK_INT < 21) { watchNetworksKitKat(); return; }
-        this.cellCallback = new ConnectivityManager.NetworkCallback() { // from class: net.gingerbread.launcher.MainActivity.7
-            @Override // android.net.ConnectivityManager.NetworkCallback
+        cellCallback = new ConnectivityManager.NetworkCallback() {
+            @Override
             public void onAvailable(Network network) {
-                MainActivity.this.cellNetworks.add(network);
-                MainActivity.this.tellPagePhone();
+                cellNetworks.add(network);
+                tellPagePhone();
             }
 
-            @Override // android.net.ConnectivityManager.NetworkCallback
+            @Override
             public void onLost(Network network) {
-                MainActivity.this.cellNetworks.remove(network);
-                MainActivity.this.tellPagePhone();
+                cellNetworks.remove(network);
+                tellPagePhone();
             }
         };
         try {
-            connectivityManager.registerNetworkCallback(new NetworkRequest.Builder().addTransportType(0).addCapability(12).build(), this.cellCallback);
-        } catch (RuntimeException unused4) {
-            this.cellCallback = null;
+            cm.registerNetworkCallback(new NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), cellCallback);
+        } catch (RuntimeException e) {
+            cellCallback = null;
         }
     }
 
-    private int volumePercent(AudioManager audioManager, int i) {
-        int streamMaxVolume = audioManager.getStreamMaxVolume(i);
-        if (streamMaxVolume > 0) {
-            return Math.round((audioManager.getStreamVolume(i) * 100.0f) / streamMaxVolume);
-        }
-        return 0;
+    // ---- The Gingerbread Settings app: the phone's real settings ----------------------------------------------------
+
+    private int volumePercent(AudioManager audio, int stream) {
+        int max = audio.getStreamMaxVolume(stream);
+        return max > 0 ? Math.round(audio.getStreamVolume(stream) * 100f / max) : 0;
     }
 
-    private int systemInt(String str, int i) {
+    private int systemInt(String name, int fallback) {
+        try { return Settings.System.getInt(getContentResolver(), name); } catch (Exception e) { return fallback; }
+    }
+
+    // Gingerbread's screen timeout choices: 15 s, 30 s, 1, 2, 10 and 30 min, then "Never".
+    private static final int[] TIMEOUTS = {15000, 30000, 60000, 120000, 600000, 1800000, Integer.MAX_VALUE};
+
+    @SuppressWarnings({"deprecation", "MissingPermission"})
+    private String settingsJson() {
+        org.json.JSONObject o = new org.json.JSONObject();
         try {
-            return Settings.System.getInt(getContentResolver(), str);
-        } catch (Exception unused) {
-            return i;
+            o.put("airplane", airplaneMode());
+            WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            if (wm != null) o.put("wifi", wm.isWifiEnabled());
+            o.put("bluetooth", bluetooth()[0]);
+            LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+            if (lm != null) {
+                o.put("gps", lm.isProviderEnabled(LocationManager.GPS_PROVIDER));
+                o.put("networkLocation", lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER));
+            }
+            try { NfcAdapter nfc = NfcAdapter.getDefaultAdapter(this); if (nfc != null) o.put("nfc", nfc.isEnabled()); } catch (Exception ignored) { }
+            AudioManager audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (audio != null) {
+                int mode = audio.getRingerMode();
+                o.put("silent", mode != AudioManager.RINGER_MODE_NORMAL);
+                o.put("vibrate", mode == AudioManager.RINGER_MODE_VIBRATE);
+                o.put("ringVolume", volumePercent(audio, AudioManager.STREAM_RING));
+                o.put("mediaVolume", volumePercent(audio, AudioManager.STREAM_MUSIC));
+                o.put("alarmVolume", volumePercent(audio, AudioManager.STREAM_ALARM));
+                o.put("notificationVolume", volumePercent(audio, AudioManager.STREAM_NOTIFICATION));
+            }
+            o.put("brightness", Math.round(systemInt(Settings.System.SCREEN_BRIGHTNESS, 128) * 100f / 255));
+            o.put("autoBrightness", systemInt(Settings.System.SCREEN_BRIGHTNESS_MODE, 0) == Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC);
+            o.put("autoSync", android.content.ContentResolver.getMasterSyncAutomatically());
+            int timeout = systemInt(Settings.System.SCREEN_OFF_TIMEOUT, 30000), index = TIMEOUTS.length - 1;
+            for (int i = 0; i < TIMEOUTS.length; i++) if (timeout <= TIMEOUTS[i]) { index = i; break; }
+            o.put("screenTimeout", index);
+            o.put("rotate", systemInt(Settings.System.ACCELEROMETER_ROTATION, 0) == 1);
+            o.put("haptic", systemInt(Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 1);
+            o.put("soundEffects", systemInt(Settings.System.SOUND_EFFECTS_ENABLED, 1) == 1);
+            o.put("dtmfTone", systemInt(Settings.System.DTMF_TONE_WHEN_DIALING, 1) == 1);
+        } catch (Exception ignored) {
+            // Report what could be read.
         }
+        return o.toString();
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public String settingsJson() {
-        JSONObject jSONObject = new JSONObject();
-        try {
-            jSONObject.put("airplane", airplaneMode());
-            WifiManager wifiManager = (WifiManager) getApplicationContext().getSystemService("wifi");
-            if (wifiManager != null) {
-                jSONObject.put("wifi", wifiManager.isWifiEnabled());
-            }
-            jSONObject.put("bluetooth", bluetooth()[0]);
-            LocationManager locationManager = (LocationManager) getSystemService("location");
-            if (locationManager != null) {
-                jSONObject.put("gps", locationManager.isProviderEnabled("gps"));
-                jSONObject.put("networkLocation", locationManager.isProviderEnabled("network"));
-            }
-            try {
-                NfcAdapter defaultAdapter = NfcAdapter.getDefaultAdapter(this);
-                if (defaultAdapter != null) {
-                    jSONObject.put("nfc", defaultAdapter.isEnabled());
-                }
-            } catch (Exception unused) {
-            }
-            AudioManager audioManager = (AudioManager) getSystemService("audio");
-            if (audioManager != null) {
-                int ringerMode = audioManager.getRingerMode();
-                jSONObject.put("silent", ringerMode != 2);
-                jSONObject.put("vibrate", ringerMode == 1);
-                jSONObject.put("ringVolume", volumePercent(audioManager, 2));
-                jSONObject.put("mediaVolume", volumePercent(audioManager, 3));
-                jSONObject.put("alarmVolume", volumePercent(audioManager, 4));
-                jSONObject.put("notificationVolume", volumePercent(audioManager, 5));
-            }
-            jSONObject.put("brightness", Math.round((systemInt("screen_brightness", 128) * 100.0f) / 255.0f));
-            jSONObject.put("autoBrightness", systemInt("screen_brightness_mode", 0) == 1);
-            jSONObject.put("autoSync", ContentResolver.getMasterSyncAutomatically());
-            int systemInt = systemInt("screen_off_timeout", 30000);
-            int length = TIMEOUTS.length - 1;
-            int i = 0;
-            while (true) {
-                int[] iArr = TIMEOUTS;
-                if (i >= iArr.length) {
-                    break;
-                }
-                if (systemInt <= iArr[i]) {
-                    length = i;
-                    break;
-                }
-                i++;
-            }
-            jSONObject.put("screenTimeout", length);
-            jSONObject.put("rotate", systemInt("accelerometer_rotation", 0) == 1);
-            jSONObject.put("haptic", systemInt("haptic_feedback_enabled", 1) == 1);
-            jSONObject.put("soundEffects", systemInt("sound_effects_enabled", 1) == 1);
-            jSONObject.put("dtmfTone", systemInt("dtmf_tone", 1) == 1);
-        } catch (Exception unused2) {
-        }
-        return jSONObject.toString();
-    }
-
-    private String openSettings(String str) {
-        Intent intent = new Intent(str);
-        if ("android.settings.action.MANAGE_WRITE_SETTINGS".equals(str) || "android.settings.MANAGE_UNKNOWN_APP_SOURCES".equals(str)) {
+    private String openSettings(String action) {
+        Intent intent = new Intent(action);
+        if (Settings.ACTION_MANAGE_WRITE_SETTINGS.equals(action) || "android.settings.MANAGE_UNKNOWN_APP_SOURCES".equals(action)) {
             intent.setData(Uri.parse("package:" + getPackageName()));
         }
         try {
-            try {
-                intent.addFlags(268435456);
-                startActivity(intent);
-                return "opened";
-            } catch (Exception unused) {
-                startActivity(new Intent("android.settings.SETTINGS").addFlags(268435456));
-                return "opened";
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+            return "opened";
+        } catch (Exception e) {
+            try { startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return "opened"; } catch (Exception ignored) { return "no"; }
+        }
+    }
+
+    // Writes a system setting once "Modify system settings" is allowed; otherwise opens that permission page.
+    private String writeSystem(String name, int value) {
+        if (!Compat.canWrite(this)) return openSettings(Settings.ACTION_MANAGE_WRITE_SETTINGS);
+        try {
+            Settings.System.putInt(getContentResolver(), name, value);
+            return "ok";
+        } catch (Exception e) {
+            return "no";
+        }
+    }
+
+    private String setVolume(int stream, String percent) {
+        AudioManager audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        if (audio == null) return "no";
+        try {
+            int max = audio.getStreamMaxVolume(stream);
+            audio.setStreamVolume(stream, Math.round(Float.parseFloat(percent) * max / 100f), 0);
+            return "ok";
+        } catch (Exception e) {
+            return "no";
+        }
+    }
+
+    // Normal, vibrate or silent. Silent needs Do Not Disturb access on Android 7+: without it the phone vibrates and
+    // the access page opens.
+    private String setRinger(String mode) {
+        AudioManager audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        if (audio == null) return "no";
+        int wanted = "silent".equals(mode) ? AudioManager.RINGER_MODE_SILENT : "vibrate".equals(mode) ? AudioManager.RINGER_MODE_VIBRATE : AudioManager.RINGER_MODE_NORMAL;
+        try {
+            audio.setRingerMode(wanted);
+            return "ok";
+        } catch (SecurityException e) {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (wanted == AudioManager.RINGER_MODE_SILENT) {
+                try { audio.setRingerMode(AudioManager.RINGER_MODE_VIBRATE); } catch (SecurityException ignored) { }
             }
-        } catch (Exception unused2) {
+            if (nm != null && !Compat.policyAccess(nm)) return openSettings(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
             return "no";
         }
     }
 
-    private String writeSystem(String str, int i) {
-        if (!Compat.canWrite(this)) {
-            return openSettings("android.settings.action.MANAGE_WRITE_SETTINGS");
-        }
-        try {
-            Settings.System.putInt(getContentResolver(), str, i);
-            return "ok";
-        } catch (Exception unused) {
-            return "no";
-        }
-    }
-
-    private String setVolume(int i, String str) {
-        AudioManager audioManager = (AudioManager) getSystemService("audio");
-        if (audioManager == null) {
-            return "no";
-        }
-        try {
-            audioManager.setStreamVolume(i, Math.round((Float.parseFloat(str) * audioManager.getStreamMaxVolume(i)) / 100.0f), 0);
-            return "ok";
-        } catch (Exception unused) {
-            return "no";
-        }
-    }
-
-    private String setRinger(String str) {
-        AudioManager audioManager = (AudioManager) getSystemService("audio");
-        if (audioManager == null) {
-            return "no";
-        }
-        int i = "silent".equals(str) ? 0 : "vibrate".equals(str) ? 1 : 2;
-        try {
-            audioManager.setRingerMode(i);
-            return "ok";
-        } catch (SecurityException unused) {
-            NotificationManager notificationManager = (NotificationManager) getSystemService("notification");
-            if (i == 0) {
-                try {
-                    audioManager.setRingerMode(1);
-                } catch (SecurityException unused2) {
-                }
-            }
-            return Compat.policyAccess(notificationManager) ? "no" : openSettings("android.settings.NOTIFICATION_POLICY_ACCESS_SETTINGS");
-        }
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
     @SuppressWarnings({"deprecation", "MissingPermission"})
-    public String setSetting(String key, String value) {
+    private String setSetting(String key, String value) {
         boolean on = "true".equals(value);
         switch (key) {
             case "wifi":
@@ -988,120 +775,81 @@ public class MainActivity extends Activity {
 
     private String startDiscoverable() {
         try {
-            startActivity(new Intent("android.bluetooth.adapter.action.REQUEST_DISCOVERABLE").addFlags(268435456));
+            startActivity(new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return "opened";
-        } catch (Exception unused) {
-            return openSettings("android.settings.BLUETOOTH_SETTINGS");
+        } catch (Exception e) {
+            return openSettings(Settings.ACTION_BLUETOOTH_SETTINGS);
         }
     }
 
+    // ---- The Gingerbread Wi-Fi settings: the networks the phone really sees -------------------------------------------
+
     private WifiManager wifi() {
-        return (WifiManager) getApplicationContext().getSystemService("wifi");
+        return (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
     }
 
     private boolean locationAllowed() {
-        return Compat.granted(this, "android.permission.ACCESS_FINE_LOCATION");
+        return Compat.granted(this, Manifest.permission.ACCESS_FINE_LOCATION);
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$tellPageWifiList$4() {
-        WebView webView = this.web;
-        if (webView != null) {
-            webView.evaluateJavascript("window.gbRealWifiNetworks && window.gbRealWifiNetworks()", null);
-        }
+    private void tellPageWifiList() {
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.gbRealWifiNetworks && window.gbRealWifiNetworks()", null); });
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void tellPageWifiList() {
-        runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda2
-            @Override // java.lang.Runnable
-            public final void run() {
-                MainActivity.this.lambda$tellPageWifiList$4();
-            }
-        });
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public String wifiScan() {
-        boolean z = true;
+    // Starts a scan; the results arrive with SCAN_RESULTS_AVAILABLE_ACTION. Asks for location access the first time.
+    @SuppressWarnings("deprecation")
+    private String wifiScan() {
         if (!locationAllowed()) {
-            Compat.request(this, new String[]{"android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"}, 11);
+            Compat.request(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, WIFI_SCAN_REQUEST);
             return "asking";
         }
-        LocationManager locationManager = (LocationManager) getSystemService("location");
-        if (locationManager != null && Build.VERSION.SDK_INT >= 28 && !locationManager.isLocationEnabled()) {
-            z = false;
-        }
-        WifiManager wifi = wifi();
-        if (wifi != null) {
-            try {
-                wifi.startScan();
-            } catch (Exception unused) {
-            }
-        }
-        return z ? "ok" : "location-off";
+        LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        boolean locationOn = lm == null || Build.VERSION.SDK_INT < 28 || lm.isLocationEnabled();
+        WifiManager wm = wifi();
+        try { if (wm != null) wm.startScan(); } catch (Exception ignored) { }
+        return locationOn ? "ok" : "location-off";
     }
 
-    private static String security(String str) {
-        if (str == null) {
-            return "Open";
-        }
-        if (str.contains("WPA2") || str.contains("RSN") || str.contains("SAE")) {
-            return "WPA2";
-        }
-        if (str.contains("WPA")) {
-            return "WPA";
-        }
-        if (!str.contains("WEP")) {
-            return "Open";
-        }
-        return "WEP";
+    private static String security(String capabilities) {
+        if (capabilities == null) return "Open";
+        if (capabilities.contains("WPA2") || capabilities.contains("RSN") || capabilities.contains("SAE")) return "WPA2";
+        if (capabilities.contains("WPA")) return "WPA";
+        if (capabilities.contains("WEP")) return "WEP";
+        return "Open";
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public String wifiNetworksJson() {
-        ScanResult scanResult;
-        JSONArray jSONArray = new JSONArray();
-        WifiManager wifi = wifi();
-        if (wifi == null || !locationAllowed()) {
-            return jSONArray.toString();
-        }
-        LinkedHashMap linkedHashMap = new LinkedHashMap();
+    // The scan results, one row per network name (the strongest access point), strongest first.
+    @SuppressWarnings("deprecation")
+    private String wifiNetworksJson() {
+        JSONArray list = new JSONArray();
+        WifiManager wm = wifi();
+        if (wm == null || !locationAllowed()) return list.toString();
+        java.util.Map<String, android.net.wifi.ScanResult> best = new java.util.LinkedHashMap<>();
         try {
-            for (ScanResult scanResult2 : wifi.getScanResults()) {
-                if (scanResult2.SSID != null && !scanResult2.SSID.isEmpty() && ((scanResult = (ScanResult) linkedHashMap.get(scanResult2.SSID)) == null || scanResult2.level > scanResult.level)) {
-                    linkedHashMap.put(scanResult2.SSID, scanResult2);
-                }
+            for (android.net.wifi.ScanResult result : wm.getScanResults()) {
+                if (result.SSID == null || result.SSID.isEmpty()) continue;
+                android.net.wifi.ScanResult seen = best.get(result.SSID);
+                if (seen == null || result.level > seen.level) best.put(result.SSID, result);
             }
-            ArrayList<ScanResult> arrayList = new ArrayList(linkedHashMap.values());
-            java.util.Collections.sort(arrayList, new Comparator() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda9
-                @Override // java.util.Comparator
-                public final int compare(Object obj, Object obj2) {
-                    return MainActivity.lambda$wifiNetworksJson$5((ScanResult) obj, (ScanResult) obj2);
-                }
-            });
-            for (ScanResult scanResult3 : arrayList) {
-                try {
-                    JSONObject jSONObject = new JSONObject();
-                    jSONObject.put("name", scanResult3.SSID);
-                    jSONObject.put("security", security(scanResult3.capabilities));
-                    jSONObject.put("strength", Math.max(0, Math.min(4, WifiManager.calculateSignalLevel(scanResult3.level, 5))));
-                    jSONArray.put(jSONObject);
-                } catch (Exception unused) {
-                }
-            }
-            return jSONArray.toString();
-        } catch (SecurityException unused2) {
-            return jSONArray.toString();
+        } catch (SecurityException e) {
+            return list.toString();
         }
-    }
-
-    static /* synthetic */ int lambda$wifiNetworksJson$5(ScanResult scanResult, ScanResult scanResult2) {
-        return scanResult2.level - scanResult.level;
+        java.util.List<android.net.wifi.ScanResult> sorted = new java.util.ArrayList<>(best.values());
+        java.util.Collections.sort(sorted, (a, b) -> b.level - a.level);
+        for (android.net.wifi.ScanResult result : sorted) {
+            try {
+                JSONObject row = new JSONObject();
+                row.put("name", result.SSID);
+                row.put("security", security(result.capabilities));
+                row.put("strength", Math.max(0, Math.min(4, WifiManager.calculateSignalLevel(result.level, 5))));
+                list.put(row);
+            } catch (Exception ignored) { }
+        }
+        return list.toString();
     }
 
     @SuppressWarnings("deprecation")
-    public String wifiCurrent() {
+    private String wifiCurrent() {
         if (!wifiConnected()) return "";
         try {
             WifiManager wm = wifi();
@@ -1114,381 +862,261 @@ public class MainActivity extends Activity {
         }
     }
 
-    private WifiConfiguration configured(WifiManager wifiManager, String str) {
+    @SuppressWarnings("deprecation")
+    private android.net.wifi.WifiConfiguration configured(WifiManager wm, String name) {
         try {
-            List<WifiConfiguration> configuredNetworks = wifiManager.getConfiguredNetworks();
-            if (configuredNetworks == null) {
-                return null;
-            }
-            for (WifiConfiguration wifiConfiguration : configuredNetworks) {
-                if (("\"" + str + "\"").equals(wifiConfiguration.SSID)) {
-                    return wifiConfiguration;
-                }
-            }
-            return null;
-        } catch (SecurityException unused) {
-            return null;
-        }
+            java.util.List<android.net.wifi.WifiConfiguration> list = wm.getConfiguredNetworks();
+            if (list != null) for (android.net.wifi.WifiConfiguration conf : list) if (("\"" + name + "\"").equals(conf.SSID)) return conf;
+        } catch (SecurityException ignored) { }
+        return null;
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public String wifiConnect(String str, String str2) {
-        String str3;
-        WifiManager wifi = wifi();
-        if (wifi == null || str == null || str.isEmpty()) {
-            return "no";
-        }
-        if (Build.VERSION.SDK_INT >= 29) {
-            return openSettings("android.settings.panel.action.WIFI");
-        }
+    /* Android 9 and older: joins the network with the password typed in the Gingerbread dialog. Android 10+ keeps
+       joining networks for its own Wi-Fi panel, which opens instead. */
+    @SuppressWarnings("deprecation")
+    private String wifiConnect(String name, String password) {
+        WifiManager wm = wifi();
+        if (wm == null || name == null || name.isEmpty()) return "no";
+        if (Build.VERSION.SDK_INT >= 29) return openSettings(Settings.Panel.ACTION_WIFI);
         try {
-            if (!wifi.isWifiEnabled()) {
-                wifi.setWifiEnabled(true);
-            }
-            Iterator<ScanResult> it = wifi.getScanResults().iterator();
-            while (true) {
-                if (!it.hasNext()) {
-                    str3 = "Open";
-                    break;
-                }
-                ScanResult next = it.next();
-                if (str.equals(next.SSID)) {
-                    str3 = security(next.capabilities);
-                    break;
-                }
-            }
-            WifiConfiguration wifiConfiguration = new WifiConfiguration();
-            wifiConfiguration.SSID = "\"" + str + "\"";
-            if ("Open".equals(str3)) {
-                wifiConfiguration.allowedKeyManagement.set(0);
-            } else if ("WEP".equals(str3)) {
-                wifiConfiguration.allowedKeyManagement.set(0);
-                wifiConfiguration.allowedAuthAlgorithms.set(0);
-                wifiConfiguration.allowedAuthAlgorithms.set(1);
-                String[] strArr = wifiConfiguration.wepKeys;
-                if (!str2.matches("[0-9A-Fa-f]{10}|[0-9A-Fa-f]{26}")) {
-                    str2 = "\"" + str2 + "\"";
-                }
-                strArr[0] = str2;
-                wifiConfiguration.wepTxKeyIndex = 0;
+            if (!wm.isWifiEnabled()) wm.setWifiEnabled(true);
+            String type = "Open";
+            for (android.net.wifi.ScanResult result : wm.getScanResults()) if (name.equals(result.SSID)) { type = security(result.capabilities); break; }
+            android.net.wifi.WifiConfiguration conf = new android.net.wifi.WifiConfiguration();
+            conf.SSID = "\"" + name + "\"";
+            if ("Open".equals(type)) {
+                conf.allowedKeyManagement.set(android.net.wifi.WifiConfiguration.KeyMgmt.NONE);
+            } else if ("WEP".equals(type)) {
+                conf.allowedKeyManagement.set(android.net.wifi.WifiConfiguration.KeyMgmt.NONE);
+                conf.allowedAuthAlgorithms.set(android.net.wifi.WifiConfiguration.AuthAlgorithm.OPEN);
+                conf.allowedAuthAlgorithms.set(android.net.wifi.WifiConfiguration.AuthAlgorithm.SHARED);
+                conf.wepKeys[0] = password.matches("[0-9A-Fa-f]{10}|[0-9A-Fa-f]{26}") ? password : "\"" + password + "\"";
+                conf.wepTxKeyIndex = 0;
             } else {
-                wifiConfiguration.preSharedKey = "\"" + str2 + "\"";
+                conf.preSharedKey = "\"" + password + "\"";
             }
-            int addNetwork = wifi.addNetwork(wifiConfiguration);
-            if (addNetwork == -1) {
-                WifiConfiguration configured = configured(wifi, str);
-                if (configured == null) {
-                    return openSettings("android.settings.WIFI_SETTINGS");
-                }
-                addNetwork = configured.networkId;
+            int id = wm.addNetwork(conf);
+            if (id == -1) {
+                // Saved earlier by the phone itself: rejoin it as it is.
+                android.net.wifi.WifiConfiguration saved = configured(wm, name);
+                if (saved == null) return openSettings(Settings.ACTION_WIFI_SETTINGS);
+                id = saved.networkId;
             }
-            wifi.disconnect();
-            boolean enableNetwork = wifi.enableNetwork(addNetwork, true);
-            wifi.reconnect();
-            if (!enableNetwork) {
-                return "no";
-            }
-            return "ok";
-        } catch (Exception unused) {
-            return openSettings("android.settings.WIFI_SETTINGS");
+            wm.disconnect();
+            boolean ok = wm.enableNetwork(id, true);
+            wm.reconnect();
+            return ok ? "ok" : "no";
+        } catch (Exception e) {
+            return openSettings(Settings.ACTION_WIFI_SETTINGS);
         }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public String wifiForget(String str) {
-        WifiConfiguration configured;
-        WifiManager wifi = wifi();
-        if (wifi == null || str == null) {
-            return "no";
-        }
-        if (Build.VERSION.SDK_INT < 29 && (configured = configured(wifi, str)) != null) {
+    // Forgets a network this launcher added; one the phone saved itself can only be forgotten in its own Wi-Fi page.
+    @SuppressWarnings("deprecation")
+    private String wifiForget(String name) {
+        WifiManager wm = wifi();
+        if (wm == null || name == null) return "no";
+        if (Build.VERSION.SDK_INT < 29) {
+            android.net.wifi.WifiConfiguration saved = configured(wm, name);
             try {
-                if (wifi.removeNetwork(configured.networkId)) {
-                    wifi.saveConfiguration();
-                    return "ok";
-                }
-            } catch (Exception unused) {
-            }
+                if (saved != null && wm.removeNetwork(saved.networkId)) { wm.saveConfiguration(); return "ok"; }
+            } catch (Exception ignored) { }
         }
-        return openSettings(Build.VERSION.SDK_INT >= 29 ? "android.settings.panel.action.WIFI" : "android.settings.WIFI_SETTINGS");
+        return openSettings(Build.VERSION.SDK_INT >= 29 ? Settings.Panel.ACTION_WIFI : Settings.ACTION_WIFI_SETTINGS);
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public boolean wifiConnected() {
-        return wifiUp();
+    private boolean wifiConnected() {
+        return Build.VERSION.SDK_INT >= 21 ? !wifiNetworks.isEmpty() : legacyWifi;
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$tellPageWifi$6() {
-        WebView webView = this.web;
-        if (webView != null) {
-            webView.evaluateJavascript("window.gbRealWifi && window.gbRealWifi(" + wifiConnected() + ")", null);
-        }
+    private void tellPageWifi() {
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.gbRealWifi && window.gbRealWifi(" + wifiConnected() + ")", null); });
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void tellPageWifi() {
-        runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda7
-            @Override // java.lang.Runnable
-            public final void run() {
-                MainActivity.this.lambda$tellPageWifi$6();
-            }
-        });
-    }
-
+    // Follows the phone's Wi-Fi: the page's status bar shows the Wi-Fi icon only while it is connected.
     private void watchWifi() {
-        ConnectivityManager connectivityManager = (ConnectivityManager) getSystemService("connectivity");
-        if (connectivityManager == null) {
-            return;
-        }
+        ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (cm == null) return;
         if (Build.VERSION.SDK_INT < 21) { watchNetworksKitKat(); return; }
-        this.wifiCallback = new ConnectivityManager.NetworkCallback() { // from class: net.gingerbread.launcher.MainActivity.8
-            @Override // android.net.ConnectivityManager.NetworkCallback
+        wifiCallback = new ConnectivityManager.NetworkCallback() {
+            @Override
             public void onAvailable(Network network) {
-                MainActivity.this.wifiNetworks.add(network);
-                MainActivity.this.tellPageWifi();
+                wifiNetworks.add(network);
+                tellPageWifi();
             }
 
-            @Override // android.net.ConnectivityManager.NetworkCallback
+            @Override
             public void onLost(Network network) {
-                MainActivity.this.wifiNetworks.remove(network);
-                MainActivity.this.tellPageWifi();
+                wifiNetworks.remove(network);
+                tellPageWifi();
             }
         };
         try {
-            connectivityManager.registerNetworkCallback(new NetworkRequest.Builder().addTransportType(1).build(), this.wifiCallback);
-        } catch (RuntimeException unused) {
-            this.wifiCallback = null;
+            cm.registerNetworkCallback(new NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build(), wifiCallback);
+        } catch (RuntimeException e) {
+            wifiCallback = null;
         }
-        for (Network network : connectivityManager.getAllNetworks()) {
-            NetworkCapabilities networkCapabilities = connectivityManager.getNetworkCapabilities(network);
-            if (networkCapabilities != null && networkCapabilities.hasTransport(1)) {
-                this.wifiNetworks.add(network);
-            }
+        // The state right now, before the first callback arrives.
+        for (Network network : cm.getAllNetworks()) {
+            NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+            if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) wifiNetworks.add(network);
         }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void handleCameraRequest(PermissionRequest permissionRequest) {
-        boolean z = false;
-        for (String str : permissionRequest.getResources()) {
-            if ("android.webkit.resource.VIDEO_CAPTURE".equals(str)) {
-                z = true;
-            }
+    // Only the camera is ever granted to the page, and only after Android's own permission prompt.
+    private void handleCameraRequest(PermissionRequest request) {
+        boolean wantsCamera = false;
+        for (String resource : request.getResources()) {
+            if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) wantsCamera = true;
         }
-        if (!z) {
-            permissionRequest.deny();
+        if (!wantsCamera) { request.deny(); return; }
+        if (Compat.granted(this, Manifest.permission.CAMERA)) {
+            request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
             return;
         }
-        if (Compat.granted(this, "android.permission.CAMERA")) {
-            permissionRequest.grant(new String[]{"android.webkit.resource.VIDEO_CAPTURE"});
-            return;
-        }
-        PermissionRequest permissionRequest2 = this.pendingCamera;
-        if (permissionRequest2 != null) {
-            permissionRequest2.deny();
-        }
-        this.pendingCamera = permissionRequest;
-        Compat.request(this, new String[]{"android.permission.CAMERA"}, 7);
+        if (pendingCamera != null) pendingCamera.deny();
+        pendingCamera = request;
+        Compat.request(this, new String[]{Manifest.permission.CAMERA}, CAMERA_REQUEST);
     }
+
+    // ---- Gingerbread Launcher as the phone app -------------------------------------------------------------------
 
     boolean isDefaultDialer() {
         if (!Compat.telecom()) return false;
-        TelecomManager telecomManager = (TelecomManager) getSystemService("telecom");
-        return telecomManager != null && getPackageName().equals(telecomManager.getDefaultDialerPackage());
+        TelecomManager telecom = (TelecomManager) getSystemService(Context.TELECOM_SERVICE);
+        return telecom != null && getPackageName().equals(telecom.getDefaultDialerPackage());
     }
 
+    // The default Home app, so Samsung's (or any other) home screen never comes up in place of the launcher.
     boolean isDefaultHome() {
-        ResolveInfo resolveActivity = getPackageManager().resolveActivity(new Intent("android.intent.action.MAIN").addCategory("android.intent.category.HOME"), 65536);
-        return (resolveActivity == null || resolveActivity.activityInfo == null || !getPackageName().equals(resolveActivity.activityInfo.packageName)) ? false : true;
+        ResolveInfo home = getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY);
+        return home != null && home.activityInfo != null && getPackageName().equals(home.activityInfo.packageName);
     }
+
+    private boolean askedHome;
 
     void askDefaultHome() {
-        RoleManager roleManager;
         try {
-            if (Build.VERSION.SDK_INT >= 29 && (roleManager = (RoleManager) getSystemService(RoleManager.class)) != null && roleManager.isRoleAvailable("android.app.role.HOME")) {
-                startActivityForResult(roleManager.createRequestRoleIntent("android.app.role.HOME"), 14);
-                return;
+            if (Build.VERSION.SDK_INT >= 29) {
+                android.app.role.RoleManager roles = getSystemService(android.app.role.RoleManager.class);
+                if (roles != null && roles.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME)) {
+                    startActivityForResult(roles.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME), DIALER_REQUEST + 1);
+                    return;
+                }
             }
-            Intent intent = new Intent("android.settings.HOME_SETTINGS");
-            if (intent.resolveActivity(getPackageManager()) == null) {
-                intent = new Intent("android.settings.MANAGE_DEFAULT_APPS_SETTINGS");
-            }
-            startActivity(intent.addFlags(268435456));
-        } catch (Exception unused) {
-        }
+            // Android 9 and older: the Home app chooser in Settings (Samsung: Apps > Default apps > Home screen).
+            Intent settings = new Intent(Settings.ACTION_HOME_SETTINGS);
+            if (settings.resolveActivity(getPackageManager()) == null) settings = new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS);
+            startActivity(settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception ignored) { }
     }
 
+    // On start and on return: first make sure the launcher is the Home app, then the phone app. Once per run each.
     private void offerDefaults() {
-        if (this.askedHome || isDefaultHome()) {
-            offerDefaultDialer();
-        } else {
-            this.askedHome = true;
-            askDefaultHome();
-        }
+        if (!askedHome && !isDefaultHome()) { askedHome = true; askDefaultHome(); return; }
+        offerDefaultDialer();
     }
 
+    // Asks once (per run of the launcher) to become the default phone app, so calls use the launcher's call screen.
     private void offerDefaultDialer() {
-        if (this.askedDialer || isDefaultDialer()) {
-            return;
-        }
-        this.askedDialer = true;
+        if (askedDialer || isDefaultDialer()) return;
+        askedDialer = true;
         askDefaultDialer(false);
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public boolean askDefaultDialer(boolean z) {
-        Intent putExtra;
+    // A number waiting for the answer to "make Gingerbread Launcher the default phone app?" before it is called.
+    private String callAfterDialerAsk;
+    // Asked from Launcher settings: if Android shows no prompt or the answer is no, its default-apps screen opens.
+    private boolean dialerAskExplicit;
+
+    private boolean askDefaultDialer(boolean settingsFallback) {
         try {
+            Intent ask = null;
             if (Build.VERSION.SDK_INT >= 29) {
-                RoleManager roleManager = (RoleManager) getSystemService(RoleManager.class);
-                putExtra = (roleManager == null || !roleManager.isRoleAvailable("android.app.role.DIALER")) ? null : roleManager.createRequestRoleIntent("android.app.role.DIALER");
+                android.app.role.RoleManager roles = getSystemService(android.app.role.RoleManager.class);
+                if (roles != null && roles.isRoleAvailable(android.app.role.RoleManager.ROLE_DIALER)) ask = roles.createRequestRoleIntent(android.app.role.RoleManager.ROLE_DIALER);
             } else {
-                putExtra = new Intent("android.telecom.action.CHANGE_DEFAULT_DIALER").putExtra("android.telecom.extra.CHANGE_DEFAULT_DIALER_PACKAGE_NAME", getPackageName());
+                ask = new Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER).putExtra(TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, getPackageName());
             }
-            if (putExtra != null && putExtra.resolveActivity(getPackageManager()) != null) {
-                startActivityForResult(putExtra, 13);
+            if (ask != null && ask.resolveActivity(getPackageManager()) != null) {
+                startActivityForResult(ask, DIALER_REQUEST);
                 return true;
             }
-        } catch (Exception unused) {
-        }
-        if (!z) {
-            return false;
-        }
-        openDefaultAppsSettings();
+        } catch (Exception ignored) { }
+        if (settingsFallback) openDefaultAppsSettings();
         return false;
     }
 
+    // Android's own Default apps screen (Samsung: Settings > Apps > Default apps > Phone app / Calling app).
     private void openDefaultAppsSettings() {
         try {
-            try {
-                Toast.makeText(this, "Choose Gingerbread Launcher as the Phone app", 1).show();
-                startActivity(new Intent("android.settings.MANAGE_DEFAULT_APPS_SETTINGS").addFlags(268435456));
-            } catch (Exception unused) {
-                startActivity(new Intent("android.settings.SETTINGS").addFlags(268435456));
+            Toast.makeText(this, "Choose Gingerbread Launcher as the Phone app", Toast.LENGTH_LONG).show();
+            startActivity(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            try { startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == VOICE_REQUEST) {
+            // The words Google's speech recognition heard go to the page's search box (window.apkHeard).
+            String heard = "";
+            if (resultCode == RESULT_OK && data != null) {
+                java.util.ArrayList<String> list = data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+                if (list != null && !list.isEmpty()) heard = list.get(0);
             }
-        } catch (Exception unused2) {
-        }
-    }
-
-    @Override // android.app.Activity
-    protected void onActivityResult(int i, int i2, Intent intent) {
-        ArrayList<String> stringArrayListExtra;
-        super.onActivityResult(i, i2, intent);
-        if (i == 17) {
-            String str = (i2 != -1 || intent == null || (stringArrayListExtra = intent.getStringArrayListExtra("android.speech.extra.RESULTS")) == null || stringArrayListExtra.isEmpty()) ? "" : stringArrayListExtra.get(0);
-            if (this.web == null || str.isEmpty()) {
-                return;
-            }
-            this.web.evaluateJavascript("window.apkHeard && window.apkHeard(" + JSONObject.quote(str) + ")", null);
+            if (web != null && !heard.isEmpty()) web.evaluateJavascript("window.apkHeard && window.apkHeard(" + JSONObject.quote(heard) + ")", null);
             return;
         }
-        if (i != 13) {
-            return;
-        }
-        if (!isDefaultDialer() && this.dialerAskExplicit) {
-            openDefaultAppsSettings();
-        }
-        this.dialerAskExplicit = false;
-        String str2 = this.callAfterDialerAsk;
-        this.callAfterDialerAsk = null;
-        if (str2 != null) {
-            placeCall(str2);
-        }
+        if (requestCode != DIALER_REQUEST) return;
+        boolean ours = isDefaultDialer();
+        if (!ours && dialerAskExplicit) openDefaultAppsSettings();
+        dialerAskExplicit = false;
+        String number = callAfterDialerAsk;
+        callAfterDialerAsk = null;
+        if (number != null) placeCall(number);
     }
 
-    private void watchCallShown(final String str) {
-        if (this.shownCalls.contains(str) || !this.fallbackScheduled.add(str)) {
-            return;
-        }
-        this.keys.postDelayed(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda18
-            @Override // java.lang.Runnable
-            public final void run() {
-                MainActivity.this.lambda$watchCallShown$7(str);
-            }
-        }, 3000L);
+    /* Safety net: the page confirms each call it shows (AndroidLauncher.callShown). A call it has not confirmed within
+       3 s (the page failed to load, or froze) gets a plain Android dialog instead, so a call can always be answered,
+       declined or ended. */
+    private final java.util.Set<String> shownCalls = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    private final java.util.Map<String, android.app.AlertDialog> fallbackDialogs = new java.util.HashMap<>();
+    private final java.util.Map<String, String> callStates = new java.util.HashMap<>();
+    private final java.util.Map<String, String> callNumbers = new java.util.HashMap<>();
+    private final java.util.Set<String> fallbackScheduled = new java.util.HashSet<>();
+
+    private void watchCallShown(String id) {
+        if (shownCalls.contains(id) || !fallbackScheduled.add(id)) return;
+        keys.postDelayed(() -> {
+            String st = callStates.get(id);
+            if (shownCalls.contains(id) || st == null || "disconnected".equals(st) || "disconnecting".equals(st)) return;
+            showFallbackCall(id);
+        }, 3000);
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$watchCallShown$7(String str) {
-        String str2 = this.callStates.get(str);
-        if (this.shownCalls.contains(str) || str2 == null || "disconnected".equals(str2) || "disconnecting".equals(str2)) {
-            return;
-        }
-        lambda$showFallbackCall$8(str);
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    /* renamed from: showFallbackCall, reason: merged with bridge method [inline-methods] */
-    public void lambda$showFallbackCall$8(final String str) {
-        AlertDialog remove = this.fallbackDialogs.remove(str);
-        if (remove != null) {
-            remove.dismiss();
-        }
-        String str2 = this.callStates.get(str);
-        String str3 = this.callNumbers.get(str);
-        boolean equals = "ringing".equals(str2);
-        AlertDialog.Builder title = new AlertDialog.Builder(this, 1).setTitle(equals ? "Incoming call" : "Call");
-        if (str3 == null) {
-            str3 = "";
-        }
-        AlertDialog.Builder cancelable = title.setMessage(str3).setCancelable(false);
-        if (equals) {
-            cancelable.setPositiveButton("Answer", new DialogInterface.OnClickListener() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda10
-                @Override // android.content.DialogInterface.OnClickListener
-                public final void onClick(DialogInterface dialogInterface, int i) {
-                    MainActivity.this.lambda$showFallbackCall$9(str, dialogInterface, i);
-                }
-            });
-            cancelable.setNegativeButton("Decline", new DialogInterface.OnClickListener() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda11
-                @Override // android.content.DialogInterface.OnClickListener
-                public final void onClick(DialogInterface dialogInterface, int i) {
-                    MainActivity.this.lambda$showFallbackCall$10(str, dialogInterface, i);
-                }
-            });
+    private void showFallbackCall(String id) {
+        android.app.AlertDialog old = fallbackDialogs.remove(id);
+        if (old != null) old.dismiss();
+        String st = callStates.get(id), number = callNumbers.get(id);
+        boolean ringing = "ringing".equals(st);
+        android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this, android.app.AlertDialog.THEME_TRADITIONAL)
+                .setTitle(ringing ? "Incoming call" : "Call")
+                .setMessage(number == null ? "" : number)
+                .setCancelable(false);
+        if (ringing) {
+            b.setPositiveButton("Answer", (d, w) -> { if (Compat.telecom()) CallService.act(id, "answer", ""); fallbackDialogs.remove(id); if (!shownCalls.contains(id)) keys.postDelayed(() -> showFallbackCall(id), 500); });
+            b.setNegativeButton("Decline", (d, w) -> { if (Compat.telecom()) CallService.act(id, "reject", ""); fallbackDialogs.remove(id); });
         } else {
-            cancelable.setNegativeButton("End call", new DialogInterface.OnClickListener() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda12
-                @Override // android.content.DialogInterface.OnClickListener
-                public final void onClick(DialogInterface dialogInterface, int i) {
-                    MainActivity.this.lambda$showFallbackCall$11(str, dialogInterface, i);
-                }
-            });
+            b.setNegativeButton("End call", (d, w) -> { if (Compat.telecom()) CallService.act(id, "hangup", ""); fallbackDialogs.remove(id); });
         }
-        try {
-            this.fallbackDialogs.put(str, cancelable.show());
-        } catch (Exception unused) {
-        }
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$showFallbackCall$9(final String str, DialogInterface dialogInterface, int i) {
-        if (Compat.telecom()) CallService.act(str, "answer", "");
-        this.fallbackDialogs.remove(str);
-        if (this.shownCalls.contains(str)) {
-            return;
-        }
-        this.keys.postDelayed(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda17
-            @Override // java.lang.Runnable
-            public final void run() {
-                MainActivity.this.lambda$showFallbackCall$8(str);
-            }
-        }, 500L);
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$showFallbackCall$10(String str, DialogInterface dialogInterface, int i) {
-        if (Compat.telecom()) CallService.act(str, "reject", "");
-        this.fallbackDialogs.remove(str);
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$showFallbackCall$11(String str, DialogInterface dialogInterface, int i) {
-        if (Compat.telecom()) CallService.act(str, "hangup", "");
-        this.fallbackDialogs.remove(str);
+        try { android.app.AlertDialog dialog = b.show(); fallbackDialogs.put(id, dialog); } catch (Exception ignored) { }
     }
 
     // A call's state from CallService: to the page, plus the lock-screen and proximity handling around calls.
-    public void onCallReport(String json, boolean anyLive) {
+    private void onCallReport(String json, boolean anyLive) {
         if (web != null) web.evaluateJavascript("window.gbRealCall && window.gbRealCall(" + json + ")", null);
         try {
             JSONObject o = new JSONObject(json);
@@ -1501,7 +1129,7 @@ public class MainActivity extends Activity {
                 shownCalls.remove(id); fallbackScheduled.remove(id);
             } else {
                 // A fallback dialog follows the call: Answer / Decline while ringing, End once it is answered.
-                if (fallbackDialogs.containsKey(id) && !"ringing".equals(st)) lambda$showFallbackCall$8(id);
+                if (fallbackDialogs.containsKey(id) && !"ringing".equals(st)) showFallbackCall(id);
                 watchCallShown(id);
             }
         } catch (Exception ignored) { }
@@ -1511,1103 +1139,727 @@ public class MainActivity extends Activity {
         updateProximity();
     }
 
+    @SuppressWarnings("WakelockTimeout")
     private void updateProximity() {
-        boolean onEarpiece = Compat.telecom() && CallService.onEarpiece();
+        if (!Compat.telecom()) return;   // calls are handled here from Android 6.0 (InCallService)
+        boolean wanted = CallService.onEarpiece();
         try {
-            if (this.proximityLock == null) {
-                PowerManager powerManager = (PowerManager) getSystemService("power");
-                if (powerManager != null && powerManager.isWakeLockLevelSupported(32)) {
-                    this.proximityLock = powerManager.newWakeLock(32, "gingerbread:incall");
-                }
-                return;
+            if (proximityLock == null) {
+                android.os.PowerManager pm = (android.os.PowerManager) getSystemService(Context.POWER_SERVICE);
+                if (pm == null || !pm.isWakeLockLevelSupported(android.os.PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK)) return;
+                proximityLock = pm.newWakeLock(android.os.PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "gingerbread:incall");
             }
-            if (onEarpiece && !this.proximityLock.isHeld()) {
-                this.proximityLock.acquire();
-            } else {
-                if (onEarpiece || !this.proximityLock.isHeld()) {
-                    return;
-                }
-                this.proximityLock.release();
-            }
-        } catch (Exception unused) {
-        }
+            if (wanted && !proximityLock.isHeld()) proximityLock.acquire();
+            else if (!wanted && proximityLock.isHeld()) proximityLock.release();
+        } catch (Exception ignored) { }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public boolean handleDialIntent(Intent intent) {
-        if (intent == null || this.web == null) {
-            return false;
-        }
+    // A "tel:" link or the dial pad opened by another app: the Gingerbread dial pad with the number filled in.
+    private boolean handleDialIntent(Intent intent) {
+        if (intent == null || web == null) return false;
         String action = intent.getAction();
-        if (!"android.intent.action.DIAL".equals(action) && !"android.intent.action.VIEW".equals(action)) {
-            return false;
-        }
+        if (!Intent.ACTION_DIAL.equals(action) && !Intent.ACTION_VIEW.equals(action)) return false;
         Uri data = intent.getData();
-        String str = "";
-        String schemeSpecificPart = (data == null || !"tel".equals(data.getScheme())) ? "" : data.getSchemeSpecificPart();
-        JSONObject jSONObject = new JSONObject();
-        if (schemeSpecificPart != null) {
-            str = schemeSpecificPart;
-        }
-        try {
-            jSONObject.put("number", str);
-        } catch (Exception unused) {
-        }
-        this.web.evaluateJavascript("window.gbOpenDialer && window.gbOpenDialer(" + jSONObject + ".number)", null);
-        intent.setAction("android.intent.action.MAIN");
+        String number = data != null && "tel".equals(data.getScheme()) ? data.getSchemeSpecificPart() : "";
+        org.json.JSONObject arg = new org.json.JSONObject();
+        try { arg.put("number", number == null ? "" : number); } catch (Exception ignored) { }
+        web.evaluateJavascript("window.gbOpenDialer && window.gbOpenDialer(" + arg + ".number)", null);
+        intent.setAction(Intent.ACTION_MAIN);
         return true;
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void placeCall(String str) {
-        String replaceAll = str != null ? str.replaceAll("[^0-9+*#,;]", "") : "";
-        if (replaceAll.isEmpty()) {
-            return;
-        }
-        Uri fromParts = Uri.fromParts("tel", replaceAll, null);
-        if (Compat.granted(this, "android.permission.CALL_PHONE")) {
-            if (!isDefaultDialer() && !this.askedDialerForCall) {
-                this.askedDialerForCall = true;
-                this.askedDialer = true;
-                this.callAfterDialerAsk = replaceAll;
-                if (askDefaultDialer(false)) {
-                    return;
-                } else {
-                    this.callAfterDialerAsk = null;
-                }
+    // Calls the number straight away once the call permission is allowed; otherwise opens the phone's dialer with it.
+    // As the default phone app the call goes through Android's Telecom and comes back on the Gingerbread call screen.
+    private void placeCall(String number) {
+        String digits = number == null ? "" : number.replaceAll("[^0-9+*#,;]", "");
+        if (digits.isEmpty()) return;
+        Uri tel = Uri.fromParts("tel", digits, null);
+        if (Compat.granted(this, Manifest.permission.CALL_PHONE)) {
+            // Not the default phone app yet: ask first (once per run), so the call shows on the launcher's call screen
+            // and not on the phone maker's. The call goes ahead whatever the answer (onActivityResult).
+            if (!isDefaultDialer() && !askedDialerForCall) {
+                askedDialerForCall = true;
+                askedDialer = true;
+                callAfterDialerAsk = digits;
+                if (askDefaultDialer(false)) return;
+                callAfterDialerAsk = null;
             }
             if (isDefaultDialer()) {
                 try {
-                    ((TelecomManager) getSystemService("telecom")).placeCall(fromParts, new Bundle());
+                    ((TelecomManager) getSystemService(Context.TELECOM_SERVICE)).placeCall(tel, new Bundle());
                     return;
-                } catch (Exception unused) {
-                }
+                } catch (Exception ignored) { }
             }
-            startSafely(new Intent("android.intent.action.CALL", fromParts));
+            startSafely(new Intent(Intent.ACTION_CALL, tel));
             return;
         }
-        this.pendingCall = replaceAll;
-        Compat.request(this, new String[]{"android.permission.CALL_PHONE"}, 9);
+        pendingCall = digits;
+        Compat.request(this, new String[]{Manifest.permission.CALL_PHONE}, CALL_REQUEST);
     }
 
-    @Override // android.app.Activity
-    public void onRequestPermissionsResult(int i, String[] strArr, int[] iArr) {
-        PermissionRequest permissionRequest;
-        super.onRequestPermissionsResult(i, strArr, iArr);
-        if (i == 23) {
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == SMS_PERMISSION_REQUEST) {
             tellPageInbox();
             return;
         }
-        if (i == 19) {
-            String str = this.pendingVoiceLanguage;
-            this.pendingVoiceLanguage = null;
-            if (iArr.length <= 0 || iArr[0] != 0) {
-                voiceEnded();
-                return;
-            } else {
-                startRecognizer(str);
-                return;
-            }
-        }
-        if (i == 21) {
-            boolean z = iArr.length > 0 && iArr[0] == 0;
-            GeolocationPermissions.Callback callback = this.pendingGeo;
-            if (callback != null) {
-                callback.invoke(this.pendingGeoOrigin, z, false);
-            }
-            this.pendingGeo = null;
-            this.pendingGeoOrigin = null;
+        if (requestCode == VOICE_PERMISSION_REQUEST) {
+            String language = pendingVoiceLanguage;
+            pendingVoiceLanguage = null;
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) startRecognizer(language);
+            else voiceEnded();
             return;
         }
-        if (i == 11) {
-            if (iArr.length > 0 && iArr[0] == 0) {
-                wifiScan();
-            }
+        if (requestCode == GEO_PERMISSION_REQUEST) {
+            boolean ok = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+            if (pendingGeo != null) pendingGeo.invoke(pendingGeoOrigin, ok, false);
+            pendingGeo = null; pendingGeoOrigin = null;
+            return;
+        }
+        if (requestCode == WIFI_SCAN_REQUEST) {
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) wifiScan();
             tellPageWifiList();
             return;
         }
-        if (i != 9) {
-            if (i != 7 || (permissionRequest = this.pendingCamera) == null) {
-                return;
-            }
-            if (iArr.length > 0 && iArr[0] == 0) {
-                permissionRequest.grant(new String[]{"android.webkit.resource.VIDEO_CAPTURE"});
-            } else {
-                permissionRequest.deny();
-                Toast.makeText(this, "Camera permission is needed for the live camera", 1).show();
-            }
-            this.pendingCamera = null;
+        if (requestCode == CALL_REQUEST) {
+            String number = pendingCall;
+            pendingCall = null;
+            if (number == null) return;
+            Uri tel = Uri.fromParts("tel", number, null);
+            boolean allowed = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+            if (allowed) { placeCall(number); return; }
+            if (!isDefaultDialer()) startSafely(new Intent(Intent.ACTION_DIAL, tel));
             return;
         }
-        String str2 = this.pendingCall;
-        this.pendingCall = null;
-        if (str2 == null) {
-            return;
-        }
-        Uri fromParts = Uri.fromParts("tel", str2, null);
-        if (iArr.length > 0 && iArr[0] == 0) {
-            placeCall(str2);
+        if (requestCode != CAMERA_REQUEST || pendingCamera == null) return;
+        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
+            pendingCamera.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
         } else {
-            if (isDefaultDialer()) {
-                return;
-            }
-            startSafely(new Intent("android.intent.action.DIAL", fromParts));
+            pendingCamera.deny();
+            Toast.makeText(this, "Camera permission is needed for the live camera", Toast.LENGTH_LONG).show();
         }
+        pendingCamera = null;
     }
 
-    @Override // android.app.Activity
+    // Leaving the launcher releases the camera; coming back lets the Camera app take it again.
+    @Override
     protected void onPause() {
         GBPeek.off(this);
-        this.keys.removeCallbacks(this.trafficCheck);
-        SpeechRecognizer speechRecognizer = this.recognizer;
-        if (speechRecognizer != null) {
-            speechRecognizer.cancel();
-        }
-        WebView webView = this.realWeb;
-        if (webView != null) {
-            webView.onPause();
-        }
-        WebView webView2 = this.web;
-        if (webView2 != null) {
-            webView2.evaluateJavascript("window.gbOnPause && window.gbOnPause()", null);
-        }
+        keys.removeCallbacks(trafficCheck);
+        if (recognizer != null) recognizer.cancel();
+        if (realWeb != null) realWeb.onPause();
+        if (web != null) web.evaluateJavascript("window.gbOnPause && window.gbOnPause()", null);
         super.onPause();
     }
 
-    @Override // android.app.Activity
+    @Override
     protected void onResume() {
         super.onResume();
         GBPeek.on(this);
-        WebView webView = this.web;
-        if (webView != null) {
-            webView.evaluateJavascript("window.gbOnResume && window.gbOnResume()", null);
-        }
-        WebView webView2 = this.realWeb;
-        if (webView2 != null) {
-            webView2.onResume();
-        }
+        if (web != null) web.evaluateJavascript("window.gbOnResume && window.gbOnResume()", null);
+        if (realWeb != null) realWeb.onResume();
         offerDefaults();
         offerNotificationAccess();
-        NotifyService notifyService = NotifyService.current;
-        if (notifyService != null && NotifyService.sink != null) {
-            NotifyService.sink.notes(notifyService.json());
-        }
+        NotifyService current = NotifyService.current;
+        if (current != null && NotifyService.sink != null) NotifyService.sink.notes(current.json());
         tellPageWifi();
         tellPagePhone();
-        this.lastMobileBytes = -1L;
-        this.keys.removeCallbacks(this.trafficCheck);
-        this.keys.post(this.trafficCheck);
-        WebView webView3 = this.web;
-        if (webView3 != null) {
-            webView3.evaluateJavascript("window.gbRealAlarm && window.gbRealAlarm(" + alarmSet() + ")", null);
-        }
+        lastMobileBytes = -1;
+        keys.removeCallbacks(trafficCheck);
+        keys.post(trafficCheck);
+        if (web != null) web.evaluateJavascript("window.gbRealAlarm && window.gbRealAlarm(" + alarmSet() + ")", null);
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public boolean savePicture(byte[] bArr) {
-        String str = "IMG_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".jpg";
+    // A JPEG from the Gingerbread Camera into the phone's gallery (Pictures/Gingerbread).
+    private boolean savePicture(byte[] jpeg) {
+        String name = "IMG_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".jpg";
         try {
             if (Build.VERSION.SDK_INT >= 29) {
-                ContentResolver contentResolver = getContentResolver();
-                ContentValues contentValues = new ContentValues();
-                contentValues.put("_display_name", str);
-                contentValues.put("mime_type", "image/jpeg");
-                contentValues.put("relative_path", Environment.DIRECTORY_PICTURES + "/Gingerbread");
-                contentValues.put("is_pending", (Integer) 1);
-                Uri insert = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues);
-                if (insert == null) {
-                    return false;
+                ContentResolver resolver = getContentResolver();
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Gingerbread");
+                values.put(MediaStore.Images.Media.IS_PENDING, 1);
+                Uri uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) return false;
+                try (OutputStream out = resolver.openOutputStream(uri)) {
+                    if (out == null) return false;
+                    out.write(jpeg);
                 }
-                OutputStream openOutputStream = contentResolver.openOutputStream(insert);
-                if (openOutputStream == null) {
-                    if (openOutputStream != null) {
-                        openOutputStream.close();
-                    }
-                    return false;
-                }
-                try {
-                    openOutputStream.write(bArr);
-                    if (openOutputStream != null) {
-                        openOutputStream.close();
-                    }
-                    contentValues.clear();
-                    contentValues.put("is_pending", (Integer) 0);
-                    contentResolver.update(insert, contentValues, null, null);
-                    return true;
-                } finally {
-                }
-            }
-            if (!Compat.granted(this, "android.permission.WRITE_EXTERNAL_STORAGE")) {
-                runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda0
-                    @Override // java.lang.Runnable
-                    public final void run() {
-                        MainActivity.this.lambda$savePicture$12();
-                    }
-                });
-                return false;
-            }
-            File file = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Gingerbread");
-            if (!file.exists() && !file.mkdirs()) {
-                return false;
-            }
-            File file2 = new File(file, str);
-            FileOutputStream fileOutputStream = new FileOutputStream(file2);
-            try {
-                fileOutputStream.write(bArr);
-                fileOutputStream.close();
-                sendBroadcast(new Intent("android.intent.action.MEDIA_SCANNER_SCAN_FILE", Uri.fromFile(file2)));
+                values.clear();
+                values.put(MediaStore.Images.Media.IS_PENDING, 0);
+                resolver.update(uri, values, null, null);
                 return true;
-            } finally {
-                try { fileOutputStream.close(); } catch (Exception ignored) { }
             }
-        } catch (Exception unused) {
+            // Android 9 and older: ask once for storage, then write the file and announce it to the gallery.
+            if (!Compat.granted(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
+                runOnUiThread(() -> Compat.request(this, new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, CAMERA_REQUEST + 1));
+                return false;
+            }
+            File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Gingerbread");
+            if (!dir.exists() && !dir.mkdirs()) return false;
+            File file = new File(dir, name);
+            try (FileOutputStream out = new FileOutputStream(file)) {
+                out.write(jpeg);
+            }
+            sendBroadcast(new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, Uri.fromFile(file)));
+            return true;
+        } catch (Exception e) {
             return false;
         }
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$savePicture$12() {
-        Compat.request(this, new String[]{"android.permission.WRITE_EXTERNAL_STORAGE"}, 8);
     }
 
     private void hideStatusBar() {
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(true);
-            WindowInsetsController insetsController = getWindow().getInsetsController();
-            if (insetsController != null) {
-                insetsController.hide(WindowInsets.Type.statusBars());
-                insetsController.setSystemBarsBehavior(2);
-                return;
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) {
+                c.hide(WindowInsets.Type.statusBars());
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
             }
-            return;
-        }
-        getWindow().getDecorView().setSystemUiVisibility(4100);
-    }
-
-    @Override // android.app.Activity, android.view.Window.Callback
-    public void onWindowFocusChanged(boolean z) {
-        super.onWindowFocusChanged(z);
-        if (z) {
-            hideStatusBar();
+        } else {
+            // Sticky immersive: a swipe from the top shows Android's bar see-through for a moment instead of pulling
+            // its notification shade down over the launcher.
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         }
     }
 
-    @Override // android.app.Activity
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideStatusBar();
+    }
+
+    // The phone's Home button while the launcher is already open: go to the simulator's home screen.
+    @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        if (intent.getBooleanExtra("gb_recents", false)) {
-            WebView webView = this.web;
-            if (webView != null) {
-                webView.evaluateJavascript("window.apkRecents&&window.apkRecents()", null);
-                return;
-            }
-            return;
-        }
-        if (intent.getBooleanExtra("gb_power", false)) {
-            WebView webView2 = this.web;
-            if (webView2 != null) {
-                webView2.evaluateJavascript("window.apkPowerMenu&&window.apkPowerMenu()", null);
-                return;
-            }
-            return;
-        }
-        if (intent.getBooleanExtra("gb_shade", false)) {
-            WebView webView3 = this.web;
-            if (webView3 != null) {
-                webView3.evaluateJavascript("window.apkShade&&window.apkShade()", null);
-                return;
-            }
-            return;
-        }
-        if (intent.getBooleanExtra(EXTRA_CALL, false)) {
-            if (Compat.telecom()) CallService.reportAll();
-        } else {
-            if (handleDialIntent(intent)) {
-                return;
-            }
-            pressKey(".touch-home");
-        }
+        // The Recents key, the power key's long press and the status bar pull (GBKeyService) open the theme's own.
+        if (intent.getBooleanExtra("gb_recents", false)) { if (web != null) web.evaluateJavascript("window.apkRecents&&window.apkRecents()", null); return; }
+        if (intent.getBooleanExtra("gb_power", false)) { if (web != null) web.evaluateJavascript("window.apkPowerMenu&&window.apkPowerMenu()", null); return; }
+        if (intent.getBooleanExtra("gb_shade", false)) { if (web != null) web.evaluateJavascript("window.apkShade&&window.apkShade()", null); return; }
+        if (intent.getBooleanExtra(EXTRA_CALL, false)) { if (Compat.telecom()) CallService.reportAll(); return; }
+        if (handleDialIntent(intent)) return;
+        pressKey(".touch-home");
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$new$13() {
-        this.backWaiting = false;
-        pressKey(".touch-back");
-    }
+    /* The phone's own keys drive the simulator (a Galaxy J7 Prime 2 has Recents, Home and Back, and no Menu key):
+       a tap on Back is the Gingerbread Back key, holding Back is the Gingerbread Menu key, and a Menu key, where a
+       phone has one, is Menu too. Recents stays the phone's own. A launcher never closes itself on Back. */
+    private boolean backHeld;
+    // Two quick Back presses open the Gingerbread recent apps, so a single Back waits this long for a second one.
+    private static final long DOUBLE_BACK_MS = 300;
+    private boolean backWaiting;
+    private final Runnable singleBack = () -> { backWaiting = false; pressKey(".touch-back"); };
 
     private void openRecents() {
-        WebView webView = this.web;
-        if (webView != null) {
-            webView.evaluateJavascript("(function(){if(window.gbxRecents){window.gbxRecents();return;}var s=document.querySelector('#screen');if(!s)return;var b=document.createElement('button');b.hidden=true;b.dataset.action='recent';s.appendChild(b);b.click();b.remove();})()", null);
-        }
+        // 2.1 opens its RecentApplicationsDialog through window.gbxRecents; 2.3.6 takes a data-action="recent" click.
+        if (web != null) web.evaluateJavascript("(function(){if(window.gbxRecents){window.gbxRecents();return;}var s=document.querySelector('#screen');if(!s)return;var b=document.createElement('button');b.hidden=true;b.dataset.action='recent';s.appendChild(b);b.click();b.remove();})()", null);
     }
 
     private void backTapped() {
-        if (this.backWaiting) {
-            this.keys.removeCallbacks(this.singleBack);
-            this.backWaiting = false;
+        if (backWaiting) {
+            keys.removeCallbacks(singleBack);
+            backWaiting = false;
             openRecents();
-        } else {
-            this.backWaiting = true;
-            this.keys.postDelayed(this.singleBack, DOUBLE_BACK_MS);
+            return;
         }
+        backWaiting = true;
+        keys.postDelayed(singleBack, DOUBLE_BACK_MS);
     }
 
-    private void pressKey(String str) {
-        String replace = str.replace(".touch-", "");
-        WebView webView = this.web;
-        if (webView != null) {
-            webView.evaluateJavascript("(function(){if('" + replace + "'==='back'&&window.apkKeyboardBack&&window.apkKeyboardBack())return;if(window.launcherKey&&window.launcherKey('" + replace + "'))return;var k=document.querySelector('" + str + "');if(k&&!k.disabled)k.click();})()", null);
-        }
+    // A key of the simulator: versions 4.0.4 and later take it through window.launcherKey (launcher-mode.js),
+    // 2.1 and 2.3.6 through their on-screen key's button.
+    private void pressKey(String selector) {
+        String name = selector.replace(".touch-", "");
+        if (web != null) web.evaluateJavascript("(function(){if('" + name + "'==='back'&&window.apkKeyboardBack&&window.apkKeyboardBack())return;if(window.launcherKey&&window.launcherKey('" + name + "'))return;var k=document.querySelector('" + selector + "');if(k&&!k.disabled)k.click();})()", null);
     }
 
-    @Override // android.app.Activity, android.view.Window.Callback
-    public boolean dispatchKeyEvent(KeyEvent keyEvent) {
-        String str;
-        int i;
-        int keyCode = keyEvent.getKeyCode();
-        if (keyCode != 24 && keyCode != 25) {
-            if (keyCode == 4 || keyCode == 82) {
-                return keyEvent.dispatch(this, getWindow().getDecorView().getKeyDispatcherState(), this);
-            }
-            return super.dispatchKeyEvent(keyEvent);
-        }
-        if (keyEvent.getAction() != 0) {
+    // Back and Menu come here before the WebView, so a page that is focused cannot swallow them.
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        int code = event.getKeyCode();
+        // The volume keys press the theme's volume keys (its volume panel) and change the ringer volume.
+        if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            if (event.getAction() != KeyEvent.ACTION_DOWN) return true;
+            boolean up = code == KeyEvent.KEYCODE_VOLUME_UP;
+            pressKey(up ? "#volume-up" : "#volume-down");
+            try {
+                ((AudioManager) getSystemService(Context.AUDIO_SERVICE)).adjustStreamVolume(AudioManager.STREAM_RING, up ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, 0);
+            } catch (Exception ignored) { }
             return true;
         }
-        if (keyCode == 24) {
-            str = "#volume-up";
-            i = 1;
-        } else {
-            str = "#volume-down";
-            i = -1;
+        if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_MENU) {
+            return event.dispatch(this, getWindow().getDecorView().getKeyDispatcherState(), this);
         }
-        pressKey(str);
-        try {
-            ((AudioManager) getSystemService("audio")).adjustStreamVolume(2, i, 0);
-            return true;
-        } catch (Exception unused) {
-            return true;
-        }
+        return super.dispatchKeyEvent(event);
     }
 
-    @Override // android.app.Activity, android.view.KeyEvent.Callback
-    public boolean onKeyDown(int i, KeyEvent keyEvent) {
-        if (i != 4) {
-            if (i == 82) {
-                return true;
-            }
-            return super.onKeyDown(i, keyEvent);
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            if (event.getRepeatCount() == 0) { backHeld = false; event.startTracking(); }
+            return true;
         }
-        if (keyEvent.getRepeatCount() == 0) {
-            this.backHeld = false;
-            keyEvent.startTracking();
-        }
-        return true;
+        if (keyCode == KeyEvent.KEYCODE_MENU) return true;
+        return super.onKeyDown(keyCode, event);
     }
 
-    @Override // android.app.Activity, android.view.KeyEvent.Callback
-    public boolean onKeyLongPress(int i, KeyEvent keyEvent) {
-        if (i == 4) {
-            this.backHeld = true;
+    @Override
+    public boolean onKeyLongPress(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            backHeld = true;
             pressKey(".touch-menu");
-            WebView webView = this.web;
-            if (webView != null) {
-                webView.performHapticFeedback(0);
-            }
+            if (web != null) web.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
             return true;
         }
-        return super.onKeyLongPress(i, keyEvent);
+        return super.onKeyLongPress(keyCode, event);
     }
 
-    @Override // android.app.Activity, android.view.KeyEvent.Callback
-    public boolean onKeyUp(int i, KeyEvent keyEvent) {
-        if (i != 4) {
-            if (i == 82) {
-                pressKey(".touch-menu");
-                return true;
-            }
-            return super.onKeyUp(i, keyEvent);
+    @Override
+    public boolean onKeyUp(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            if (!backHeld && !event.isCanceled()) backTapped();
+            backHeld = false;
+            return true;
         }
-        if (!this.backHeld && !keyEvent.isCanceled()) {
-            backTapped();
+        if (keyCode == KeyEvent.KEYCODE_MENU) {
+            pressKey(".touch-menu");
+            return true;
         }
-        this.backHeld = false;
-        return true;
+        return super.onKeyUp(keyCode, event);
     }
 
-    @Override // android.app.Activity
+    @SuppressWarnings("deprecation")
+    @Override
     public void onBackPressed() {
         backTapped();
     }
 
-    @Override // android.app.Activity
-    protected void onSaveInstanceState(Bundle bundle) {
-        super.onSaveInstanceState(bundle);
-        WebView webView = this.web;
-        if (webView != null) {
-            webView.saveState(bundle);
-        }
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (web != null) web.saveState(outState);
     }
 
-    @Override // android.app.Activity
+    @Override
     protected void onDestroy() {
-        ConnectivityManager connectivityManager;
-        ConnectivityManager connectivityManager2;
-        TelephonyManager telephonyManager;
-        if (Compat.telecom() && CallService.sink != null) {
-            CallService.sink = null;
-        }
+        if (Compat.telecom() && CallService.sink != null) CallService.sink = null;
         NotifyService.sink = null;
         NotifyService.inboxChanged = null;
-        SpeechRecognizer speechRecognizer = this.recognizer;
-        if (speechRecognizer != null) {
-            speechRecognizer.destroy();
-            this.recognizer = null;
+        if (recognizer != null) { recognizer.destroy(); recognizer = null; }
+        if (realWeb != null) { realWeb.destroy(); realWeb = null; }
+        if (proximityLock != null && proximityLock.isHeld()) proximityLock.release();
+        if (packageReceiver != null) unregisterReceiver(packageReceiver);
+        if (statusReceiver != null) unregisterReceiver(statusReceiver);
+        if (signalListener != null) {
+            TelephonyManager tm = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+            if (tm != null) tm.listen(signalListener, PhoneStateListener.LISTEN_NONE);
         }
-        WebView webView = this.realWeb;
-        if (webView != null) {
-            webView.destroy();
-            this.realWeb = null;
+        if (cellCallback != null) {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            try { if (cm != null) cm.unregisterNetworkCallback(cellCallback); } catch (RuntimeException ignored) { }
         }
-        PowerManager.WakeLock wakeLock = this.proximityLock;
-        if (wakeLock != null && wakeLock.isHeld()) {
-            this.proximityLock.release();
+        if (wifiCallback != null) {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            try { if (cm != null) cm.unregisterNetworkCallback(wifiCallback); } catch (RuntimeException ignored) { }
         }
-        BroadcastReceiver broadcastReceiver = this.packageReceiver;
-        if (broadcastReceiver != null) {
-            unregisterReceiver(broadcastReceiver);
+        if (legacyNetReceiver != null) {
+            try { unregisterReceiver(legacyNetReceiver); } catch (RuntimeException ignored) { }
+            legacyNetReceiver = null;
         }
-        BroadcastReceiver broadcastReceiver2 = this.statusReceiver;
-        if (broadcastReceiver2 != null) {
-            unregisterReceiver(broadcastReceiver2);
-        }
-        if (this.signalListener != null && (telephonyManager = (TelephonyManager) getSystemService("phone")) != null) {
-            telephonyManager.listen(this.signalListener, 0);
-        }
-        if (this.cellCallback != null && (connectivityManager2 = (ConnectivityManager) getSystemService("connectivity")) != null) {
-            try {
-                connectivityManager2.unregisterNetworkCallback(this.cellCallback);
-            } catch (RuntimeException unused) {
-            }
-        }
-        if (this.wifiCallback != null && (connectivityManager = (ConnectivityManager) getSystemService("connectivity")) != null) {
-            try {
-                connectivityManager.unregisterNetworkCallback(this.wifiCallback);
-            } catch (RuntimeException unused2) {
-            }
-        }
-        if (this.legacyNetReceiver != null) {
-            try { unregisterReceiver(this.legacyNetReceiver); } catch (RuntimeException ignored) { }
-            this.legacyNetReceiver = null;
-        }
-        WebView webView2 = this.web;
-        if (webView2 != null) {
-            webView2.destroy();
-        }
+        if (web != null) web.destroy();
         super.onDestroy();
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void ensureRealWeb() {
-        if (this.realWeb != null) {
-            return;
-        }
-        WebView webView = new WebView(this);
-        this.realWeb = webView;
-        webView.setBackgroundColor(-1);
-        WebSettings settings = this.realWeb.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setDatabaseEnabled(true);
-        settings.setGeolocationEnabled(true);
-        settings.setLoadWithOverviewMode(true);
-        settings.setUseWideViewPort(true);
-        settings.setBuiltInZoomControls(true);
-        settings.setDisplayZoomControls(false);
-        settings.setAllowFileAccess(false);
-        settings.setAllowContentAccess(false);
-        settings.setMediaPlaybackRequiresUserGesture(true);
-        if (Build.VERSION.SDK_INT >= 21) CookieManager.getInstance().setAcceptThirdPartyCookies(this.realWeb, true);
-        this.realWeb.setWebViewClient(new WebViewClient() { // from class: net.gingerbread.launcher.MainActivity.9
-            /* JADX WARN: Unreachable blocks removed: 2, instructions: 3 */
-            @Override // android.webkit.WebViewClient
-            public boolean shouldOverrideUrlLoading(WebView webView2, WebResourceRequest webResourceRequest) {
-                Uri url = webResourceRequest.getUrl();
-                String lowerCase = url.getScheme() == null ? "" : url.getScheme().toLowerCase(Locale.ROOT);
-                if (lowerCase.equals(ProxyConfig.MATCH_HTTP) || lowerCase.equals(ProxyConfig.MATCH_HTTPS)) {
-                    return false;
-                }
-                if (lowerCase.equals("intent")) {
+    // ---- Real web (Browser and Maps) -----------------------------------------------------------------------------------
+    @SuppressLint("SetJavaScriptEnabled")
+    private void ensureRealWeb() {
+        if (realWeb != null) return;
+        realWeb = new WebView(this);
+        realWeb.setBackgroundColor(Color.WHITE);
+        WebSettings s = realWeb.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setGeolocationEnabled(true);
+        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(true);
+        s.setBuiltInZoomControls(true);
+        s.setDisplayZoomControls(false);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setMediaPlaybackRequiresUserGesture(true);
+        if (Build.VERSION.SDK_INT >= 21) android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(realWeb, true);
+        realWeb.setWebViewClient(new WebViewClient() {
+            @Override
+            @android.annotation.TargetApi(24)
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return route(view, request.getUrl());
+            }
+
+            // Android 4.4 - 6.0
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return route(view, Uri.parse(url));
+            }
+
+            private boolean route(WebView view, Uri url) {
+                String scheme = url.getScheme() == null ? "" : url.getScheme().toLowerCase(Locale.ROOT);
+                if (scheme.equals("http") || scheme.equals("https")) return false;
+                if (scheme.equals("intent")) {
                     try {
-                        Intent parseUri = Intent.parseUri(url.toString(), 1);
-                        parseUri.addCategory("android.intent.category.BROWSABLE");
-                        parseUri.setComponent(null);
-                        parseUri.setSelector(null);
-                        parseUri.resolveActivity(MainActivity.this.getPackageManager());
-                        String stringExtra = parseUri.getStringExtra("browser_fallback_url");
-                        if (stringExtra != null && stringExtra.startsWith(ProxyConfig.MATCH_HTTP)) {
-                            webView2.loadUrl(stringExtra);
-                        }
-                    } catch (Exception unused) {
-                    }
+                        Intent intent = Intent.parseUri(url.toString(), Intent.URI_INTENT_SCHEME);
+                        intent.addCategory(Intent.CATEGORY_BROWSABLE);
+                        intent.setComponent(null);
+                        intent.setSelector(null);
+                        // Froyo Launcher: a page's app link stays in the browser (its web fallback, if it has one).
+                        String fallback = intent.getStringExtra("browser_fallback_url");
+                        if (fallback != null && fallback.startsWith("http")) view.loadUrl(fallback);
+                    } catch (Exception ignored) { }
                     return true;
                 }
-                String uri = url.toString();
-                if (uri.startsWith("geo:") || uri.startsWith("google.") || uri.startsWith("comgooglemaps")) {
-                    return true;
-                }
-                MainActivity.this.startSafely(new Intent("android.intent.action.VIEW", url));
+                String whole = url.toString();
+                // Map links stay in the theme's own Maps.
+                if (whole.startsWith("geo:") || whole.startsWith("google.") || whole.startsWith("comgooglemaps")) return true;
+                startSafely(new Intent(Intent.ACTION_VIEW, url));
                 return true;
             }
 
-            @Override // android.webkit.WebViewClient
-            public void onPageStarted(WebView webView2, String str, Bitmap bitmap) {
-                MainActivity.this.realProgress = 10;
-                MainActivity.this.tellPageWeb();
-            }
+            @Override
+            public void onPageStarted(WebView view, String url, Bitmap favicon) { realProgress = 10; tellPageWeb(); }
 
-            @Override // android.webkit.WebViewClient
-            public void onPageFinished(WebView webView2, String str) {
-                MainActivity.this.realProgress = 100;
-                MainActivity.this.tellPageWeb();
-            }
+            @Override
+            public void onPageFinished(WebView view, String url) { realProgress = 100; tellPageWeb(); }
 
-            @Override // android.webkit.WebViewClient
-            public void doUpdateVisitedHistory(WebView webView2, String str, boolean z) {
-                MainActivity.this.tellPageWeb();
-            }
+            @Override
+            public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) { tellPageWeb(); }
         });
-        this.realWeb.setWebChromeClient(new WebChromeClient() { // from class: net.gingerbread.launcher.MainActivity.10
-            @Override // android.webkit.WebChromeClient
-            public void onProgressChanged(WebView webView2, int i) {
-                MainActivity.this.realProgress = i;
-                MainActivity.this.tellPageWeb();
-            }
+        realWeb.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int progress) { realProgress = progress; tellPageWeb(); }
 
-            @Override // android.webkit.WebChromeClient
-            public void onReceivedTitle(WebView webView2, String str) {
-                MainActivity.this.tellPageWeb();
-            }
+            @Override
+            public void onReceivedTitle(WebView view, String title) { tellPageWeb(); }
 
-            @Override // android.webkit.WebChromeClient
-            public void onGeolocationPermissionsShowPrompt(String str, GeolocationPermissions.Callback callback) {
-                if (Compat.granted(MainActivity.this, "android.permission.ACCESS_FINE_LOCATION") || Compat.granted(MainActivity.this, "android.permission.ACCESS_COARSE_LOCATION")) {
-                    callback.invoke(str, true, false);
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, android.webkit.GeolocationPermissions.Callback callback) {
+                if (Compat.granted(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                        || Compat.granted(this, Manifest.permission.ACCESS_COARSE_LOCATION)) {
+                    callback.invoke(origin, true, false);
                     return;
                 }
-                MainActivity.this.pendingGeo = callback;
-                MainActivity.this.pendingGeoOrigin = str;
-                Compat.request(MainActivity.this, new String[]{"android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"}, 21);
+                pendingGeo = callback; pendingGeoOrigin = origin;
+                Compat.request(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, GEO_PERMISSION_REQUEST);
             }
         });
-        this.realWeb.setDownloadListener(new DownloadListener() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda1
-            @Override // android.webkit.DownloadListener
-            public final void onDownloadStart(String str, String str2, String str3, String str4, long j) {
-                MainActivity.this.lambda$ensureRealWeb$14(str, str2, str3, str4, j);
-            }
-        });
-        this.realWeb.setVisibility(4);
-        this.stage.addView(this.realWeb, new FrameLayout.LayoutParams(1, 1));
+        realWeb.setDownloadListener((url, agent, disposition, mime, length) -> startSafely(new Intent(Intent.ACTION_VIEW, Uri.parse(url))));
+        realWeb.setVisibility(View.INVISIBLE);
+        stage.addView(realWeb, new android.widget.FrameLayout.LayoutParams(1, 1));
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$ensureRealWeb$14(String str, String str2, String str3, String str4, long j) {
-        startSafely(new Intent("android.intent.action.VIEW", Uri.parse(str)));
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public void tellPageWeb() {
-        WebView webView = this.realWeb;
-        if (webView == null || this.web == null) {
-            return;
-        }
-        this.realBack = webView.canGoBack();
-        this.realForward = this.realWeb.canGoForward();
+    private void tellPageWeb() {
+        if (realWeb == null || web == null) return;
+        realBack = realWeb.canGoBack();
+        realForward = realWeb.canGoForward();
         try {
-            String str = "";
-            JSONObject put = new JSONObject().put("url", this.realWeb.getUrl() == null ? "" : this.realWeb.getUrl());
-            if (this.realWeb.getTitle() != null) {
-                str = this.realWeb.getTitle();
-            }
-            this.web.evaluateJavascript("window.gbRealWebState && window.gbRealWebState(" + put.put("title", str).put(NotificationCompat.CATEGORY_PROGRESS, this.realProgress).put("back", this.realBack).put("forward", this.realForward) + ")", null);
-        } catch (Exception unused) {
-        }
+            JSONObject state = new JSONObject().put("url", realWeb.getUrl() == null ? "" : realWeb.getUrl())
+                    .put("title", realWeb.getTitle() == null ? "" : realWeb.getTitle()).put("progress", realProgress)
+                    .put("back", realBack).put("forward", realForward);
+            web.evaluateJavascript("window.gbRealWebState && window.gbRealWebState(" + state + ")", null);
+        } catch (Exception ignored) { }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void placeRealWeb(double d, double d2, double d3, double d4, boolean z) {
-        if (this.realWeb == null) {
-            return;
-        }
-        double d5 = getResources().getDisplayMetrics().density;
-        FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(Math.max(1, (int) Math.round(d3 * d5)), Math.max(1, (int) Math.round(d4 * d5)));
-        layoutParams.leftMargin = (int) Math.round(d * d5);
-        layoutParams.topMargin = (int) Math.round(d2 * d5);
-        this.realWeb.setLayoutParams(layoutParams);
-        this.realWeb.setVisibility(z ? 0 : 4);
-        if (z || !this.realWeb.hasFocus()) {
-            return;
-        }
-        this.web.requestFocus();
+    // x, y, width and height are CSS pixels of the simulator page; the page is laid out at the screen's density.
+    private void placeRealWeb(double x, double y, double width, double height, boolean visible) {
+        if (realWeb == null) return;
+        float density = getResources().getDisplayMetrics().density;
+        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
+                Math.max(1, (int) Math.round(width * density)), Math.max(1, (int) Math.round(height * density)));
+        lp.leftMargin = (int) Math.round(x * density);
+        lp.topMargin = (int) Math.round(y * density);
+        realWeb.setLayoutParams(lp);
+        realWeb.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
+        if (!visible && realWeb.hasFocus()) web.requestFocus();
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$tellPageInbox$15() {
-        WebView webView = this.web;
-        if (webView != null) {
-            webView.evaluateJavascript("window.gbRealInboxChanged && window.gbRealInboxChanged()", null);
-        }
+    // ---- Messaging and email inboxes ------------------------------------------------------------------------------------
+    private void tellPageInbox() {
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.gbRealInboxChanged && window.gbRealInboxChanged()", null); });
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void tellPageInbox() {
-        runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda5
-            @Override // java.lang.Runnable
-            public final void run() {
-                MainActivity.this.lambda$tellPageInbox$15();
+    // The phone's recent texts (newest first): id, address, contact name, body, date, type (1 received, 2 sent), read.
+    private String smsJson() {
+        if (!Compat.granted(this, Manifest.permission.READ_SMS)) return "[]";
+        org.json.JSONArray list = new org.json.JSONArray();
+        java.util.Map<String, String> names = new java.util.HashMap<>();
+        boolean contacts = Compat.granted(this, Manifest.permission.READ_CONTACTS);
+        try (android.database.Cursor c = getContentResolver().query(android.provider.Telephony.Sms.CONTENT_URI,
+                new String[]{"_id", "address", "body", "date", "type", "read"}, "type IN (1,2)", null, "date DESC")) {
+            while (c != null && c.moveToNext() && list.length() < 400) {
+                String address = c.getString(1) == null ? "" : c.getString(1);
+                String name = names.get(address);
+                if (name == null) { name = contacts ? contactName(address) : ""; names.put(address, name); }
+                list.put(new JSONObject().put("id", c.getLong(0)).put("address", address).put("name", name)
+                        .put("body", c.getString(2) == null ? "" : c.getString(2)).put("date", c.getLong(3)).put("type", c.getInt(4)).put("read", c.getInt(5) == 1));
             }
-        });
+        } catch (Exception ignored) { }
+        return list.toString();
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public String smsJson() {
-        if (!Compat.granted(this, "android.permission.READ_SMS")) {
-            return "[]";
-        }
-        JSONArray jSONArray = new JSONArray();
-        HashMap hashMap = new HashMap();
-        int i = 1;
-        boolean z = Compat.granted(this, "android.permission.READ_CONTACTS");
-        try {
-            Cursor query = getContentResolver().query(Telephony.Sms.CONTENT_URI, new String[]{"_id", "address", "body", "date", "type", "read"}, "type IN (1,2)", null, "date DESC");
-            while (query != null) {
-                try {
-                    if (!query.moveToNext() || jSONArray.length() >= 400) {
-                        break;
-                    }
-                    String str = "";
-                    String string = query.getString(i) == null ? "" : query.getString(i);
-                    String str2 = (String) hashMap.get(string);
-                    if (str2 == null) {
-                        str2 = z ? contactName(string) : "";
-                        hashMap.put(string, str2);
-                    }
-                    HashMap hashMap2 = hashMap;
-                    boolean z2 = z;
-                    JSONObject put = new JSONObject().put("id", query.getLong(0)).put("address", string).put("name", str2);
-                    if (query.getString(2) != null) {
-                        str = query.getString(2);
-                    }
-                    jSONArray.put(put.put("body", str).put("date", query.getLong(3)).put("type", query.getInt(4)).put("read", query.getInt(5) == 1));
-                    i = 1;
-                    hashMap = hashMap2;
-                    z = z2;
-                } finally {
-                }
-            }
-            if (query != null) {
-                query.close();
-            }
-        } catch (Exception unused) {
-        }
-        return jSONArray.toString();
-    }
-
-    private String contactName(String str) {
-        if (str.isEmpty()) {
-            return "";
-        }
-        try {
-            Cursor query = getContentResolver().query(Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(str)), new String[]{"display_name"}, null, null, null);
-            if (query != null) {
-                try {
-                    if (query.moveToFirst()) {
-                        String string = query.getString(0) == null ? "" : query.getString(0);
-                        if (query != null) {
-                            query.close();
-                        }
-                        return string;
-                    }
-                } finally {
-                }
-            }
-            if (query != null) {
-                query.close();
-            }
-        } catch (Exception unused) {
-        }
+    private String contactName(String address) {
+        if (address.isEmpty()) return "";
+        try (android.database.Cursor c = getContentResolver().query(Uri.withAppendedPath(android.provider.ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(address)),
+                new String[]{android.provider.ContactsContract.PhoneLookup.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) return c.getString(0) == null ? "" : c.getString(0);
+        } catch (Exception ignored) { }
         return "";
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void startRecognizer(String str) {
-        if (!Compat.granted(this, "android.permission.RECORD_AUDIO")) {
-            if (str == null) {
-                str = "";
-            }
-            this.pendingVoiceLanguage = str;
-            Compat.request(this, new String[]{"android.permission.RECORD_AUDIO"}, 19);
+    // ---- Voice Search -------------------------------------------------------------------------------------------------
+    private void startRecognizer(String language) {
+        if (!Compat.granted(this, Manifest.permission.RECORD_AUDIO)) {
+            pendingVoiceLanguage = language == null ? "" : language;
+            Compat.request(this, new String[]{Manifest.permission.RECORD_AUDIO}, VOICE_PERMISSION_REQUEST);
             return;
         }
         try {
-            SpeechRecognizer speechRecognizer = this.recognizer;
-            if (speechRecognizer == null) {
-                SpeechRecognizer createSpeechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
-                this.recognizer = createSpeechRecognizer;
-                createSpeechRecognizer.setRecognitionListener(new RecognitionListener() { // from class: net.gingerbread.launcher.MainActivity.11
+            if (recognizer == null) {
+                recognizer = android.speech.SpeechRecognizer.createSpeechRecognizer(this);
+                recognizer.setRecognitionListener(new android.speech.RecognitionListener() {
                     private long lastLevel;
-
-                    @Override // android.speech.RecognitionListener
-                    public void onBufferReceived(byte[] bArr) {
+                    @Override public void onReadyForSpeech(Bundle params) { voiceState("listening"); }
+                    @Override public void onBeginningOfSpeech() { voiceState("speech"); }
+                    // The microphone's loudness (about -2 to 10 dB) for the Voice Search mic icon, ten times a second.
+                    @Override public void onRmsChanged(float rmsdB) {
+                        long now = android.os.SystemClock.uptimeMillis();
+                        if (now - lastLevel < 90 || web == null) return;
+                        lastLevel = now;
+                        float level = Math.max(0f, Math.min(1f, (rmsdB + 2f) / 12f));
+                        web.evaluateJavascript("window.apkVoiceLevel && window.apkVoiceLevel(" + level + ")", null);
                     }
-
-                    @Override // android.speech.RecognitionListener
-                    public void onEvent(int i, Bundle bundle) {
-                    }
-
-                    @Override // android.speech.RecognitionListener
-                    public void onPartialResults(Bundle bundle) {
-                    }
-
-                    @Override // android.speech.RecognitionListener
-                    public void onReadyForSpeech(Bundle bundle) {
-                        MainActivity.this.voiceState("listening");
-                    }
-
-                    @Override // android.speech.RecognitionListener
-                    public void onBeginningOfSpeech() {
-                        MainActivity.this.voiceState("speech");
-                    }
-
-                    @Override // android.speech.RecognitionListener
-                    public void onRmsChanged(float f) {
-                        long uptimeMillis = SystemClock.uptimeMillis();
-                        if (uptimeMillis - this.lastLevel < 90 || MainActivity.this.web == null) {
-                            return;
-                        }
-                        this.lastLevel = uptimeMillis;
-                        MainActivity.this.web.evaluateJavascript("window.apkVoiceLevel && window.apkVoiceLevel(" + Math.max(0.0f, Math.min(1.0f, (f + 2.0f) / 12.0f)) + ")", null);
-                    }
-
-                    @Override // android.speech.RecognitionListener
-                    public void onEndOfSpeech() {
-                        MainActivity.this.voiceState("working");
-                    }
-
-                    @Override // android.speech.RecognitionListener
-                    public void onError(int i) {
-                        MainActivity.this.voiceEnded();
-                    }
-
-                    @Override // android.speech.RecognitionListener
-                    public void onResults(Bundle bundle) {
-                        ArrayList<String> stringArrayList = bundle.getStringArrayList("results_recognition");
-                        String str2 = (stringArrayList == null || stringArrayList.isEmpty()) ? "" : stringArrayList.get(0);
-                        if (MainActivity.this.web == null || str2.isEmpty()) {
-                            MainActivity.this.voiceEnded();
-                        } else {
-                            MainActivity.this.web.evaluateJavascript("window.apkHeard && window.apkHeard(" + JSONObject.quote(str2) + ")", null);
-                        }
+                    @Override public void onBufferReceived(byte[] buffer) { }
+                    @Override public void onEndOfSpeech() { voiceState("working"); }
+                    @Override public void onPartialResults(Bundle partialResults) { }
+                    @Override public void onEvent(int eventType, Bundle params) { }
+                    @Override public void onError(int error) { voiceEnded(); }
+                    @Override public void onResults(Bundle results) {
+                        java.util.ArrayList<String> words = results.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                        String heard = words == null || words.isEmpty() ? "" : words.get(0);
+                        if (web != null && !heard.isEmpty()) web.evaluateJavascript("window.apkHeard && window.apkHeard(" + JSONObject.quote(heard) + ")", null);
+                        else voiceEnded();
                     }
                 });
             } else {
-                speechRecognizer.cancel();
+                recognizer.cancel();
             }
-            Intent putExtra = new Intent("android.speech.action.RECOGNIZE_SPEECH").putExtra("android.speech.extra.LANGUAGE_MODEL", "web_search").putExtra("android.speech.extra.MAX_RESULTS", 1).putExtra("calling_package", getPackageName());
-            if (str != null && !str.isEmpty()) {
-                putExtra.putExtra("android.speech.extra.LANGUAGE", str);
-            }
-            this.recognizer.startListening(putExtra);
-        } catch (Exception unused) {
+            Intent ask = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+            if (language != null && !language.isEmpty()) ask.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, language);
+            recognizer.startListening(ask);
+        } catch (Exception e) {
             voiceEnded();
         }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void voiceState(String str) {
-        WebView webView = this.web;
-        if (webView != null) {
-            webView.evaluateJavascript("window.apkVoiceState && window.apkVoiceState(" + JSONObject.quote(str) + ")", null);
-        }
+    private void voiceState(String state) {
+        if (web != null) web.evaluateJavascript("window.apkVoiceState && window.apkVoiceState(" + JSONObject.quote(state) + ")", null);
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public void voiceEnded() {
-        WebView webView = this.web;
-        if (webView != null) {
-            webView.evaluateJavascript("window.apkVoiceEnded && window.apkVoiceEnded()", null);
-        }
+    private void voiceEnded() {
+        if (web != null) web.evaluateJavascript("window.apkVoiceEnded && window.apkVoiceEnded()", null);
     }
 
-    /* JADX WARN: Unreachable blocks removed: 9, instructions: 31 */
-    private void offerNotificationAccess() {
-    }
+    // ---- Messages and email in the simulator's shade --------------------------------------------------------------------
+    // Froyo Launcher: the theme asks for Notification access itself, as a 2.2 dialog (window.gbAskAccess, ec-real.js).
+    private void offerNotificationAccess() { }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public /* synthetic */ void lambda$offerNotificationAccess$16(DialogInterface dialogInterface, int i) {
-        startSafely(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public void startSafely(Intent intent) {
-        intent.addFlags(268435456);
+    private void startSafely(Intent intent) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             startActivity(intent);
-        } catch (ActivityNotFoundException | SecurityException unused) {
-            Toast.makeText(this, "App not found", 0).show();
+        } catch (ActivityNotFoundException | SecurityException e) {
+            Toast.makeText(this, "App not found", Toast.LENGTH_SHORT).show();
         }
     }
 
-    static String iconFile(String str) {
-        return str.replace("/", "__") + ".png";
+    // "com.example/.Main" -> "com.example__.Main.png": the icon's file name under /assets/site/real-icon/.
+    static String iconFile(String component) {
+        return component.replace("/", "__") + ".png";
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public Drawable appIcon(String str) {
-        if (!str.contains("/")) {
-            str = str.replaceFirst("__", "/");
-        }
-        ComponentName unflattenFromString = ComponentName.unflattenFromString(str);
-        if (unflattenFromString == null) {
-            return null;
-        }
-        try {
-            try {
-                return getPackageManager().getActivityIcon(unflattenFromString);
-            } catch (Exception unused) {
-                return getPackageManager().getApplicationIcon(unflattenFromString.getPackageName());
-            }
-        } catch (Exception unused2) {
-            return null;
-        }
+    // An app's icon from "<package>__<activity>" (or "<package>/<activity>"); the app's own icon if the activity is gone.
+    private Drawable appIcon(String component) {
+        String c = component.contains("/") ? component : component.replaceFirst("__", "/");
+        ComponentName cn = ComponentName.unflattenFromString(c);
+        if (cn == null) return null;
+        try { return getPackageManager().getActivityIcon(cn); } catch (Exception e) { /* try the package */ }
+        try { return getPackageManager().getApplicationIcon(cn.getPackageName()); } catch (Exception e) { return null; }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public static byte[] iconPng(Drawable drawable) {
-        Bitmap createBitmap = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(createBitmap);
-        drawable.setBounds(0, 0, ICON_PX, ICON_PX);
-        drawable.draw(canvas);
-        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-        createBitmap.compress(Bitmap.CompressFormat.PNG, 100, byteArrayOutputStream);
-        createBitmap.recycle();
-        return byteArrayOutputStream.toByteArray();
+    private static byte[] iconPng(Drawable icon) {
+        Bitmap bitmap = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        icon.setBounds(0, 0, ICON_PX, ICON_PX);
+        icon.draw(canvas);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
+        bitmap.recycle();
+        return out.toByteArray();
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    /** A 200 response; Android 4.4 has no constructor with status and headers. */
-    static WebResourceResponse response(String mime, String encoding, Map<String, String> headers, java.io.InputStream data) {
+    // Serves one app's launcher icon as a 96 px PNG for /assets/site/real-icon/<file>.
+    /** A 200 response; Android 4.4 has no constructor with a status and headers. */
+    static WebResourceResponse response(String mime, String encoding, java.util.Map<String, String> headers, java.io.InputStream data) {
         if (Build.VERSION.SDK_INT >= 21) return new WebResourceResponse(mime, encoding, 200, "OK", headers, data);
         return new WebResourceResponse(mime, encoding, data);
     }
 
-    /* renamed from: appIconResponse, reason: merged with bridge method [inline-methods] */
-    public WebResourceResponse lambda$onCreate$0(String str) {
-        Drawable appIcon;
+    private WebResourceResponse appIconResponse(String path) {
         try {
-            String decode = Uri.decode(str);
-            if (!decode.endsWith(".png") || (appIcon = appIcon(decode.substring(0, decode.length() - 4))) == null) {
-                return null;
-            }
-            HashMap hashMap = new HashMap();
-            hashMap.put("Cache-Control", "max-age=86400");
-            hashMap.put("Access-Control-Allow-Origin", ProxyConfig.MATCH_ALL_SCHEMES);
-            return response("image/png", null, hashMap, new ByteArrayInputStream(iconPng(appIcon)));
-        } catch (Exception unused) {
+            String name = Uri.decode(path);
+            if (!name.endsWith(".png")) return null;
+            Drawable icon = appIcon(name.substring(0, name.length() - 4));
+            if (icon == null) return null;
+            java.util.Map<String, String> headers = new java.util.HashMap<>();
+            headers.put("Cache-Control", "max-age=86400");
+            headers.put("Access-Control-Allow-Origin", "*");
+            return response("image/png", null, headers, new java.io.ByteArrayInputStream(iconPng(icon)));
+        } catch (Exception e) {
             return null;
         }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public WebResourceResponse launcherPage(String str) {
-        try {
-            InputStream open = getAssets().open("site/versions/" + str + "/index.html");
-            try {
-                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-                byte[] bArr = new byte[16384];
-                while (true) {
-                    int read = open.read(bArr);
-                    if (read <= 0) {
-                        break;
-                    }
-                    byteArrayOutputStream.write(bArr, 0, read);
-                }
-                String replaceFirst = byteArrayOutputStream.toString("UTF-8").replaceFirst("(?i)<head>", "<head><script src=\"../../launcher-apk.js\"></script>");
-                int lastIndexOf = replaceFirst.toLowerCase(Locale.ROOT).lastIndexOf("</body>");
-                String sb = (lastIndexOf >= 0 ? new StringBuilder().append(replaceFirst.substring(0, lastIndexOf)).append("<link rel=\"stylesheet\" href=\"../../launcher-mode.css\"><script defer src=\"../../launcher-mode.js\"></script>").append(replaceFirst.substring(lastIndexOf)) : new StringBuilder().append(replaceFirst).append("<link rel=\"stylesheet\" href=\"../../launcher-mode.css\"><script defer src=\"../../launcher-mode.js\"></script>")).toString();
-                HashMap hashMap = new HashMap();
-                hashMap.put("Cache-Control", "no-cache");
-                WebResourceResponse webResourceResponse = response("text/html", "UTF-8", hashMap, new ByteArrayInputStream(sb.getBytes("UTF-8")));
-                if (open != null) {
-                    open.close();
-                }
-                return webResourceResponse;
-            } finally {
-            }
-        } catch (Exception unused) {
+    // A version page with the launcher's add-ons: launcher-apk.js first (it skips the boot animation), then
+    // launcher-mode.css and launcher-mode.js after the page's own deferred scripts.
+    private WebResourceResponse launcherPage(String version) {
+        try (java.io.InputStream in = getAssets().open("site/versions/" + version + "/index.html")) {
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            byte[] chunk = new byte[16384];
+            for (int n; (n = in.read(chunk)) > 0; ) buf.write(chunk, 0, n);
+            String html = buf.toString("UTF-8");
+            html = html.replaceFirst("(?i)<head>", "<head><script src=\"../../launcher-apk.js\"></script>");
+            int end = html.toLowerCase(java.util.Locale.ROOT).lastIndexOf("</body>");
+            String tail = "<link rel=\"stylesheet\" href=\"../../launcher-mode.css\"><script defer src=\"../../launcher-mode.js\"></script>";
+            html = end >= 0 ? html.substring(0, end) + tail + html.substring(end) : html + tail;
+            java.util.Map<String, String> headers = new java.util.HashMap<>();
+            headers.put("Cache-Control", "no-cache");
+            return response("text/html", "UTF-8", headers, new java.io.ByteArrayInputStream(html.getBytes("UTF-8")));
+        } catch (Exception e) {
             return null;
         }
     }
 
     private static String iconData(Drawable drawable) {
-        Bitmap createBitmap = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(createBitmap);
+        Bitmap bitmap = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
         drawable.setBounds(0, 0, ICON_PX, ICON_PX);
         drawable.draw(canvas);
-        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-        createBitmap.compress(Bitmap.CompressFormat.PNG, 100, byteArrayOutputStream);
-        createBitmap.recycle();
-        return "data:image/png;base64," + Base64.encodeToString(byteArrayOutputStream.toByteArray(), 2);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
+        bitmap.recycle();
+        return "data:image/png;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    class Bridge {
-        private Bridge() {
-        }
-
+    /** window.AndroidLauncher in the page. Methods run on a background thread. */
+    private class Bridge {
         @JavascriptInterface
         public String apps() {
-            PackageManager packageManager = MainActivity.this.getPackageManager();
-            List<ResolveInfo> queryIntentActivities = packageManager.queryIntentActivities(new Intent("android.intent.action.MAIN").addCategory("android.intent.category.LAUNCHER"), 0);
-            JSONArray jSONArray = new JSONArray();
-            for (ResolveInfo resolveInfo : queryIntentActivities) {
-                String str = resolveInfo.activityInfo.packageName;
-                if (!str.equals(MainActivity.this.getPackageName())) {
-                    try {
-                        JSONObject jSONObject = new JSONObject();
-                        jSONObject.put("id", "real:" + str + "/" + resolveInfo.activityInfo.name);
-                        jSONObject.put("label", String.valueOf(resolveInfo.loadLabel(packageManager)));
-                        jSONObject.put("file", MainActivity.iconFile(str + "/" + resolveInfo.activityInfo.name));
-                        jSONArray.put(jSONObject);
-                    } catch (Exception unused) {
-                    }
+            PackageManager pm = getPackageManager();
+            Intent main = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+            List<ResolveInfo> found = pm.queryIntentActivities(main, 0);
+            JSONArray list = new JSONArray();
+            for (ResolveInfo info : found) {
+                String pkg = info.activityInfo.packageName;
+                if (pkg.equals(getPackageName())) continue;
+                try {
+                    JSONObject app = new JSONObject();
+                    app.put("id", "real:" + pkg + "/" + info.activityInfo.name);
+                    app.put("label", String.valueOf(info.loadLabel(pm)));
+                    app.put("file", iconFile(pkg + "/" + info.activityInfo.name));
+                    list.put(app);
+                } catch (Exception ignored) {
+                    // Skip an app whose label or icon cannot be read.
                 }
             }
-            return jSONArray.toString();
+            return list.toString();
         }
 
+        // Launcher settings: the Android version, and the default Home / phone app.
         @JavascriptInterface
         public String version() {
-            return MainActivity.this.getSharedPreferences("launcher", 0).getString("version", "2.2");
+            return getSharedPreferences("launcher", MODE_PRIVATE).getString("version", "2.2");
         }
 
         @JavascriptInterface
-        public void setVersion(String str) {
-            if (Arrays.asList(MainActivity.VERSIONS).contains(str)) {
-                MainActivity.this.getSharedPreferences("launcher", 0).edit().putString("version", str).apply();
-                MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda1
-                    @Override // java.lang.Runnable
-                    public final void run() {
-                        MainActivity.Bridge.this.lambda$setVersion$0();
-                    }
-                });
-            }
+        public void setVersion(String version) {
+            if (!java.util.Arrays.asList(VERSIONS).contains(version)) return;
+            getSharedPreferences("launcher", MODE_PRIVATE).edit().putString("version", version).apply();
+            runOnUiThread(() -> { if (web != null) web.loadUrl(startUrl()); });
         }
 
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$setVersion$0() {
-            if (MainActivity.this.web != null) {
-                MainActivity.this.web.loadUrl(MainActivity.this.startUrl());
-            }
-        }
-
+        // An app's icon as a data: address, for an <img> that could not load /real-icon/.
         @JavascriptInterface
-        public String iconData(String str) {
+        public String iconData(String component) {
             try {
-                Drawable appIcon = MainActivity.this.appIcon(str);
-                return appIcon == null ? "" : "data:image/png;base64," + Base64.encodeToString(MainActivity.iconPng(appIcon), 2);
-            } catch (Exception unused) {
+                Drawable icon = appIcon(component);
+                return icon == null ? "" : "data:image/png;base64," + Base64.encodeToString(iconPng(icon), Base64.NO_WRAP);
+            } catch (Exception e) {
                 return "";
             }
         }
 
+        // The microphone of a Google search bar: Android's speech recognition ("Speak now"). False when the phone has none.
         @JavascriptInterface
-        public boolean listen(String str) {
-            final Intent putExtra = new Intent("android.speech.action.RECOGNIZE_SPEECH").putExtra("android.speech.extra.LANGUAGE_MODEL", "web_search").putExtra("android.speech.extra.MAX_RESULTS", 1);
-            if (str != null && !str.isEmpty()) {
-                putExtra.putExtra("android.speech.extra.LANGUAGE", str);
-            }
-            if (putExtra.resolveActivity(MainActivity.this.getPackageManager()) == null) {
-                return false;
-            }
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda12
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$listen$1(putExtra);
-                }
-            });
+        public boolean listen(String language) {
+            Intent ask = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            if (language != null && !language.isEmpty()) ask.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, language);
+            if (ask.resolveActivity(getPackageManager()) == null) return false;
+            runOnUiThread(() -> { try { startActivityForResult(ask, VOICE_REQUEST); } catch (Exception ignored) { } });
             return true;
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$listen$1(Intent intent) {
-            try {
-                MainActivity.this.startActivityForResult(intent, 17);
-            } catch (Exception unused) {
-            }
         }
 
         @JavascriptInterface
         public String defaults() {
-            return "{\"home\":" + MainActivity.this.isDefaultHome() + ",\"phone\":" + MainActivity.this.isDefaultDialer() + "}";
+            return "{\"home\":" + isDefaultHome() + ",\"phone\":" + isDefaultDialer() + "}";
         }
 
         @JavascriptInterface
-        public void makeDefault(final String str) {
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda20
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$makeDefault$2(str);
-                }
+        public void makeDefault(String which) {
+            runOnUiThread(() -> {
+                if ("home".equals(which)) askDefaultHome();
+                else if (isDefaultDialer()) Toast.makeText(MainActivity.this, "Gingerbread Launcher is the Phone app", Toast.LENGTH_SHORT).show();
+                else { askedDialer = true; dialerAskExplicit = true; askDefaultDialer(true); }
             });
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$makeDefault$2(String str) {
-            if ("home".equals(str)) {
-                MainActivity.this.askDefaultHome();
-            } else {
-                if (MainActivity.this.isDefaultDialer()) {
-                    Toast.makeText(MainActivity.this, "Gingerbread Launcher is the Phone app", 0).show();
-                    return;
-                }
-                MainActivity.this.askedDialer = true;
-                MainActivity.this.dialerAskExplicit = true;
-                MainActivity.this.askDefaultDialer(true);
-            }
         }
 
         @JavascriptInterface
-        public void launch(final String str) {
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda21
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$launch$3(str);
-                }
+        public void launch(String component) {
+            runOnUiThread(() -> {
+                ComponentName name = ComponentName.unflattenFromString(component);
+                if (name == null) return;
+                Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(name);
+                intent.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+                startSafely(intent);
             });
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$launch$3(String str) {
-            ComponentName unflattenFromString = ComponentName.unflattenFromString(str);
-            if (unflattenFromString == null) {
-                return;
-            }
-            Intent component = new Intent("android.intent.action.MAIN").addCategory("android.intent.category.LAUNCHER").setComponent(unflattenFromString);
-            component.addFlags(2097152);
-            MainActivity.this.startSafely(component);
         }
 
         @JavascriptInterface
         public String battery() {
-            return "{\"level\":" + MainActivity.this.batteryLevel + ",\"charging\":" + MainActivity.this.batteryCharging + "}";
+            return "{\"level\":" + batteryLevel + ",\"charging\":" + batteryCharging + "}";
         }
 
         @JavascriptInterface
         public String phone() {
-            return MainActivity.this.phoneJson();
+            return phoneJson();
         }
 
         @JavascriptInterface
@@ -2621,47 +1873,28 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public boolean savePhoto(String str) {
-            int indexOf = str == null ? -1 : str.indexOf(44);
-            if (indexOf >= 0 && str.startsWith("data:image/jpeg;base64")) {
-                try {
-                    return MainActivity.this.savePicture(Base64.decode(str.substring(indexOf + 1), 0));
-                } catch (IllegalArgumentException unused) {
-                }
+        public boolean savePhoto(String dataUrl) {
+            int comma = dataUrl == null ? -1 : dataUrl.indexOf(',');
+            if (comma < 0 || !dataUrl.startsWith("data:image/jpeg;base64")) return false;
+            try {
+                return savePicture(Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT));
+            } catch (IllegalArgumentException e) {
+                return false;
             }
-            return false;
         }
 
         @JavascriptInterface
         public String wifiScan() {
-            final String[] strArr = {"no"};
-            final CountDownLatch countDownLatch = new CountDownLatch(1);
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda16
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$wifiScan$4(strArr, countDownLatch);
-                }
-            });
-            try {
-                countDownLatch.await(3L, TimeUnit.SECONDS);
-            } catch (InterruptedException unused) {
-            }
-            return strArr[0];
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$wifiScan$4(String[] strArr, CountDownLatch countDownLatch) {
-            try {
-                strArr[0] = MainActivity.this.wifiScan();
-            } catch (Exception unused) {
-                strArr[0] = "no";
-            }
-            countDownLatch.countDown();
+            final String[] result = {"no"};
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> { try { result[0] = MainActivity.this.wifiScan(); } catch (Exception e) { result[0] = "no"; } done.countDown(); });
+            try { done.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
+            return result[0];
         }
 
         @JavascriptInterface
         public String wifiNetworks() {
-            return MainActivity.this.wifiNetworksJson();
+            return wifiNetworksJson();
         }
 
         @JavascriptInterface
@@ -2669,354 +1902,138 @@ public class MainActivity extends Activity {
             return MainActivity.this.wifiCurrent();
         }
 
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ String lambda$wifiConnect$5(String str, String str2) throws Exception {
-            return MainActivity.this.wifiConnect(str, str2);
+        @JavascriptInterface
+        public String wifiConnect(String name, String password) {
+            return onUi(() -> MainActivity.this.wifiConnect(name, password));
         }
 
         @JavascriptInterface
-        public String wifiConnect(final String str, final String str2) {
-            return onUi(new Callable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda17
-                @Override // java.util.concurrent.Callable
-                public final Object call() throws Exception {
-                    String lambda$wifiConnect$5;
-                    lambda$wifiConnect$5 = MainActivity.Bridge.this.lambda$wifiConnect$5(str, str2);
-                    return lambda$wifiConnect$5;
-                }
-            });
+        public String wifiForget(String name) {
+            return onUi(() -> MainActivity.this.wifiForget(name));
         }
 
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ String lambda$wifiForget$6(String str) throws Exception {
-            return MainActivity.this.wifiForget(str);
-        }
-
-        @JavascriptInterface
-        public String wifiForget(final String str) {
-            return onUi(new Callable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda7
-                @Override // java.util.concurrent.Callable
-                public final Object call() throws Exception {
-                    String lambda$wifiForget$6;
-                    lambda$wifiForget$6 = MainActivity.Bridge.this.lambda$wifiForget$6(str);
-                    return lambda$wifiForget$6;
-                }
-            });
-        }
-
-        private String onUi(final Callable<String> callable) {
-            final String[] strArr = {"no"};
-            final CountDownLatch countDownLatch = new CountDownLatch(1);
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda26
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.lambda$onUi$7(strArr, callable, countDownLatch);
-                }
-            });
-            try {
-                countDownLatch.await(5L, TimeUnit.SECONDS);
-            } catch (InterruptedException unused) {
-            }
-            return strArr[0];
-        }
-
-        static /* synthetic */ void lambda$onUi$7(String[] strArr, Callable callable, CountDownLatch countDownLatch) {
-            try {
-                strArr[0] = (String) callable.call();
-            } catch (Exception unused) {
-                strArr[0] = "no";
-            }
-            countDownLatch.countDown();
+        private String onUi(java.util.concurrent.Callable<String> work) {
+            final String[] result = {"no"};
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> { try { result[0] = work.call(); } catch (Exception e) { result[0] = "no"; } done.countDown(); });
+            try { done.await(5, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
+            return result[0];
         }
 
         @JavascriptInterface
         public String settings() {
-            return MainActivity.this.settingsJson();
+            return settingsJson();
+        }
+
+        // Runs on the UI thread and waits for the answer, since some settings open Android's own pages.
+        @JavascriptInterface
+        public String setSetting(String key, String value) {
+            final String[] result = {"no"};
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> { try { result[0] = MainActivity.this.setSetting(key, value); } catch (Exception e) { result[0] = "no"; } done.countDown(); });
+            try { done.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
+            return result[0];
+        }
+
+        // 'incall' when the call will show on the Gingerbread call screen (the launcher is the default phone app).
+        @JavascriptInterface
+        public String call(String number) {
+            boolean ours = isDefaultDialer();
+            runOnUiThread(() -> placeCall(number));
+            return ours ? "incall" : "system";
         }
 
         @JavascriptInterface
-        public String setSetting(final String str, final String str2) {
-            final String[] strArr = {"no"};
-            final CountDownLatch countDownLatch = new CountDownLatch(1);
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda6
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$setSetting$8(strArr, str, str2, countDownLatch);
-                }
-            });
-            try {
-                countDownLatch.await(3L, TimeUnit.SECONDS);
-            } catch (InterruptedException unused) {
-            }
-            return strArr[0];
+        public String callAction(String id, String action, String value) {
+            return onUi(() -> Compat.telecom() ? CallService.act(id, action, value) : "no");
         }
 
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$setSetting$8(String[] strArr, String str, String str2, CountDownLatch countDownLatch) {
-            try {
-                strArr[0] = MainActivity.this.setSetting(str, str2);
-            } catch (Exception unused) {
-                strArr[0] = "no";
-            }
-            countDownLatch.countDown();
-        }
-
+        // The page has put this call on its call screen.
         @JavascriptInterface
-        public String call(final String str) {
-            boolean isDefaultDialer = MainActivity.this.isDefaultDialer();
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda3
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$call$9(str);
-                }
-            });
-            return isDefaultDialer ? "incall" : "system";
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$call$9(String str) {
-            MainActivity.this.placeCall(str);
-        }
-
-        @JavascriptInterface
-        public String callAction(final String str, final String str2, final String str3) {
-            return onUi(new Callable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda24
-                @Override // java.util.concurrent.Callable
-                public final Object call() {
-                    String act;
-                    act = Compat.telecom() ? CallService.act(str, str2, str3) : "no";
-                    return act;
-                }
-            });
-        }
-
-        @JavascriptInterface
-        public void callShown(final String str) {
-            MainActivity.this.shownCalls.add(str);
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda0
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$callShown$11(str);
-                }
-            });
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$callShown$11(String str) {
-            AlertDialog alertDialog = (AlertDialog) MainActivity.this.fallbackDialogs.remove(str);
-            if (alertDialog != null) {
-                alertDialog.dismiss();
-            }
+        public void callShown(String id) {
+            shownCalls.add(id);
+            runOnUiThread(() -> { android.app.AlertDialog dialog = fallbackDialogs.remove(id); if (dialog != null) dialog.dismiss(); });
         }
 
         @JavascriptInterface
         public String callNow() {
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda18
-                @Override // java.lang.Runnable
-                public final void run() {
-                    if (Compat.telecom()) CallService.reportAll();
-                }
-            });
+            runOnUiThread(CallService::reportAll);
             return "";
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$openDialer$12() {
-            MainActivity.this.startSafely(new Intent("android.intent.action.DIAL"));
         }
 
         @JavascriptInterface
         public void openDialer() {
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda2
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$openDialer$12();
-                }
-            });
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$webLoad$13(String str) {
-            MainActivity.this.ensureRealWeb();
-            MainActivity.this.realProgress = 10;
-            MainActivity.this.realWeb.loadUrl(str);
+            runOnUiThread(() -> startSafely(new Intent(Intent.ACTION_DIAL)));
         }
 
         @JavascriptInterface
-        public void webLoad(final String str) {
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda13
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$webLoad$13(str);
-                }
-            });
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$webPlace$14(double d, double d2, double d3, double d4, boolean z) {
-            MainActivity.this.placeRealWeb(d, d2, d3, d4, z);
+        public void webLoad(String url) {
+            runOnUiThread(() -> { ensureRealWeb(); realProgress = 10; realWeb.loadUrl(url); });
         }
 
         @JavascriptInterface
-        public void webPlace(final double d, final double d2, final double d3, final double d4, final boolean z) {
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda11
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$webPlace$14(d, d2, d3, d4, z);
-                }
-            });
+        public void webPlace(double x, double y, double width, double height, boolean visible) {
+            runOnUiThread(() -> placeRealWeb(x, y, width, height, visible));
         }
 
         @JavascriptInterface
         public boolean webBack() {
-            boolean z = MainActivity.this.realBack;
-            if (z) {
-                MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda28
-                    @Override // java.lang.Runnable
-                    public final void run() {
-                        MainActivity.Bridge.this.lambda$webBack$15();
-                    }
-                });
-            }
-            return z;
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$webBack$15() {
-            if (MainActivity.this.realWeb == null || !MainActivity.this.realWeb.canGoBack()) {
-                return;
-            }
-            MainActivity.this.realWeb.goBack();
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$webForward$16() {
-            if (MainActivity.this.realWeb == null || !MainActivity.this.realWeb.canGoForward()) {
-                return;
-            }
-            MainActivity.this.realWeb.goForward();
+            boolean can = realBack;
+            if (can) runOnUiThread(() -> { if (realWeb != null && realWeb.canGoBack()) realWeb.goBack(); });
+            return can;
         }
 
         @JavascriptInterface
         public void webForward() {
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda25
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$webForward$16();
-                }
-            });
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$webReload$17() {
-            if (MainActivity.this.realWeb != null) {
-                MainActivity.this.realWeb.reload();
-            }
+            runOnUiThread(() -> { if (realWeb != null && realWeb.canGoForward()) realWeb.goForward(); });
         }
 
         @JavascriptInterface
         public void webReload() {
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda23
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$webReload$17();
-                }
-            });
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$webStop$18() {
-            if (MainActivity.this.realWeb != null) {
-                MainActivity.this.realWeb.stopLoading();
-                MainActivity.this.realProgress = 100;
-                MainActivity.this.tellPageWeb();
-            }
+            runOnUiThread(() -> { if (realWeb != null) realWeb.reload(); });
         }
 
         @JavascriptInterface
         public void webStop() {
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda10
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$webStop$18();
-                }
-            });
+            runOnUiThread(() -> { if (realWeb != null) { realWeb.stopLoading(); realProgress = 100; tellPageWeb(); } });
         }
 
         @JavascriptInterface
         public void webClose() {
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda15
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$webClose$19();
-                }
+            runOnUiThread(() -> {
+                if (realWeb == null) return;
+                realWeb.setVisibility(View.INVISIBLE);
+                realWeb.stopLoading();
+                realWeb.loadUrl("about:blank");
+                realWeb.clearHistory();
+                realBack = false; realForward = false;
+                web.requestFocus();
             });
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$webClose$19() {
-            if (MainActivity.this.realWeb == null) {
-                return;
-            }
-            MainActivity.this.realWeb.setVisibility(4);
-            MainActivity.this.realWeb.stopLoading();
-            MainActivity.this.realWeb.loadUrl("about:blank");
-            MainActivity.this.realWeb.clearHistory();
-            MainActivity.this.realBack = false;
-            MainActivity.this.realForward = false;
-            MainActivity.this.web.requestFocus();
         }
 
         @JavascriptInterface
-        public boolean recognize(final String str) {
-            if (!SpeechRecognizer.isRecognitionAvailable(MainActivity.this)) {
-                return false;
-            }
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda9
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$recognize$20(str);
-                }
-            });
+        public boolean recognize(String language) {
+            if (!android.speech.SpeechRecognizer.isRecognitionAvailable(MainActivity.this)) return false;
+            runOnUiThread(() -> startRecognizer(language));
             return true;
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$recognize$20(String str) {
-            MainActivity.this.startRecognizer(str);
         }
 
         @JavascriptInterface
         public String notifications() {
-            NotifyService notifyService = NotifyService.current;
-            return notifyService == null ? "[]" : notifyService.json();
+            NotifyService current = NotifyService.current;
+            return current == null ? "[]" : current.json();
         }
 
         @JavascriptInterface
-        public void openNotification(final String str) {
-            final NotifyService notifyService = NotifyService.current;
-            if (notifyService != null) {
-                MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda22
-                    @Override // java.lang.Runnable
-                    public final void run() {
-                        notifyService.open(str);
-                    }
-                });
-            }
+        public void openNotification(String key) {
+            NotifyService current = NotifyService.current;
+            if (current != null) runOnUiThread(() -> current.open(key));
         }
 
         @JavascriptInterface
         public void clearNotifications() {
-            final NotifyService notifyService = NotifyService.current;
-            if (notifyService != null) {
-                MainActivity mainActivity = MainActivity.this;
-                Objects.requireNonNull(notifyService);
-                mainActivity.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda19
-                    @Override // java.lang.Runnable
-                    public final void run() {
-                        notifyService.clearShown();
-                    }
-                });
-            }
+            NotifyService current = NotifyService.current;
+            if (current != null) runOnUiThread(current::clearShown);
         }
 
         @JavascriptInterface
@@ -3024,81 +2041,35 @@ public class MainActivity extends Activity {
             return NotifyService.allowed(MainActivity.this);
         }
 
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$askNotificationAccess$22() {
-            MainActivity.this.startSafely(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
-        }
-
         @JavascriptInterface
         public void askNotificationAccess() {
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda4
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$askNotificationAccess$22();
-                }
-            });
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$cancelVoice$23() {
-            if (MainActivity.this.recognizer != null) {
-                MainActivity.this.recognizer.cancel();
-            }
+            runOnUiThread(() -> startSafely(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
         }
 
         @JavascriptInterface
         public void cancelVoice() {
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda5
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$cancelVoice$23();
-                }
-            });
+            runOnUiThread(() -> { if (recognizer != null) recognizer.cancel(); });
         }
 
         @JavascriptInterface
         public boolean smsAccess() {
-            return Compat.granted(MainActivity.this, "android.permission.READ_SMS");
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$askSms$24() {
-            Compat.request(MainActivity.this, new String[]{"android.permission.READ_SMS", "android.permission.READ_CONTACTS", "android.permission.READ_PHONE_STATE"}, 23);
+            return Compat.granted(this, Manifest.permission.READ_SMS);
         }
 
         @JavascriptInterface
         public void askSms() {
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda14
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$askSms$24();
-                }
-            });
+            runOnUiThread(() -> Compat.request(this, new String[]{Manifest.permission.READ_SMS, Manifest.permission.READ_CONTACTS, Manifest.permission.READ_PHONE_STATE}, SMS_PERMISSION_REQUEST));
         }
 
         @JavascriptInterface
         public String smsList() {
-            return MainActivity.this.smsJson();
+            return smsJson();
         }
 
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$smsReply$25(String str, String str2) {
-            MainActivity mainActivity = MainActivity.this;
-            Intent intent = new Intent("android.intent.action.SENDTO", Uri.parse("smsto:" + Uri.encode(str)));
-            if (str2 == null) {
-                str2 = "";
-            }
-            mainActivity.startSafely(intent.putExtra("sms_body", str2));
-        }
-
+        // A reply goes out through the phone's own Messages app, with the text already typed in.
         @JavascriptInterface
-        public void smsReply(final String str, final String str2) {
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda8
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$smsReply$25(str, str2);
-                }
-            });
+        public void smsReply(String address, String body) {
+            runOnUiThread(() -> startSafely(new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(address))).putExtra("sms_body", body == null ? "" : body)));
         }
 
         @JavascriptInterface
@@ -3106,34 +2077,14 @@ public class MainActivity extends Activity {
             return NotifyService.emailHistory(MainActivity.this);
         }
 
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$uninstallSelf$26() {
-            MainActivity.this.startSafely(new Intent("android.intent.action.DELETE", Uri.parse("package:" + MainActivity.this.getPackageName())));
-        }
-
         @JavascriptInterface
         public void uninstallSelf() {
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda27
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$uninstallSelf$26();
-                }
-            });
-        }
-
-        /* JADX INFO: Access modifiers changed from: private */
-        public /* synthetic */ void lambda$openBrowser$27() {
-            MainActivity.this.startSafely(Intent.makeMainSelectorActivity("android.intent.action.MAIN", "android.intent.category.APP_BROWSER"));
+            runOnUiThread(() -> startSafely(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + getPackageName()))));
         }
 
         @JavascriptInterface
         public void openBrowser() {
-            MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda29
-                @Override // java.lang.Runnable
-                public final void run() {
-                    MainActivity.Bridge.this.lambda$openBrowser$27();
-                }
-            });
+            runOnUiThread(() -> startSafely(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_BROWSER)));
         }
     }
 }
