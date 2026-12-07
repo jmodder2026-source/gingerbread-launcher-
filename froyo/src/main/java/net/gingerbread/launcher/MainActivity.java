@@ -569,7 +569,7 @@ public class MainActivity extends Activity {
             } catch (SecurityException e) {
                 try { tm.listen(signalListener, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS); } catch (SecurityException ignored) { signalListener = null; }
             }
-            if (signalListener != null && Compat.granted(this, Manifest.permission.READ_PHONE_STATE)) {
+            if (signalListener != null && Compat.granted(MainActivity.this, Manifest.permission.READ_PHONE_STATE)) {
                 try { tm.listen(signalListener, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS | PhoneStateListener.LISTEN_DATA_CONNECTION_STATE | PhoneStateListener.LISTEN_SERVICE_STATE | PhoneStateListener.LISTEN_CALL_FORWARDING_INDICATOR); } catch (SecurityException ignored) { }
             }
         }
@@ -789,7 +789,7 @@ public class MainActivity extends Activity {
     }
 
     private boolean locationAllowed() {
-        return Compat.granted(this, Manifest.permission.ACCESS_FINE_LOCATION);
+        return Compat.granted(MainActivity.this, Manifest.permission.ACCESS_FINE_LOCATION);
     }
 
     private void tellPageWifiList() {
@@ -800,7 +800,7 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     private String wifiScan() {
         if (!locationAllowed()) {
-            Compat.request(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, WIFI_SCAN_REQUEST);
+            Compat.request(MainActivity.this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, WIFI_SCAN_REQUEST);
             return "asking";
         }
         LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
@@ -970,13 +970,13 @@ public class MainActivity extends Activity {
             if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) wantsCamera = true;
         }
         if (!wantsCamera) { request.deny(); return; }
-        if (Compat.granted(this, Manifest.permission.CAMERA)) {
+        if (Compat.granted(MainActivity.this, Manifest.permission.CAMERA)) {
             request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
             return;
         }
         if (pendingCamera != null) pendingCamera.deny();
         pendingCamera = request;
-        Compat.request(this, new String[]{Manifest.permission.CAMERA}, CAMERA_REQUEST);
+        Compat.request(MainActivity.this, new String[]{Manifest.permission.CAMERA}, CAMERA_REQUEST);
     }
 
     // ---- Gingerbread Launcher as the phone app -------------------------------------------------------------------
@@ -1174,7 +1174,7 @@ public class MainActivity extends Activity {
         String digits = number == null ? "" : number.replaceAll("[^0-9+*#,;]", "");
         if (digits.isEmpty()) return;
         Uri tel = Uri.fromParts("tel", digits, null);
-        if (Compat.granted(this, Manifest.permission.CALL_PHONE)) {
+        if (Compat.granted(MainActivity.this, Manifest.permission.CALL_PHONE)) {
             // Not the default phone app yet: ask first (once per run), so the call shows on the launcher's call screen
             // and not on the phone maker's. The call goes ahead whatever the answer (onActivityResult).
             if (!isDefaultDialer() && !askedDialerForCall) {
@@ -1194,7 +1194,7 @@ public class MainActivity extends Activity {
             return;
         }
         pendingCall = digits;
-        Compat.request(this, new String[]{Manifest.permission.CALL_PHONE}, CALL_REQUEST);
+        Compat.request(MainActivity.this, new String[]{Manifest.permission.CALL_PHONE}, CALL_REQUEST);
     }
 
     @Override
@@ -1294,8 +1294,8 @@ public class MainActivity extends Activity {
                 return true;
             }
             // Android 9 and older: ask once for storage, then write the file and announce it to the gallery.
-            if (!Compat.granted(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
-                runOnUiThread(() -> Compat.request(this, new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, CAMERA_REQUEST + 1));
+            if (!Compat.granted(MainActivity.this, Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
+                runOnUiThread(() -> Compat.request(MainActivity.this, new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, CAMERA_REQUEST + 1));
                 return false;
             }
             File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Gingerbread");
@@ -1548,13 +1548,13 @@ public class MainActivity extends Activity {
 
             @Override
             public void onGeolocationPermissionsShowPrompt(String origin, android.webkit.GeolocationPermissions.Callback callback) {
-                if (Compat.granted(this, Manifest.permission.ACCESS_FINE_LOCATION)
-                        || Compat.granted(this, Manifest.permission.ACCESS_COARSE_LOCATION)) {
+                if (Compat.granted(MainActivity.this, Manifest.permission.ACCESS_FINE_LOCATION)
+                        || Compat.granted(MainActivity.this, Manifest.permission.ACCESS_COARSE_LOCATION)) {
                     callback.invoke(origin, true, false);
                     return;
                 }
                 pendingGeo = callback; pendingGeoOrigin = origin;
-                Compat.request(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, GEO_PERMISSION_REQUEST);
+                Compat.request(MainActivity.this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, GEO_PERMISSION_REQUEST);
             }
         });
         realWeb.setDownloadListener((url, agent, disposition, mime, length) -> startSafely(new Intent(Intent.ACTION_VIEW, Uri.parse(url))));
@@ -1594,10 +1594,10 @@ public class MainActivity extends Activity {
 
     // The phone's recent texts (newest first): id, address, contact name, body, date, type (1 received, 2 sent), read.
     private String smsJson() {
-        if (!Compat.granted(this, Manifest.permission.READ_SMS)) return "[]";
+        if (!Compat.granted(MainActivity.this, Manifest.permission.READ_SMS)) return "[]";
         org.json.JSONArray list = new org.json.JSONArray();
         java.util.Map<String, String> names = new java.util.HashMap<>();
-        boolean contacts = Compat.granted(this, Manifest.permission.READ_CONTACTS);
+        boolean contacts = Compat.granted(MainActivity.this, Manifest.permission.READ_CONTACTS);
         try (android.database.Cursor c = getContentResolver().query(android.provider.Telephony.Sms.CONTENT_URI,
                 new String[]{"_id", "address", "body", "date", "type", "read"}, "type IN (1,2)", null, "date DESC")) {
             while (c != null && c.moveToNext() && list.length() < 400) {
@@ -1622,9 +1622,9 @@ public class MainActivity extends Activity {
 
     // ---- Voice Search -------------------------------------------------------------------------------------------------
     private void startRecognizer(String language) {
-        if (!Compat.granted(this, Manifest.permission.RECORD_AUDIO)) {
+        if (!Compat.granted(MainActivity.this, Manifest.permission.RECORD_AUDIO)) {
             pendingVoiceLanguage = language == null ? "" : language;
-            Compat.request(this, new String[]{Manifest.permission.RECORD_AUDIO}, VOICE_PERMISSION_REQUEST);
+            Compat.request(MainActivity.this, new String[]{Manifest.permission.RECORD_AUDIO}, VOICE_PERMISSION_REQUEST);
             return;
         }
         try {
@@ -2053,12 +2053,12 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean smsAccess() {
-            return Compat.granted(this, Manifest.permission.READ_SMS);
+            return Compat.granted(MainActivity.this, Manifest.permission.READ_SMS);
         }
 
         @JavascriptInterface
         public void askSms() {
-            runOnUiThread(() -> Compat.request(this, new String[]{Manifest.permission.READ_SMS, Manifest.permission.READ_CONTACTS, Manifest.permission.READ_PHONE_STATE}, SMS_PERMISSION_REQUEST));
+            runOnUiThread(() -> Compat.request(MainActivity.this, new String[]{Manifest.permission.READ_SMS, Manifest.permission.READ_CONTACTS, Manifest.permission.READ_PHONE_STATE}, SMS_PERMISSION_REQUEST));
         }
 
         @JavascriptInterface
