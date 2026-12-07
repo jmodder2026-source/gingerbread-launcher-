@@ -852,102 +852,68 @@ public class MainActivity extends Activity {
     /* JADX WARN: Code restructure failed: missing block: B:174:0x01ab, code lost:
     
         if (r13.disable() != false) goto L131;
-     */
-    /*
-        Code decompiled incorrectly, please refer to instructions dump.
-    */
-    public String setSetting(String str, String str2) {
-        boolean equals;
-        BluetoothAdapter defaultAdapter;
-        WifiManager wifiManager;
-        equals = "true".equals(str2);
-        str.hashCode();
-        switch (str) {
-            case "stayAwake":
-            case "mockLocations":
-            case "usbDebug":
-                return openSettings("android.settings.APPLICATION_DEVELOPMENT_SETTINGS");
-            case "notificationVolume":
-                return setVolume(5, str2);
-            case "haptic":
-                return writeSystem("haptic_feedback_enabled", equals ? 1 : 0);
-            case "ringer":
-                return setRinger(str2);
-            case "rotate":
-                return writeSystem("accelerometer_rotation", equals ? 1 : 0);
-            case "airplane":
-                return openSettings("android.settings.AIRPLANE_MODE_SETTINGS");
-            case "soundEffects":
-                return writeSystem("sound_effects_enabled", equals ? 1 : 0);
-            case "assistedGps":
-            case "gps":
-            case "networkLocation":
-                return openSettings("android.settings.LOCATION_SOURCE_SETTINGS");
-            case "mediaVolume":
-                return setVolume(3, str2);
-            case "dataRoaming":
-            case "dataEnabled":
-                return openSettings("android.settings.DATA_ROAMING_SETTINGS");
-            case "nfc":
-                return openSettings("android.settings.NFC_SETTINGS");
+    @SuppressWarnings({"deprecation", "MissingPermission"})
+    public String setSetting(String key, String value) {
+        boolean on = "true".equals(value);
+        switch (key) {
             case "wifi":
-                if (Build.VERSION.SDK_INT < 29 && (wifiManager = (WifiManager) getApplicationContext().getSystemService("wifi")) != null) {
-                    try {
-                        if (wifiManager.setWifiEnabled(equals)) {
-                            return "ok";
-                        }
-                    } catch (SecurityException unused) {
-                    }
+                if (Build.VERSION.SDK_INT < 29) {
+                    WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                    try { if (wm != null && wm.setWifiEnabled(on)) return "ok"; } catch (SecurityException ignored) { }
                 }
-                return openSettings(Build.VERSION.SDK_INT >= 29 ? "android.settings.panel.action.WIFI" : "android.settings.WIFI_SETTINGS");
-            case "screenTimeout":
-                int[] iArr = TIMEOUTS;
-                return writeSystem("screen_off_timeout", iArr[Math.max(0, Math.min(iArr.length - 1, (int) Float.parseFloat(str2)))]);
-            case "alarmVolume":
-                return setVolume(4, str2);
-            case "portableHotspot":
-                return openSettings("android.settings.WIRELESS_SETTINGS");
-            case "ringVolume":
-                return setVolume(2, str2);
-            case "brightness":
-                int max = Math.max(1, Math.min(255, Math.round((Float.parseFloat(str2) * 255.0f) / 100.0f)));
-                boolean canWrite = Settings.System.canWrite(this);
-                WindowManager.LayoutParams attributes = getWindow().getAttributes();
-                attributes.screenBrightness = canWrite ? -1.0f : max / 255.0f;
-                getWindow().setAttributes(attributes);
-                return writeSystem("screen_brightness", max);
-            case "autoBrightness":
-                return writeSystem("screen_brightness_mode", equals ? 1 : 0);
-            case "dtmfTone":
-                return writeSystem("dtmf_tone", equals ? 1 : 0);
-            case "unknownSources":
-                return openSettings(Build.VERSION.SDK_INT >= 26 ? "android.settings.MANAGE_UNKNOWN_APP_SOURCES" : "android.settings.SECURITY_SETTINGS");
-            case "autoSync":
-                try {
-                    ContentResolver.setMasterSyncAutomatically(equals);
-                    return "ok";
-                } catch (SecurityException unused2) {
-                    return openSettings("android.settings.SYNC_SETTINGS");
-                }
-            case "bluetoothVisible":
-                if (equals) {
-                    return startDiscoverable();
-                }
-                return "ok";
+                return openSettings(Build.VERSION.SDK_INT >= 29 ? Settings.Panel.ACTION_WIFI : Settings.ACTION_WIFI_SETTINGS);
             case "bluetooth":
                 try {
-                    defaultAdapter = BluetoothAdapter.getDefaultAdapter();
-                } catch (SecurityException unused3) {
-                }
-                if (defaultAdapter != null && Build.VERSION.SDK_INT < 33) {
-                    if (!equals) {
-                        break;
-                    } else if (defaultAdapter.enable()) {
-                        return "ok";
-                    }
-                    return openSettings("android.settings.BLUETOOTH_SETTINGS");
-                }
-                return openSettings("android.settings.BLUETOOTH_SETTINGS");
+                    BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+                    if (adapter != null && Build.VERSION.SDK_INT < 33 && (on ? adapter.enable() : adapter.disable())) return "ok";
+                } catch (SecurityException ignored) { }
+                return openSettings(Settings.ACTION_BLUETOOTH_SETTINGS);
+            case "bluetoothVisible":
+                if (!on) return "ok";
+                return startDiscoverable();
+            case "airplane":
+                return openSettings(Settings.ACTION_AIRPLANE_MODE_SETTINGS);
+            case "dataEnabled": case "dataRoaming":
+                return openSettings(Settings.ACTION_DATA_ROAMING_SETTINGS);
+            case "gps": case "networkLocation": case "assistedGps":
+                return openSettings(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+            case "nfc":
+                return openSettings(Settings.ACTION_NFC_SETTINGS);
+            case "portableHotspot":
+                return openSettings(Settings.ACTION_WIRELESS_SETTINGS);
+            case "usbDebug": case "stayAwake": case "mockLocations":
+                return openSettings(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
+            case "unknownSources":
+                return openSettings(Build.VERSION.SDK_INT >= 26 ? "android.settings.MANAGE_UNKNOWN_APP_SOURCES" : Settings.ACTION_SECURITY_SETTINGS);
+            case "ringer":
+                return setRinger(value);
+            case "ringVolume": return setVolume(AudioManager.STREAM_RING, value);
+            case "mediaVolume": return setVolume(AudioManager.STREAM_MUSIC, value);
+            case "alarmVolume": return setVolume(AudioManager.STREAM_ALARM, value);
+            case "notificationVolume": return setVolume(AudioManager.STREAM_NOTIFICATION, value);
+            case "brightness": {
+                int level = Math.max(1, Math.min(255, Math.round(Float.parseFloat(value) * 255f / 100f)));
+                // Until "Modify system settings" is allowed, at least the launcher's own screen takes the brightness.
+                boolean system = Settings.System.canWrite(this);
+                android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+                lp.screenBrightness = system ? -1f : level / 255f;
+                getWindow().setAttributes(lp);
+                return writeSystem(Settings.System.SCREEN_BRIGHTNESS, level);
+            }
+            case "autoBrightness":
+                return writeSystem(Settings.System.SCREEN_BRIGHTNESS_MODE, on ? Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC : Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
+            case "screenTimeout": {
+                int index = Math.max(0, Math.min(TIMEOUTS.length - 1, (int) Float.parseFloat(value)));
+                return writeSystem(Settings.System.SCREEN_OFF_TIMEOUT, TIMEOUTS[index]);
+            }
+            case "rotate": return writeSystem(Settings.System.ACCELEROMETER_ROTATION, on ? 1 : 0);
+            case "haptic": return writeSystem(Settings.System.HAPTIC_FEEDBACK_ENABLED, on ? 1 : 0);
+            case "soundEffects": return writeSystem(Settings.System.SOUND_EFFECTS_ENABLED, on ? 1 : 0);
+            case "dtmfTone": return writeSystem(Settings.System.DTMF_TONE_WHEN_DIALING, on ? 1 : 0);
+            // The Power control widget's Sync button: the phone's "Auto sync data" switch.
+            case "autoSync":
+                try { android.content.ContentResolver.setMasterSyncAutomatically(on); return "ok"; }
+                catch (SecurityException e) { return openSettings(Settings.ACTION_SYNC_SETTINGS); }
             default:
                 return "no";
         }
@@ -1041,7 +1007,7 @@ public class MainActivity extends Activity {
                 }
             }
             ArrayList<ScanResult> arrayList = new ArrayList(linkedHashMap.values());
-            arrayList.sort(new Comparator() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda9
+            java.util.Collections.sort(arrayList, new Comparator() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda9
                 @Override // java.util.Comparator
                 public final int compare(Object obj, Object obj2) {
                     return MainActivity.lambda$wifiNetworksJson$5((ScanResult) obj, (ScanResult) obj2);
@@ -1463,52 +1429,27 @@ public class MainActivity extends Activity {
         this.fallbackDialogs.remove(str);
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    /* JADX WARN: Removed duplicated region for block: B:21:0x0089  */
-    /* JADX WARN: Removed duplicated region for block: B:25:0x0090  */
-    /*
-        Code decompiled incorrectly, please refer to instructions dump.
-    */
-    public void onCallReport(String str, boolean z) {
-        String optString;
-        String optString2;
-        WebView webView = this.web;
-        if (webView != null) {
-            webView.evaluateJavascript("window.gbRealCall && window.gbRealCall(" + str + ")", null);
-        }
+    // A call's state from CallService: to the page, plus the lock-screen and proximity handling around calls.
+    public void onCallReport(String json, boolean anyLive) {
+        if (web != null) web.evaluateJavascript("window.gbRealCall && window.gbRealCall(" + json + ")", null);
         try {
-            JSONObject jSONObject = new JSONObject(str);
-            optString = jSONObject.optString("id");
-            optString2 = jSONObject.optString("state");
-            this.callStates.put(optString, optString2);
-            if (jSONObject.has("number")) {
-                this.callNumbers.put(optString, jSONObject.optString("number"));
-            }
-        } catch (Exception unused) {
-        }
-        if (!"disconnected".equals(optString2) && !"disconnecting".equals(optString2)) {
-            if (this.fallbackDialogs.containsKey(optString) && !"ringing".equals(optString2)) {
-                lambda$showFallbackCall$8(optString);
-            }
-            watchCallShown(optString);
-            if (Build.VERSION.SDK_INT < 27) {
-                setShowWhenLocked(z);
-                setTurnScreenOn(z);
-            } else if (z) {
-                getWindow().addFlags(2621440);
+            JSONObject o = new JSONObject(json);
+            String id = o.optString("id"), st = o.optString("state");
+            callStates.put(id, st);
+            if (o.has("number")) callNumbers.put(id, o.optString("number"));
+            if ("disconnected".equals(st) || "disconnecting".equals(st)) {
+                android.app.AlertDialog dialog = fallbackDialogs.remove(id);
+                if (dialog != null) dialog.dismiss();
+                shownCalls.remove(id); fallbackScheduled.remove(id);
             } else {
-                getWindow().clearFlags(2621440);
+                // A fallback dialog follows the call: Answer / Decline while ringing, End once it is answered.
+                if (fallbackDialogs.containsKey(id) && !"ringing".equals(st)) lambda$showFallbackCall$8(id);
+                watchCallShown(id);
             }
-            updateProximity();
-        }
-        AlertDialog remove = this.fallbackDialogs.remove(optString);
-        if (remove != null) {
-            remove.dismiss();
-        }
-        this.shownCalls.remove(optString);
-        this.fallbackScheduled.remove(optString);
-        if (Build.VERSION.SDK_INT < 27) {
-        }
+        } catch (Exception ignored) { }
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(anyLive); setTurnScreenOn(anyLive); }
+        else if (anyLive) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+        else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         updateProximity();
     }
 

@@ -33,8 +33,6 @@ android {
     }
 
     compileOptions {
-        // java.util APIs newer than Android 4.4 (List.sort and friends) come from the desugaring library.
-        coreLibraryDesugaringEnabled true
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
@@ -58,5 +56,4 @@ android {
 
 dependencies {
     implementation 'androidx.webkit:webkit:1.11.0'
-    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
 }

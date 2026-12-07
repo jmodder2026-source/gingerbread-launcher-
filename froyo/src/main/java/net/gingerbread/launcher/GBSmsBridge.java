@@ -73,68 +73,9 @@ public class GBSmsBridge {
         } catch (Exception e) {
         }
         webView.postDelayed(new Runnable() { // from class: net.gingerbread.launcher.GBSmsBridge.5
-            /*  JADX ERROR: NullPointerException in pass: BlockProcessor
-                java.lang.NullPointerException: Cannot invoke "jadx.core.dex.nodes.BlockNode.getPredecessors()" because "to" is null
-                	at jadx.core.dex.visitors.blocks.BlockSplitter.removeConnection(BlockSplitter.java:165)
-                	at jadx.core.dex.visitors.blocks.BlockExceptionHandler.removeExcHandler(BlockExceptionHandler.java:324)
-                	at jadx.core.dex.visitors.blocks.BlockExceptionHandler.lambda$prepareTryBlocks$2(BlockExceptionHandler.java:207)
-                	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
-                	at jadx.core.dex.visitors.blocks.BlockExceptionHandler.prepareTryBlocks(BlockExceptionHandler.java:207)
-                	at jadx.core.dex.visitors.blocks.BlockExceptionHandler.process(BlockExceptionHandler.java:60)
-                	at jadx.core.dex.visitors.blocks.BlockProcessor.independentBlockTreeMod(BlockProcessor.java:372)
-                	at jadx.core.dex.visitors.blocks.BlockProcessor.processBlocksTree(BlockProcessor.java:56)
-                	at jadx.core.dex.visitors.blocks.BlockProcessor.visit(BlockProcessor.java:49)
-                */
-            /* JADX WARN: Unreachable blocks removed: 8, instructions: 36 */
-            @Override // java.lang.Runnable
-            public void run() {
-                /*
-                    r4 = this;
-                    return
-                    r3 = 1
-                    r2 = 0
-                    net.gingerbread.launcher.GBSmsBridge r0 = net.gingerbread.launcher.GBSmsBridge.this
-                    android.app.Activity r0 = r0.activity
-                    java.lang.String r1 = "gbkeys"
-                    android.content.SharedPreferences r0 = r0.getSharedPreferences(r1, r2)
-                    net.gingerbread.launcher.GBSmsBridge r1 = net.gingerbread.launcher.GBSmsBridge.this
-                    android.app.Activity r1 = r1.activity
-                    boolean r1 = net.gingerbread.launcher.GBKeyService.enabled(r1)
-                    if (r1 != 0) goto L1f
-                    java.lang.String r1 = "asked"
-                    boolean r1 = r0.getBoolean(r1, r2)
-                    if (r1 == 0) goto L20
-                L1f:
-                    return
-                L20:
-                    android.content.SharedPreferences$Editor r0 = r0.edit()
-                    java.lang.String r1 = "asked"
-                    android.content.SharedPreferences$Editor r0 = r0.putBoolean(r1, r3)
-                    r0.apply()
-                    android.app.AlertDialog$Builder r0 = new android.app.AlertDialog$Builder     // Catch: java.lang.Exception -> L59
-                    net.gingerbread.launcher.GBSmsBridge r1 = net.gingerbread.launcher.GBSmsBridge.this     // Catch: java.lang.Exception -> L59
-                    android.app.Activity r1 = r1.activity     // Catch: java.lang.Exception -> L59
-                    r2 = 1
-                    r0.<init>(r1, r2)     // Catch: java.lang.Exception -> L59
-                    java.lang.String r1 = "Recents key"
-                    android.app.AlertDialog$Builder r0 = r0.setTitle(r1)     // Catch: java.lang.Exception -> L59
-                    java.lang.String r1 = "To make the Recents key open the launcher's recent applications and to keep One UI Home away, turn on \"Gingerbread Launcher\" in Accessibility (Installed services)."
-                    android.app.AlertDialog$Builder r0 = r0.setMessage(r1)     // Catch: java.lang.Exception -> L59
-                    java.lang.String r1 = "Turn on"
-                    net.gingerbread.launcher.GBSmsBridge$5$1 r2 = new net.gingerbread.launcher.GBSmsBridge$5$1     // Catch: java.lang.Exception -> L59
-                    r2.<init>()     // Catch: java.lang.Exception -> L59
-                    android.app.AlertDialog$Builder r0 = r0.setPositiveButton(r1, r2)     // Catch: java.lang.Exception -> L59
-                    java.lang.String r1 = "Not now"
-                    r2 = 0
-                    android.app.AlertDialog$Builder r0 = r0.setNegativeButton(r1, r2)     // Catch: java.lang.Exception -> L59
-                    r0.show()     // Catch: java.lang.Exception -> L59
-                    goto L1f
-                L59:
-                    r0 = move-exception
-                    goto L1f
-                */
-                throw new UnsupportedOperationException("Method not decompiled: net.gingerbread.launcher.GBSmsBridge.AnonymousClass5.run():void");
-            }
+            // The "Recents key" question is asked by the 2.2 theme (window.gbAskAccess), as a 2.2 dialog.
+            @Override
+            public void run() { }
         }, 9000L);
     }
 

@@ -258,193 +258,110 @@ class GBMail {
         return stringBuffer.toString().trim();
     }
 
-    static byte[] qp(String str) {
-        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-        int i = 0;
-        while (i < str.length()) {
-            char charAt = str.charAt(i);
-            if (charAt == '=') {
-                if (i + 1 < str.length() && str.charAt(i + 1) == '\n') {
-                    i++;
-                } else if (i + 2 < str.length() && str.charAt(i + 1) == '\r' && str.charAt(i + 2) == '\n') {
-                    i += 2;
-                } else if (i + 2 < str.length()) {
-                    try {
-                        byteArrayOutputStream.write(Integer.parseInt(str.substring(i + 1, i + 3), 16));
-                        i += 2;
-                    } catch (Exception e) {
-                    }
+    /** Quoted-printable: =XX bytes, "=" at a line end joins the lines. */
+    static byte[] qp(String s) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        int i = 0, n = s.length();
+        while (i < n) {
+            char c = s.charAt(i);
+            if (c == '=') {
+                if (i + 1 < n && s.charAt(i + 1) == '\n') { i += 2; continue; }
+                if (i + 2 < n && s.charAt(i + 1) == '\r' && s.charAt(i + 2) == '\n') { i += 3; continue; }
+                if (i + 2 < n) {
+                    try { out.write(Integer.parseInt(s.substring(i + 1, i + 3), 16)); i += 3; continue; } catch (Exception ignored) { }
                 }
-                i++;
             }
-            byteArrayOutputStream.write(charAt & 255);
+            out.write(c & 255);
             i++;
         }
-        return byteArrayOutputStream.toByteArray();
+        return out.toByteArray();
     }
 
     /* JADX WARN: Can't wrap try/catch for region: R(14:0|1|(1:3)|4|(4:33|(7:35|(1:37)|38|(1:40)|41|(1:43)|(1:45))|46|(8:48|11|12|(1:14)(2:27|(1:29)(1:30))|15|(1:26)(1:19)|20|(2:22|23)(1:25)))|10|11|12|(0)(0)|15|(1:17)|26|20|(0)(0)) */
     /* JADX WARN: Code restructure failed: missing block: B:32:0x0155, code lost:
     
         r0 = r8.getBytes();
-     */
-    /* JADX WARN: Removed duplicated region for block: B:14:0x00ad A[Catch: Exception -> 0x0154, TRY_LEAVE, TryCatch #0 {Exception -> 0x0154, blocks: (B:12:0x00a5, B:14:0x00ad, B:27:0x013e, B:29:0x0146, B:30:0x014c), top: B:11:0x00a5 }] */
-    /* JADX WARN: Removed duplicated region for block: B:22:0x0139  */
-    /* JADX WARN: Removed duplicated region for block: B:25:? A[RETURN, SYNTHETIC] */
-    /* JADX WARN: Removed duplicated region for block: B:27:0x013e A[Catch: Exception -> 0x0154, TRY_ENTER, TryCatch #0 {Exception -> 0x0154, blocks: (B:12:0x00a5, B:14:0x00ad, B:27:0x013e, B:29:0x0146, B:30:0x014c), top: B:11:0x00a5 }] */
-    /*
-        Code decompiled incorrectly, please refer to instructions dump.
-    */
-    static String text(String str, String str2, String str3) {
-        String str4;
-        byte[] bytes;
-        Matcher matcher = Pattern.compile("charset=\"?([^\";\\s]+)").matcher(str2);
-        String group = matcher.find() ? matcher.group(1) : "UTF-8";
-        if (str2.startsWith("multipart/") || str.startsWith("--") || str.toLowerCase(Locale.ROOT).startsWith("content-type")) {
-            String lowerCase = str.toLowerCase(Locale.ROOT);
-            int indexOf = lowerCase.indexOf("content-type:");
-            if (indexOf >= 0) {
-                str2 = lowerCase.substring(indexOf, Math.min(lowerCase.length(), indexOf + 300));
-                Matcher matcher2 = Pattern.compile("charset=\"?([^\";\\s]+)").matcher(str2);
-                if (matcher2.find()) {
-                    group = matcher2.group(1);
-                }
-                Matcher matcher3 = Pattern.compile("content-transfer-encoding:\\s*([\\w-]+)").matcher(lowerCase.substring(indexOf));
-                if (matcher3.find()) {
-                    str3 = matcher3.group(1);
-                }
-                int indexOf2 = str.indexOf("\r\n\r\n", indexOf);
-                if (indexOf2 < 0) {
-                    indexOf2 = str.indexOf("\n\n", indexOf);
-                }
-                if (indexOf2 >= 0) {
-                    str = str.substring(indexOf2).trim();
-                }
-            }
-            int indexOf3 = str.indexOf("\n--");
-            if (indexOf3 > 0) {
-                str = str.substring(0, indexOf3);
-                str4 = group;
-                if (str3.contains("base64")) {
-                    bytes = str3.contains("quoted") ? qp(str) : str.getBytes("ISO-8859-1");
-                } else {
-                    bytes = Base64.decode(str.replaceAll("[^A-Za-z0-9+/=]", ""), 0);
-                }
-                String str5 = new String(bytes, cs(str4));
-                String trim = ((!str2.contains("html") || str5.trim().startsWith("<")) ? str5.replaceAll("(?is)<(style|script|head)[^>]*>.*?</\\1>", " ").replaceAll("(?i)<br\\s*/?>|</p>|</div>|</tr>", "\n").replaceAll("<[^>]+>", " ").replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'") : str5).replaceAll("[ \t ]+", " ").replaceAll("\\s*\n\\s*(\n\\s*)+", "\n\n").trim();
-                return trim.length() <= 3000 ? trim.substring(0, 3000) : trim;
-            }
-        }
-        str4 = group;
-        if (str3.contains("base64")) {
-        }
-        String str52 = new String(bytes, cs(str4));
-        String trim2 = ((!str2.contains("html") || str52.trim().startsWith("<")) ? str52.replaceAll("(?is)<(style|script|head)[^>]*>.*?</\\1>", " ").replaceAll("(?i)<br\\s*/?>|</p>|</div>|</tr>", "\n").replaceAll("<[^>]+>", " ").replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'") : str52).replaceAll("[ \t ]+", " ").replaceAll("\\s*\n\\s*(\n\\s*)+", "\n\n").trim();
-        if (trim2.length() <= 3000) {
-        }
-    }
-
-    /* JADX WARN: Removed duplicated region for block: B:21:0x00a4  */
-    /*
-        Code decompiled incorrectly, please refer to instructions dump.
-    */
-    static String signIn(Context context, String str, String str2, String str3) {
-        GBMail gBMail;
-        JSONObject jSONObject = new JSONObject();
-        String host = host(str, str2);
+    /** A message body as plain text: the first part of a multipart message, decoded (base64 / quoted-printable), HTML
+        turned into text, at most 3000 characters. */
+    static String text(String body, String type, String encoding) {
         try {
-            gBMail = new GBMail(host);
-            try {
-                try {
-                    gBMail.login(str2, str3);
-                    JSONArray inbox = gBMail.inbox();
-                    prefs(context).edit().putString(str + "_user", str2).putString(str + "_pass", str3).putString(str + "_host", host).apply();
-                    jSONObject.put("ok", true);
-                    jSONObject.put("user", str2);
-                    jSONObject.put("messages", inbox);
-                    if (gBMail != null) {
-                        gBMail.close();
-                    }
-                } catch (Exception e) {
-                    e = e;
-                    try {
-                        jSONObject.put("ok", false);
-                        jSONObject.put("error", String.valueOf(e.getMessage()));
-                        jSONObject.put("host", host);
-                    } catch (Exception e2) {
-                    }
-                    if (gBMail != null) {
-                        gBMail.close();
-                    }
-                    return jSONObject.toString();
+            Pattern charsetRe = Pattern.compile("charset=\"?([^\";\\s]+)");
+            Matcher m = charsetRe.matcher(type);
+            String charset = m.find() ? m.group(1) : "UTF-8";
+            String lower = body.toLowerCase(Locale.ROOT);
+            if (type.startsWith("multipart/") || body.startsWith("--") || lower.startsWith("content-type")) {
+                int at = lower.indexOf("content-type:");
+                if (at >= 0) {
+                    type = lower.substring(at, Math.min(lower.length(), at + 300));
+                    Matcher c = charsetRe.matcher(type);
+                    if (c.find()) charset = c.group(1);
+                    Matcher e = Pattern.compile("content-transfer-encoding:\\s*([\\w-]+)").matcher(lower.substring(at));
+                    if (e.find()) encoding = e.group(1);
+                    int start = body.indexOf("\r\n\r\n", at);
+                    if (start < 0) start = body.indexOf("\n\n", at);
+                    if (start >= 0) body = body.substring(start).trim();
                 }
-            } catch (Throwable th) {
-                th = th;
-                if (gBMail != null) {
-                    gBMail.close();
-                }
-                throw th;
+                int end = body.indexOf("\n--");
+                if (end > 0) body = body.substring(0, end);
             }
-        } catch (Exception e3) {
-            e = e3;
-            gBMail = null;
-        } catch (Throwable th2) {
-            th = th2;
-            gBMail = null;
-            if (gBMail != null) {
+            byte[] bytes;
+            if (encoding.contains("base64")) bytes = Base64.decode(body.replaceAll("[^A-Za-z0-9+/=]", ""), Base64.DEFAULT);
+            else if (encoding.contains("quoted")) bytes = qp(body);
+            else bytes = body.getBytes("ISO-8859-1");
+            String s = new String(bytes, cs(charset));
+            if (type.contains("html") || s.trim().startsWith("<")) {
+                s = s.replaceAll("(?is)<(style|script|head)[^>]*>.*?</\\1>", " ")
+                        .replaceAll("(?i)<br\\s*/?>|</p>|</div>|</tr>", "\n")
+                        .replaceAll("<[^>]+>", " ")
+                        .replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+                        .replace("&quot;", "\"").replace("&#39;", "'");
             }
-            throw th;
-        }
-        return jSONObject.toString();
-    }
-
-    static String fetch(Context context, String str) {
-        JSONObject jSONObject = new JSONObject();
-        SharedPreferences prefs = prefs(context);
-        String string = prefs.getString(str + "_user", "");
-        String string2 = prefs.getString(str + "_pass", "");
-        String string3 = prefs.getString(str + "_host", "");
-        GBMail gBMail = null;
-        try {
-            try {
-            } catch (Throwable th) {
-                th = th;
-            }
+            s = s.replaceAll("[ \\t\\u00a0]+", " ").replaceAll("\\s*\n\\s*(\n\\s*)+", "\n\n").trim();
+            return s.length() > 3000 ? s.substring(0, 3000) : s;
         } catch (Exception e) {
-            e = e;
+            return "";
         }
-        if (string.isEmpty()) {
-            throw new Exception("no account");
-        }
-        GBMail gBMail2 = new GBMail(string3);
+    }
+
+    /** Signs in to the account's IMAP server, keeps the sign-in, and returns the newest messages. */
+    static String signIn(Context context, String kind, String user, String pass) {
+        JSONObject o = new JSONObject();
+        String host = host(kind, user);
+        GBMail mail = null;
         try {
-            gBMail2.login(string, string2);
-            jSONObject.put("ok", true);
-            jSONObject.put("user", string);
-            jSONObject.put("messages", gBMail2.inbox());
-            if (gBMail2 != null) {
-                gBMail2.close();
-            }
-        } catch (Exception e2) {
-            e = e2;
-            gBMail = gBMail2;
-            try {
-                jSONObject.put("ok", false);
-                jSONObject.put("error", String.valueOf(e.getMessage()));
-            } catch (Exception e3) {
-            }
-            if (gBMail != null) {
-                gBMail.close();
-            }
-            return jSONObject.toString();
-        } catch (Throwable th2) {
-            th = th2;
-            gBMail = gBMail2;
-            if (gBMail != null) {
-                gBMail.close();
-            }
-            throw th;
+            mail = new GBMail(host);
+            mail.login(user, pass);
+            JSONArray inbox = mail.inbox();
+            prefs(context).edit().putString(kind + "_user", user).putString(kind + "_pass", pass).putString(kind + "_host", host).apply();
+            o.put("ok", true);
+            o.put("user", user);
+            o.put("messages", inbox);
+        } catch (Exception e) {
+            try { o.put("ok", false); o.put("error", String.valueOf(e.getMessage())); o.put("host", host); } catch (Exception ignored) { }
+        } finally {
+            if (mail != null) mail.close();
         }
-        return jSONObject.toString();
+        return o.toString();
+    }
+
+    /** The newest messages of a signed-in account. */
+    static String fetch(Context context, String kind) {
+        JSONObject o = new JSONObject();
+        SharedPreferences p = prefs(context);
+        String user = p.getString(kind + "_user", ""), pass = p.getString(kind + "_pass", ""), host = p.getString(kind + "_host", "");
+        GBMail mail = null;
+        try {
+            if (user.isEmpty()) throw new Exception("no account");
+            mail = new GBMail(host);
+            mail.login(user, pass);
+            o.put("ok", true);
+            o.put("user", user);
+            o.put("messages", mail.inbox());
+        } catch (Exception e) {
+            try { o.put("ok", false); o.put("error", String.valueOf(e.getMessage())); } catch (Exception ignored) { }
+        } finally {
+            if (mail != null) mail.close();
+        }
+        return o.toString();
     }
 }

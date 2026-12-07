@@ -132,22 +132,14 @@ public class CallService extends InCallService {
     /* JADX WARN: Code restructure failed: missing block: B:24:?, code lost:
     
         return false;
-     */
-    /*
-        Code decompiled incorrectly, please refer to instructions dump.
-    */
+    /** True while a call is connecting or talking on the earpiece (the screen may go dark at the ear). */
     static boolean onEarpiece() {
-        CallService callService = instance;
-        CallAudioState callAudioState = callService == null ? null : callService.getCallAudioState();
-        if (callAudioState != null && callAudioState.getRoute() != 1 && callAudioState.getRoute() != 4) {
-            return false;
-        }
-        Iterator<Call> it = calls().iterator();
-        while (it.hasNext()) {
-            int state = state(it.next());
-            if (state == 4 || state == 1 || state == 9) {
-                return true;
-            }
+        CallService service = instance;
+        CallAudioState audio = service == null ? null : service.getCallAudioState();
+        if (audio != null && audio.getRoute() != CallAudioState.ROUTE_EARPIECE && audio.getRoute() != CallAudioState.ROUTE_WIRED_HEADSET) return false;
+        for (Call call : calls()) {
+            int s = state(call);
+            if (s == Call.STATE_ACTIVE || s == Call.STATE_DIALING || s == Call.STATE_CONNECTING) return audio == null || audio.getRoute() == CallAudioState.ROUTE_EARPIECE;
         }
         return false;
     }
