@@ -133,12 +133,13 @@ public class GBSmsBridge {
         new Thread(new Runnable() { // from class: net.gingerbread.launcher.GBSmsBridge.7
             @Override // java.lang.Runnable
             public void run() {
-                final String str2;
+                String result;
                 try {
-                    str2 = (String) callable.call();
+                    result = (String) callable.call();
                 } catch (Exception e) {
-                    str2 = "{\"ok\":false,\"error\":\"failed\"}";
+                    result = "{\"ok\":false,\"error\":\"failed\"}";
                 }
+                final String str2 = result;
                 GBSmsBridge.this.web.post(new Runnable() { // from class: net.gingerbread.launcher.GBSmsBridge.7.1
                     @Override // java.lang.Runnable
                     public void run() {

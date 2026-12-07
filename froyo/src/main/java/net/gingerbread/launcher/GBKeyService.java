@@ -38,7 +38,7 @@ public class GBKeyService extends AccessibilityService {
     }
 
     static boolean airplane() {
-        GBKeyService gBKeyService = instance;
+        final GBKeyService gBKeyService = instance;
         if (gBKeyService == null) {
             return false;
         }
@@ -49,12 +49,12 @@ public class GBKeyService extends AccessibilityService {
 
                 @Override // java.lang.Runnable
                 public void run() {
-                    if (GBKeyService.this.flipAirplane()) {
-                        GBKeyService.this.handler.postDelayed(new Runnable() { // from class: net.gingerbread.launcher.GBKeyService.1.1
+                    if (gBKeyService.flipAirplane()) {
+                        gBKeyService.handler.postDelayed(new Runnable() { // from class: net.gingerbread.launcher.GBKeyService.1.1
                             @Override // java.lang.Runnable
                             public void run() {
                                 try {
-                                    GBKeyService.this.startActivity(GBKeyService.this.launcher());
+                                    gBKeyService.startActivity(gBKeyService.launcher());
                                 } catch (Exception e) {
                                 }
                             }
@@ -65,11 +65,11 @@ public class GBKeyService extends AccessibilityService {
                     this.tries = i;
                     if (i >= 12) {
                         try {
-                            GBKeyService.this.startActivity(GBKeyService.this.launcher());
+                            gBKeyService.startActivity(gBKeyService.launcher());
                         } catch (Exception e) {
                         }
                     } else {
-                        GBKeyService.this.handler.postDelayed(this, 250L);
+                        gBKeyService.handler.postDelayed(this, 250L);
                     }
                 }
             }, 400L);

@@ -919,9 +919,6 @@ public class MainActivity extends Activity {
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    /* JADX WARN: Code restructure failed: missing block: B:174:0x01ab, code lost:
-    
-        if (r13.disable() != false) goto L131;
     @SuppressWarnings({"deprecation", "MissingPermission"})
     public String setSetting(String key, String value) {
         boolean on = "true".equals(value);
@@ -3012,7 +3009,7 @@ public class MainActivity extends Activity {
                 MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda22
                     @Override // java.lang.Runnable
                     public final void run() {
-                        NotifyService.this.open(str);
+                        notifyService.open(str);
                     }
                 });
             }
@@ -3027,7 +3024,7 @@ public class MainActivity extends Activity {
                 mainActivity.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda19
                     @Override // java.lang.Runnable
                     public final void run() {
-                        NotifyService.this.clearShown();
+                        notifyService.clearShown();
                     }
                 });
             }
