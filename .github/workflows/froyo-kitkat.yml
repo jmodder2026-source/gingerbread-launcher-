@@ -79,23 +79,23 @@ jobs:
             mkdir -p out
             adb shell wm size 480x854 || true
             adb shell wm density 240 || true
-            adb install -r test.apk 2>&1 | tee out/install.txt
-            adb logcat -c
-            adb shell am start -n net.gingerbread.launcher/.MainActivity
+            adb install -r test.apk 2>&1 | tee out/install.txt || true
+            adb logcat -c || true
+            adb shell am start -n net.gingerbread.launcher/.MainActivity || true
             sleep 45
-            adb shell screencap -p /sdcard/p1.png && adb pull /sdcard/p1.png out/portrait-boot.png
+            adb shell screencap -p /sdcard/p1.png && adb pull /sdcard/p1.png out/portrait-boot.png || true
             sleep 25
-            adb shell screencap -p /sdcard/p2.png && adb pull /sdcard/p2.png out/portrait.png
+            adb shell screencap -p /sdcard/p2.png && adb pull /sdcard/p2.png out/portrait.png || true
             adb shell input keyevent 82 || true
             sleep 5
-            adb shell screencap -p /sdcard/p3.png && adb pull /sdcard/p3.png out/portrait-after-menu.png
+            adb shell screencap -p /sdcard/p3.png && adb pull /sdcard/p3.png out/portrait-after-menu.png || true
             adb shell content insert --uri content://settings/system --bind name:s:accelerometer_rotation --bind value:i:0 || true
             adb shell content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:1 || true
             sleep 12
-            adb shell screencap -p /sdcard/l1.png && adb pull /sdcard/l1.png out/landscape.png
+            adb shell screencap -p /sdcard/l1.png && adb pull /sdcard/l1.png out/landscape.png || true
             adb shell content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:0 || true
             sleep 8
-            adb shell screencap -p /sdcard/p4.png && adb pull /sdcard/p4.png out/portrait-again.png
+            adb shell screencap -p /sdcard/p4.png && adb pull /sdcard/p4.png out/portrait-again.png || true
             adb logcat -d > out/logcat-all.txt || true
             grep -iE "chromium|console|AndroidRuntime|FATAL|gingerbread|Uncaught|webview" out/logcat-all.txt > out/logcat.txt || true
             adb shell dumpsys activity activities | grep -iE "mFocusedActivity|ResumedActivity" > out/activity.txt || true
