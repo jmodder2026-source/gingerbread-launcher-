@@ -1,0 +1,124 @@
+name: Froyo Launcher for Android 4.4+ (build + emulator test)
+
+on:
+  push:
+    branches: [froyo-apk-patch]
+    paths: ['froyo-patch/kitkat-base.apk', 'froyo-patch/kitkat.py', 'froyo-patch/patch.py', 'froyo-patch/*.java', '.github/workflows/froyo-kitkat.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - name: Tools
+        run: |
+          curl -sSfL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.10.0/apktool_2.10.0.jar
+          curl -sSfL -o d2j.zip https://github.com/pxb1988/dex2jar/releases/download/v2.4/dex-tools-v2.4.zip && unzip -q d2j.zip -d d2j
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1); PL=$(ls "$ANDROID_HOME/platforms" | sort -V | tail -1)
+          echo "BT=$ANDROID_HOME/build-tools/$BT" >> "$GITHUB_ENV"; echo "ANDROID_JAR=$ANDROID_HOME/platforms/$PL/android.jar" >> "$GITHUB_ENV"
+      - name: Compile GBSystemBridge
+        run: |
+          mkdir -p cls
+          javac -source 8 -target 8 -nowarn -cp "$ANDROID_JAR" -d cls froyo-patch/GBSystemBridge.java
+          (cd cls && jar cf ../gbsys.jar .)
+      - name: Decode, patch, rebuild
+        run: |
+          java -jar apktool.jar d -f froyo-patch/kitkat-base.apk -o dec
+          python3 froyo-patch/patch.py dec
+          python3 froyo-patch/kitkat.py dec
+          java -jar apktool.jar b dec -o rebuilt.apk
+      - name: One dex for Android 4.4 (desugared for API 19)
+        run: |
+          mkdir -p dexin jars dexout
+          unzip -o -q rebuilt.apk 'classes*.dex' -d dexin
+          ls -la dexin
+          D2J=$(ls -d d2j/*/ | head -1)
+          for f in dexin/*.dex; do sh "$D2J/d2j-dex2jar.sh" -f -o "jars/$(basename $f .dex).jar" "$f"; done
+          "$BT/d8" --release --min-api 19 --lib "$ANDROID_JAR" --output dexout jars/*.jar gbsys.jar 2>&1 | tail -20
+          ls -la dexout
+          test "$(ls dexout/*.dex | wc -l)" = 1
+          cp rebuilt.apk k.apk && zip -q -d k.apk 'classes*.dex'
+          (cd dexout && zip -q -0 ../k.apk classes.dex)
+          "$BT/zipalign" -f -p 4 k.apk k-aligned.apk
+          keytool -genkeypair -keystore t.jks -storepass android -keypass android -alias t -keyalg RSA -keysize 2048 -validity 10000 -dname CN=test
+          "$BT/apksigner" sign --ks t.jks --ks-pass pass:android --min-sdk-version 19 --out test.apk k-aligned.apk
+          cp k-aligned.apk froyo-patch/kitkat-unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with: {name: apks, path: "test.apk\nfroyo-patch/kitkat-unsigned.apk"}
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [19, 21]
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: apks}
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Test on Android API ${{ matrix.api }} (HTC Desire 320 screen)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: default
+          arch: x86
+          ram-size: 1024M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            mkdir -p out
+            adb shell wm size 480x854 || true
+            adb shell wm density 240 || true
+            adb install -r test.apk 2>&1 | tee out/install.txt
+            adb logcat -c
+            adb shell am start -n net.gingerbread.launcher/.MainActivity
+            sleep 45
+            adb shell screencap -p /sdcard/p1.png && adb pull /sdcard/p1.png out/portrait-boot.png
+            sleep 25
+            adb shell screencap -p /sdcard/p2.png && adb pull /sdcard/p2.png out/portrait.png
+            adb shell input keyevent 82 || true
+            sleep 5
+            adb shell screencap -p /sdcard/p3.png && adb pull /sdcard/p3.png out/portrait-after-menu.png
+            adb shell content insert --uri content://settings/system --bind name:s:accelerometer_rotation --bind value:i:0 || true
+            adb shell content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:1 || true
+            sleep 12
+            adb shell screencap -p /sdcard/l1.png && adb pull /sdcard/l1.png out/landscape.png
+            adb shell content insert --uri content://settings/system --bind name:s:user_rotation --bind value:i:0 || true
+            sleep 8
+            adb shell screencap -p /sdcard/p4.png && adb pull /sdcard/p4.png out/portrait-again.png
+            adb logcat -d > out/logcat-all.txt || true
+            grep -iE "chromium|console|AndroidRuntime|FATAL|gingerbread|Uncaught|webview" out/logcat-all.txt > out/logcat.txt || true
+            adb shell dumpsys activity activities | grep -iE "mFocusedActivity|ResumedActivity" > out/activity.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "api${{ matrix.api }}", path: out}
+
+  collect:
+    needs: [build, emulator]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: art}
+      - name: Commit results
+        run: |
+          rm -rf froyo-patch/test-out && mkdir -p froyo-patch/test-out
+          cp -r art/api19 froyo-patch/test-out/ 2>/dev/null || true
+          cp -r art/api21 froyo-patch/test-out/ 2>/dev/null || true
+          cp art/apks/froyo-patch/kitkat-unsigned.apk froyo-patch/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A froyo-patch
+          git commit -m "Froyo Launcher 4.4+: build + emulator test results" || exit 0
+          git pull --rebase -q || true
+          git push
