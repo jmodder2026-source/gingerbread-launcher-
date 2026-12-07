@@ -1,0 +1,69 @@
+D/AndroidRuntime( 2553): 
+D/AndroidRuntime( 2553): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2553): CheckJNI is ON
+D/AndroidRuntime( 2553): Calling main entry com.android.commands.am.Am
+I/ActivityManager( 1484): START u0 {flg=0x10000000 cmp=net.gingerbread.launcher/.MainActivity} from uid 0 on display 0
+I/ActivityManager( 1484): Start proc net.gingerbread.launcher for activity net.gingerbread.launcher/.MainActivity: pid=2565 uid=10053 gids={50053, 9997, 3003, 3002, 3001, 1028, 1015} abi=x86
+D/AndroidRuntime( 2553): Shutting down VM
+I/WebViewFactory( 2565): Loading com.android.webview version 37 (4174711-x86) (code 100007)
+I/LibraryLoader( 2565): Loading: webviewchromium
+V/WebViewChromiumFactoryProvider( 2565): Binding Chromium to main looper Looper (main, tid 1) {3739865c}
+I/chromium( 2565): [INFO:library_loader_hooks.cc(106)] Chromium logging enabled: level = 0, default verbosity = 0
+I/BrowserStartupController( 2565): Initializing chromium process, renderers=0
+W/chromium( 2565): [WARNING:resource_bundle.cc(315)] locale_file_path.empty()
+I/chromium( 2565): [INFO:aw_browser_main_parts.cc(63)] Load from apk succesful, fd=29 off=46092 len=2953
+I/chromium( 2565): [INFO:aw_browser_main_parts.cc(78)] Loading webviewchromium.pak from, fd:30 off:228796 len:643667
+W/chromium( 2565): [WARNING:proxy_service.cc(901)] PAC support disabled because there is no system implementation
+W/chromium( 2565): [WARNING:data_reduction_proxy_settings.cc(403)] SPDY proxy OFF at startup
+I/art     ( 2565): Rejecting re-init on previously-failed class java.lang.Class<net.gingerbread.launcher.CallService$1>
+I/art     ( 2565): Rejecting re-init on previously-failed class java.lang.Class<net.gingerbread.launcher.CallService$1>
+D/AndroidRuntime( 2565): Shutting down VM
+E/AndroidRuntime( 2565): FATAL EXCEPTION: main
+E/AndroidRuntime( 2565): Process: net.gingerbread.launcher, PID: 2565
+E/AndroidRuntime( 2565): java.lang.NoSuchMethodError: No virtual method checkSelfPermission(Ljava/lang/String;)I in class Lnet/gingerbread/launcher/MainActivity; or its super classes (declaration of 'net.gingerbread.launcher.MainActivity' appears in /data/app/net.gingerbread.launcher-1/base.apk)
+E/AndroidRuntime( 2565): 	at net.gingerbread.launcher.MainActivity.watchPhone(Unknown Source)
+E/AndroidRuntime( 2565): 	at net.gingerbread.launcher.MainActivity.onCreate(Unknown Source)
+E/AndroidRuntime( 2565): 	at android.app.Activity.performCreate(Activity.java:5937)
+E/AndroidRuntime( 2565): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1105)
+E/AndroidRuntime( 2565): 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2251)
+E/AndroidRuntime( 2565): 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:2360)
+E/AndroidRuntime( 2565): 	at android.app.ActivityThread.access$800(ActivityThread.java:144)
+E/AndroidRuntime( 2565): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1278)
+E/AndroidRuntime( 2565): 	at android.os.Handler.dispatchMessage(Handler.java:102)
+E/AndroidRuntime( 2565): 	at android.os.Looper.loop(Looper.java:135)
+E/AndroidRuntime( 2565): 	at android.app.ActivityThread.main(ActivityThread.java:5221)
+E/AndroidRuntime( 2565): 	at java.lang.reflect.Method.invoke(Native Method)
+E/AndroidRuntime( 2565): 	at java.lang.reflect.Method.invoke(Method.java:372)
+E/AndroidRuntime( 2565): 	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:899)
+E/AndroidRuntime( 2565): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:694)
+W/ActivityManager( 1484): Activity pause timeout for ActivityRecord{3b20b615 u0 net.gingerbread.launcher/.MainActivity t4}
+W/PackageManager( 1973): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+W/PackageManager( 1973): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+W/PackageManager( 1973): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+W/PackageManager( 1973): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+W/PackageManager( 1973): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+W/ActivityManager( 1484): Activity stop timeout for ActivityRecord{3b20b615 u0 net.gingerbread.launcher/.MainActivity t4}
+D/AndroidRuntime( 2646): 
+D/AndroidRuntime( 2646): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2646): CheckJNI is ON
+D/AndroidRuntime( 2646): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2646): Shutting down VM
+D/AndroidRuntime( 2663): 
+D/AndroidRuntime( 2663): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2663): CheckJNI is ON
+D/AndroidRuntime( 2663): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2663): Shutting down VM
+D/AndroidRuntime( 2675): 
+D/AndroidRuntime( 2675): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2675): CheckJNI is ON
+D/AndroidRuntime( 2675): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2675): Shutting down VM
+W/PackageManager( 1973): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+I/WindowManager( 1484): Screen frozen for +110ms due to Window{1b9926db u0 Application Error: net.gingerbread.launcher}
+D/AndroidRuntime( 2691): 
+D/AndroidRuntime( 2691): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2691): CheckJNI is ON
+D/AndroidRuntime( 2691): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2691): Shutting down VM
+W/PackageManager( 1973): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+I/WindowManager( 1484): Screen frozen for +82ms due to Window{1b9926db u0 Application Error: net.gingerbread.launcher}

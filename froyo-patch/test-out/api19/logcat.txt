@@ -1,0 +1,162 @@
+D/AndroidRuntime( 2199): 
+D/AndroidRuntime( 2199): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2199): CheckJNI is ON
+D/AndroidRuntime( 2199): Calling main entry com.android.commands.am.Am
+I/ActivityManager( 1554): START u0 {flg=0x10000000 cmp=net.gingerbread.launcher/.MainActivity} from pid 2199
+W/WindowManager( 1554): Token{a54182b8 ActivityRecord{a59403d8 u0 net.gingerbread.launcher/.MainActivity t4}} failed creating starting window
+D/AndroidRuntime( 2199): Shutting down VM
+I/ActivityManager( 1554): Start proc net.gingerbread.launcher for activity net.gingerbread.launcher/.MainActivity: pid=2210 uid=10052 gids={50052, 3003, 3002, 3001, 1028, 1015}
+I/dalvikvm( 2210): Could not find method android.app.AlarmManager.getNextAlarmClock, referenced from method net.gingerbread.launcher.MainActivity.alarmSet
+I/dalvikvm( 2210): Could not find method android.webkit.WebResourceResponse.<init>, referenced from method net.gingerbread.launcher.MainActivity.appIconResponse
+E/dalvikvm( 2210): Could not find class 'android.app.role.RoleManager', referenced from method net.gingerbread.launcher.MainActivity.askDefaultDialer
+W/dalvikvm( 2210): VFY: unable to resolve const-class 71 (Landroid/app/role/RoleManager;) in Lnet/gingerbread/launcher/MainActivity;
+I/dalvikvm( 2210): Could not find method android.webkit.CookieManager.setAcceptThirdPartyCookies, referenced from method net.gingerbread.launcher.MainActivity.ensureRealWeb
+W/dalvikvm( 2210): VFY: unable to resolve virtual method 1945: Landroid/webkit/CookieManager;.setAcceptThirdPartyCookies (Landroid/webkit/WebView;Z)V
+I/dalvikvm( 2210): Could not find method android.webkit.PermissionRequest.getResources, referenced from method net.gingerbread.launcher.MainActivity.handleCameraRequest
+I/dalvikvm( 2210): Could not find method android.view.Window.setDecorFitsSystemWindows, referenced from method net.gingerbread.launcher.MainActivity.hideStatusBar
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.MainActivity.requestPermissions, referenced from method net.gingerbread.launcher.MainActivity.lambda$savePicture$12
+W/dalvikvm( 2210): VFY: unable to resolve virtual method 7853: Lnet/gingerbread/launcher/MainActivity;.requestPermissions ([Ljava/lang/String;I)V
+W/dalvikvm( 2210): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (278)
+W/dalvikvm( 2210): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.CallService.act, referenced from method net.gingerbread.launcher.MainActivity.lambda$showFallbackCall$10
+W/dalvikvm( 2210): VFY: unable to resolve static method 7299: Lnet/gingerbread/launcher/CallService;.act (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+W/dalvikvm( 2210): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (278)
+W/dalvikvm( 2210): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.CallService.act, referenced from method net.gingerbread.launcher.MainActivity.lambda$showFallbackCall$11
+W/dalvikvm( 2210): VFY: unable to resolve static method 7299: Lnet/gingerbread/launcher/CallService;.act (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+W/dalvikvm( 2210): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (278)
+W/dalvikvm( 2210): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.CallService.act, referenced from method net.gingerbread.launcher.MainActivity.lambda$showFallbackCall$9
+W/dalvikvm( 2210): VFY: unable to resolve static method 7299: Lnet/gingerbread/launcher/CallService;.act (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+I/dalvikvm( 2210): Could not find method android.webkit.WebResourceResponse.<init>, referenced from method net.gingerbread.launcher.MainActivity.launcherPage
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.MainActivity.checkSelfPermission, referenced from method net.gingerbread.launcher.MainActivity.locationAllowed
+W/dalvikvm( 2210): VFY: unable to resolve virtual method 7777: Lnet/gingerbread/launcher/MainActivity;.checkSelfPermission (Ljava/lang/String;)I
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.MainActivity.setShowWhenLocked, referenced from method net.gingerbread.launcher.MainActivity.onCallReport
+W/dalvikvm( 2210): VFY: unable to resolve virtual method 7864: Lnet/gingerbread/launcher/MainActivity;.setShowWhenLocked (Z)V
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.MainActivity.checkSelfPermission, referenced from method net.gingerbread.launcher.MainActivity.placeCall
+W/dalvikvm( 2210): VFY: unable to resolve virtual method 7777: Lnet/gingerbread/launcher/MainActivity;.checkSelfPermission (Ljava/lang/String;)I
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.MainActivity.checkSelfPermission, referenced from method net.gingerbread.launcher.MainActivity.savePicture
+W/dalvikvm( 2210): VFY: unable to resolve virtual method 7777: Lnet/gingerbread/launcher/MainActivity;.checkSelfPermission (Ljava/lang/String;)I
+I/dalvikvm( 2210): Could not find method android.app.NotificationManager.isNotificationPolicyAccessGranted, referenced from method net.gingerbread.launcher.MainActivity.setRinger
+I/dalvikvm( 2210): Could not find method android.provider.Settings$System.canWrite, referenced from method net.gingerbread.launcher.MainActivity.setSetting
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.MainActivity.checkSelfPermission, referenced from method net.gingerbread.launcher.MainActivity.smsJson
+W/dalvikvm( 2210): VFY: unable to resolve virtual method 7777: Lnet/gingerbread/launcher/MainActivity;.checkSelfPermission (Ljava/lang/String;)I
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.MainActivity.checkSelfPermission, referenced from method net.gingerbread.launcher.MainActivity.startRecognizer
+W/dalvikvm( 2210): VFY: unable to resolve virtual method 7777: Lnet/gingerbread/launcher/MainActivity;.checkSelfPermission (Ljava/lang/String;)I
+W/dalvikvm( 2210): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (278)
+W/dalvikvm( 2210): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.CallService.onEarpiece, referenced from method net.gingerbread.launcher.MainActivity.updateProximity
+W/dalvikvm( 2210): VFY: unable to resolve static method 7313: Lnet/gingerbread/launcher/CallService;.onEarpiece ()Z
+I/dalvikvm( 2210): Could not find method android.net.ConnectivityManager.getAllNetworks, referenced from method net.gingerbread.launcher.MainActivity.vpnOn
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.MainActivity.registerReceiver, referenced from method net.gingerbread.launcher.MainActivity.watchBatteryAndAlarm
+W/dalvikvm( 2210): VFY: unable to resolve virtual method 7852: Lnet/gingerbread/launcher/MainActivity;.registerReceiver (Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;I)Landroid/content/Intent;
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.MainActivity.checkSelfPermission, referenced from method net.gingerbread.launcher.MainActivity.watchPhone
+W/dalvikvm( 2210): VFY: unable to resolve virtual method 7777: Lnet/gingerbread/launcher/MainActivity;.checkSelfPermission (Ljava/lang/String;)I
+W/dalvikvm( 2210): Unable to resolve superclass of Lnet/gingerbread/launcher/MainActivity$7; (186)
+W/dalvikvm( 2210): Link of class 'Lnet/gingerbread/launcher/MainActivity$7;' failed
+E/dalvikvm( 2210): Could not find class 'net.gingerbread.launcher.MainActivity$7', referenced from method net.gingerbread.launcher.MainActivity.watchPhone
+W/dalvikvm( 2210): VFY: unable to resolve new-instance 1358 (Lnet/gingerbread/launcher/MainActivity$7;) in Lnet/gingerbread/launcher/MainActivity;
+W/dalvikvm( 2210): Unable to resolve superclass of Lnet/gingerbread/launcher/MainActivity$8; (186)
+W/dalvikvm( 2210): Link of class 'Lnet/gingerbread/launcher/MainActivity$8;' failed
+E/dalvikvm( 2210): Could not find class 'net.gingerbread.launcher.MainActivity$8', referenced from method net.gingerbread.launcher.MainActivity.watchWifi
+W/dalvikvm( 2210): VFY: unable to resolve new-instance 1359 (Lnet/gingerbread/launcher/MainActivity$8;) in Lnet/gingerbread/launcher/MainActivity;
+I/dalvikvm( 2210): Could not find method java.util.List.sort, referenced from method net.gingerbread.launcher.MainActivity.wifiNetworksJson
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.MainActivity.requestPermissions, referenced from method net.gingerbread.launcher.MainActivity.wifiScan
+W/dalvikvm( 2210): VFY: unable to resolve virtual method 7853: Lnet/gingerbread/launcher/MainActivity;.requestPermissions ([Ljava/lang/String;I)V
+I/dalvikvm( 2210): Could not find method android.location.LocationManager.isLocationEnabled, referenced from method net.gingerbread.launcher.MainActivity.wifiScan
+I/dalvikvm( 2210): Could not find method android.provider.Settings$System.canWrite, referenced from method net.gingerbread.launcher.MainActivity.writeSystem
+E/dalvikvm( 2210): Could not find class 'android.app.role.RoleManager', referenced from method net.gingerbread.launcher.MainActivity.askDefaultHome
+W/dalvikvm( 2210): VFY: unable to resolve const-class 71 (Landroid/app/role/RoleManager;) in Lnet/gingerbread/launcher/MainActivity;
+E/dalvikvm( 2210): Could not find class 'android.telecom.TelecomManager', referenced from method net.gingerbread.launcher.MainActivity.isDefaultDialer
+W/dalvikvm( 2210): VFY: unable to resolve check-cast 281 (Landroid/telecom/TelecomManager;) in Lnet/gingerbread/launcher/MainActivity;
+W/dalvikvm( 2210): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (278)
+W/dalvikvm( 2210): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+W/dalvikvm( 2210): VFY: unable to resolve static field 2523 (sink) in Lnet/gingerbread/launcher/CallService;
+W/dalvikvm( 2210): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (278)
+W/dalvikvm( 2210): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+W/dalvikvm( 2210): VFY: unable to resolve static field 2523 (sink) in Lnet/gingerbread/launcher/CallService;
+W/dalvikvm( 2210): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (278)
+W/dalvikvm( 2210): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.CallService.reportAll, referenced from method net.gingerbread.launcher.MainActivity.onNewIntent
+W/dalvikvm( 2210): VFY: unable to resolve static method 7315: Lnet/gingerbread/launcher/CallService;.reportAll ()V
+I/dalvikvm( 2210): Could not find method android.app.Activity.onRequestPermissionsResult, referenced from method net.gingerbread.launcher.MainActivity.onRequestPermissionsResult
+W/dalvikvm( 2210): Unable to resolve superclass of Lnet/gingerbread/launcher/MainActivity$7; (186)
+W/dalvikvm( 2210): Link of class 'Lnet/gingerbread/launcher/MainActivity$7;' failed
+D/dalvikvm( 2210): DexOpt: unable to opt direct call 0x1d5a at 0x44 in Lnet/gingerbread/launcher/MainActivity;.watchPhone
+D/dalvikvm( 2210): DexOpt: unable to opt direct call 0x0318 at 0x4b in Lnet/gingerbread/launcher/MainActivity;.watchPhone
+W/dalvikvm( 2210): Unable to resolve superclass of Lnet/gingerbread/launcher/MainActivity$8; (186)
+W/dalvikvm( 2210): Link of class 'Lnet/gingerbread/launcher/MainActivity$8;' failed
+D/dalvikvm( 2210): DexOpt: unable to opt direct call 0x1d5d at 0x0d in Lnet/gingerbread/launcher/MainActivity;.watchWifi
+D/dalvikvm( 2210): DexOpt: unable to opt direct call 0x0318 at 0x15 in Lnet/gingerbread/launcher/MainActivity;.watchWifi
+V/WebViewChromium( 2210): Binding Chromium to the background looper Looper (main, tid 1) {a4fd6e60}
+I/chromium( 2210): [INFO:library_loader_hooks.cc(112)] Chromium logging enabled: level = 0, default verbosity = 0
+I/BrowserProcessMain( 2210): Initializing chromium process, renderers=0
+W/chromium( 2210): [WARNING:proxy_service.cc(888)] PAC support disabled because there is no system implementation
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.MainActivity.requestPermissions, referenced from method net.gingerbread.launcher.MainActivity$Bridge.lambda$askSms$24
+W/dalvikvm( 2210): VFY: unable to resolve virtual method 7853: Lnet/gingerbread/launcher/MainActivity;.requestPermissions ([Ljava/lang/String;I)V
+W/dalvikvm( 2210): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (278)
+W/dalvikvm( 2210): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.CallService.act, referenced from method net.gingerbread.launcher.MainActivity$Bridge.lambda$callAction$10
+W/dalvikvm( 2210): VFY: unable to resolve static method 7299: Lnet/gingerbread/launcher/CallService;.act (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.MainActivity.checkSelfPermission, referenced from method net.gingerbread.launcher.MainActivity$Bridge.smsAccess
+W/dalvikvm( 2210): VFY: unable to resolve virtual method 7777: Lnet/gingerbread/launcher/MainActivity;.checkSelfPermission (Ljava/lang/String;)I
+I/dalvikvm( 2210): Could not find method android.app.Activity.registerReceiver, referenced from method net.gingerbread.launcher.GBSmsBridge.<init>
+I/dalvikvm( 2210): Could not find method android.app.Activity.checkSelfPermission, referenced from method net.gingerbread.launcher.GBSmsBridge.canSend
+I/dalvikvm( 2210): Could not find method android.app.Activity.checkSelfPermission, referenced from method net.gingerbread.launcher.GBSmsBridge.secureSettings
+E/dalvikvm( 2210): Could not find class 'android.app.usage.UsageStatsManager', referenced from method net.gingerbread.launcher.GBSystemBridge.running
+W/dalvikvm( 2210): VFY: unable to resolve check-cast 73 (Landroid/app/usage/UsageStatsManager;) in Lnet/gingerbread/launcher/GBSystemBridge;
+W/dalvikvm( 2210): Unable to resolve superclass of Lnet/gingerbread/launcher/CallService; (278)
+W/dalvikvm( 2210): Link of class 'Lnet/gingerbread/launcher/CallService;' failed
+I/dalvikvm( 2210): Could not find method net.gingerbread.launcher.CallService.reportAll, referenced from method net.gingerbread.launcher.MainActivity$2.onPageFinished
+W/dalvikvm( 2210): VFY: unable to resolve static method 7315: Lnet/gingerbread/launcher/CallService;.reportAll ()V
+I/dalvikvm( 2210): Could not find method android.webkit.WebResourceRequest.getUrl, referenced from method net.gingerbread.launcher.MainActivity$2.shouldInterceptRequest
+I/dalvikvm( 2210): Could not find method android.webkit.WebResourceRequest.getUrl, referenced from method net.gingerbread.launcher.MainActivity$2.shouldOverrideUrlLoading
+I/dalvikvm( 2210): Could not find method android.service.notification.StatusBarNotification.getKey, referenced from method net.gingerbread.launcher.NotifyService.remember
+I/dalvikvm( 2210): Could not find method android.service.notification.StatusBarNotification.getKey, referenced from method net.gingerbread.launcher.NotifyService.clearShown
+I/dalvikvm( 2210): Could not find method android.service.notification.StatusBarNotification.getKey, referenced from method net.gingerbread.launcher.NotifyService.json
+I/dalvikvm( 2210): Could not find method android.service.notification.StatusBarNotification.getKey, referenced from method net.gingerbread.launcher.NotifyService.onNotificationPosted
+I/dalvikvm( 2210): Could not find method android.service.notification.StatusBarNotification.getKey, referenced from method net.gingerbread.launcher.NotifyService.open
+D/AndroidRuntime( 2210): Shutting down VM
+W/dalvikvm( 2210): threadid=1: thread exiting with uncaught exception (group=0xa4d37b20)
+E/AndroidRuntime( 2210): FATAL EXCEPTION: main
+E/AndroidRuntime( 2210): Process: net.gingerbread.launcher, PID: 2210
+E/AndroidRuntime( 2210): java.lang.NoClassDefFoundError: net.gingerbread.launcher.MainActivity$8
+E/AndroidRuntime( 2210): 	at net.gingerbread.launcher.MainActivity.watchWifi(Unknown Source)
+E/AndroidRuntime( 2210): 	at net.gingerbread.launcher.MainActivity.onCreate(Unknown Source)
+E/AndroidRuntime( 2210): 	at android.app.Activity.performCreate(Activity.java:5231)
+E/AndroidRuntime( 2210): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1087)
+E/AndroidRuntime( 2210): 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2159)
+E/AndroidRuntime( 2210): 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:2245)
+E/AndroidRuntime( 2210): 	at android.app.ActivityThread.access$800(ActivityThread.java:135)
+E/AndroidRuntime( 2210): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1196)
+E/AndroidRuntime( 2210): 	at android.os.Handler.dispatchMessage(Handler.java:102)
+E/AndroidRuntime( 2210): 	at android.os.Looper.loop(Looper.java:136)
+E/AndroidRuntime( 2210): 	at android.app.ActivityThread.main(ActivityThread.java:5017)
+E/AndroidRuntime( 2210): 	at java.lang.reflect.Method.invokeNative(Native Method)
+E/AndroidRuntime( 2210): 	at java.lang.reflect.Method.invoke(Method.java:515)
+E/AndroidRuntime( 2210): 	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:779)
+E/AndroidRuntime( 2210): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:595)
+E/AndroidRuntime( 2210): 	at dalvik.system.NativeStart.main(Native Method)
+W/ActivityManager( 1554):   Force finishing activity net.gingerbread.launcher/.MainActivity
+W/ActivityManager( 1554): Activity pause timeout for ActivityRecord{a59403d8 u0 net.gingerbread.launcher/.MainActivity t4 f}
+W/ActivityManager( 1554): Activity destroy timeout for ActivityRecord{a59403d8 u0 net.gingerbread.launcher/.MainActivity t4 f}
+D/AndroidRuntime( 2285): 
+D/AndroidRuntime( 2285): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2285): CheckJNI is ON
+D/AndroidRuntime( 2285): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 2285): Shutting down VM
+D/AndroidRuntime( 2300): 
+D/AndroidRuntime( 2300): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2300): CheckJNI is ON
+D/AndroidRuntime( 2300): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2300): Shutting down VM
+D/AndroidRuntime( 2311): 
+D/AndroidRuntime( 2311): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2311): CheckJNI is ON
+D/AndroidRuntime( 2311): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2311): Shutting down VM
+D/AndroidRuntime( 2326): 
+D/AndroidRuntime( 2326): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2326): CheckJNI is ON
+D/AndroidRuntime( 2326): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2326): Shutting down VM

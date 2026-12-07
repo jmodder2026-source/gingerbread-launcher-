@@ -1,4 +1,4 @@
-test.apk: 1 file pushed, 0 skipped. 299.2 MB/s (32448869 bytes in 0.103s)
+test.apk: 1 file pushed, 0 skipped. 313.5 MB/s (32448869 bytes in 0.099s)
 Performing Push Install
 	pkg: /data/local/tmp/test.apk
 Success

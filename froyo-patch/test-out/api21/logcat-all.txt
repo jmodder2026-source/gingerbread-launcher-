@@ -1,0 +1,260 @@
+--------- beginning of main
+D/AndroidRuntime( 2553): 
+D/AndroidRuntime( 2553): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2553): CheckJNI is ON
+E/memtrack( 2553): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2553): failed to load memtrack module: -2
+D/AndroidRuntime( 2553): Calling main entry com.android.commands.am.Am
+--------- beginning of system
+I/ActivityManager( 1484): START u0 {flg=0x10000000 cmp=net.gingerbread.launcher/.MainActivity} from uid 0 on display 0
+I/ActivityManager( 1484): Start proc net.gingerbread.launcher for activity net.gingerbread.launcher/.MainActivity: pid=2565 uid=10053 gids={50053, 9997, 3003, 3002, 3001, 1028, 1015} abi=x86
+E/libprocessgroup( 2565): failed to make and chown /acct/uid_10053: Read-only file system
+W/Zygote  ( 2565): createProcessGroup failed, kernel missing CONFIG_CGROUP_CPUACCT?
+I/art     ( 1155): Explicit concurrent mark sweep GC freed 701(30KB) AllocSpace objects, 0(0B) LOS objects, 90% free, 110KB/1134KB, paused 1.113ms total 2.929ms
+D/AndroidRuntime( 2553): Shutting down VM
+I/art     ( 1155): Explicit concurrent mark sweep GC freed 0(0B) AllocSpace objects, 0(0B) LOS objects, 90% free, 110KB/1134KB, paused 25us total 2.108ms
+I/art     ( 1155): Explicit concurrent mark sweep GC freed 5(160B) AllocSpace objects, 0(0B) LOS objects, 90% free, 110KB/1134KB, paused 21us total 1.456ms
+I/ActivityThread( 2565): Switching default density from 160 to 240
+D/gralloc_ranchu( 1143): gralloc_alloc: Creating ashmem region of size 1642496
+D/EGL_emulation( 2082): eglMakeCurrent: 0xaf885100: ver 3 0
+I/WebViewFactory( 2565): Loading com.android.webview version 37 (4174711-x86) (code 100007)
+I/LibraryLoader( 2565): Loading: webviewchromium
+I/LibraryLoader( 2565): Time to load native libraries: 5 ms (timestamps 7780-7785)
+I/LibraryLoader( 2565): Expected native library version number "",actual native library version number ""
+V/WebViewChromiumFactoryProvider( 2565): Binding Chromium to main looper Looper (main, tid 1) {3739865c}
+I/LibraryLoader( 2565): Expected native library version number "",actual native library version number ""
+I/chromium( 2565): [INFO:library_loader_hooks.cc(106)] Chromium logging enabled: level = 0, default verbosity = 0
+I/BrowserStartupController( 2565): Initializing chromium process, renderers=0
+W/art     ( 2565): Attempt to remove local handle scope entry from IRT, ignoring
+E/BluetoothAdapter( 2565): Bluetooth binder is null
+W/chromium( 2565): [WARNING:resource_bundle.cc(315)] locale_file_path.empty()
+I/chromium( 2565): [INFO:aw_browser_main_parts.cc(63)] Load from apk succesful, fd=29 off=46092 len=2953
+I/chromium( 2565): [INFO:aw_browser_main_parts.cc(78)] Loading webviewchromium.pak from, fd:30 off:228796 len:643667
+D/        ( 2565): HostConnection::get() New Host Connection established 0xaf77cec0, tid 2565
+D/EGL_emulation( 2565): eglCreateContext: 0xaf773400: maj 3 min 0 rcv 3
+D/EGL_emulation( 2565): eglMakeCurrent: 0xaf773400: ver 3 0
+E/eglCodecCommon( 2565): glUtilsParamSize: unknow param 0x00008cdf
+E/eglCodecCommon( 2565): glUtilsParamSize: unknow param 0x00008824
+W/chromium( 2565): [WARNING:proxy_service.cc(901)] PAC support disabled because there is no system implementation
+W/chromium( 2565): [WARNING:data_reduction_proxy_settings.cc(403)] SPDY proxy OFF at startup
+W/art     ( 2565): Attempt to remove local handle scope entry from IRT, ignoring
+W/AwContents( 2565): onDetachedFromWindow called when already detached. Ignoring
+W/art     ( 2565): Attempt to remove local handle scope entry from IRT, ignoring
+W/art     ( 2565): Attempt to remove local handle scope entry from IRT, ignoring
+W/art     ( 2565): Attempt to remove local handle scope entry from IRT, ignoring
+W/art     ( 2565): Attempt to remove local handle scope entry from IRT, ignoring
+W/art     ( 2565): Attempt to remove local handle scope entry from IRT, ignoring
+W/art     ( 2565): Attempt to remove local handle scope entry from IRT, ignoring
+D/ConnectivityService( 1484): listenForNetwork for NetworkRequest [ id=3, legacyType=-1, [ Transports: WIFI Capabilities: NOT_RESTRICTED&TRUSTED&NOT_VPN] ]
+D/ConnectivityService( 1484): handleRegisterNetworkRequest checking NetworkAgentInfo [MOBILE (LTE) - 100]
+I/art     ( 2565): Rejecting re-init on previously-failed class java.lang.Class<net.gingerbread.launcher.CallService$1>
+I/art     ( 2565): Rejecting re-init on previously-failed class java.lang.Class<net.gingerbread.launcher.CallService$1>
+I/ActivityManager( 1484): START u0 {act=android.settings.HOME_SETTINGS flg=0x10000000 cmp=com.android.settings/.Settings$HomeSettingsActivity} from uid 10053 on display 0
+D/gralloc_ranchu( 1143): gralloc_alloc: Creating ashmem region of size 147456
+D/        ( 1484): HostConnection::get() New Host Connection established 0xa1d751a0, tid 1671
+E/SurfaceFlinger( 1143): Invalid crop rect: r = 480 (> 320)
+E/EGL_emulation( 1143): tid 1143: eglCreateSyncKHR(1865): error 0x3004 (EGL_BAD_ATTRIBUTE)
+D/AndroidRuntime( 2565): Shutting down VM
+--------- beginning of crash
+E/AndroidRuntime( 2565): FATAL EXCEPTION: main
+E/AndroidRuntime( 2565): Process: net.gingerbread.launcher, PID: 2565
+E/AndroidRuntime( 2565): java.lang.NoSuchMethodError: No virtual method checkSelfPermission(Ljava/lang/String;)I in class Lnet/gingerbread/launcher/MainActivity; or its super classes (declaration of 'net.gingerbread.launcher.MainActivity' appears in /data/app/net.gingerbread.launcher-1/base.apk)
+E/AndroidRuntime( 2565): 	at net.gingerbread.launcher.MainActivity.watchPhone(Unknown Source)
+E/AndroidRuntime( 2565): 	at net.gingerbread.launcher.MainActivity.onCreate(Unknown Source)
+E/AndroidRuntime( 2565): 	at android.app.Activity.performCreate(Activity.java:5937)
+E/AndroidRuntime( 2565): 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1105)
+E/AndroidRuntime( 2565): 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2251)
+E/AndroidRuntime( 2565): 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:2360)
+E/AndroidRuntime( 2565): 	at android.app.ActivityThread.access$800(ActivityThread.java:144)
+E/AndroidRuntime( 2565): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1278)
+E/AndroidRuntime( 2565): 	at android.os.Handler.dispatchMessage(Handler.java:102)
+E/AndroidRuntime( 2565): 	at android.os.Looper.loop(Looper.java:135)
+E/AndroidRuntime( 2565): 	at android.app.ActivityThread.main(ActivityThread.java:5221)
+E/AndroidRuntime( 2565): 	at java.lang.reflect.Method.invoke(Native Method)
+E/AndroidRuntime( 2565): 	at java.lang.reflect.Method.invoke(Method.java:372)
+E/AndroidRuntime( 2565): 	at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:899)
+E/AndroidRuntime( 2565): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:694)
+D/OpenGLRenderer( 1484): Render dirty regions requested: true
+D/Atlas   ( 1484): Validating map...
+D/gralloc_ranchu( 1143): gralloc_alloc: Creating ashmem region of size 1642496
+D/        ( 1484): HostConnection::get() New Host Connection established 0xa0a4f240, tid 2611
+I/OpenGLRenderer( 1484): Initialized EGL, version 1.4
+D/EGL_emulation( 1484): eglCreateContext: 0xa5a3a040: maj 3 min 0 rcv 3
+D/EGL_emulation( 1484): eglMakeCurrent: 0xa5a3a040: ver 3 0
+E/eglCodecCommon( 1484): glUtilsParamSize: unknow param 0x00008cdf
+E/eglCodecCommon( 1484): glUtilsParamSize: unknow param 0x00008824
+D/OpenGLRenderer( 1484): Enabling debug mode 0
+D/EGL_emulation( 1484): eglMakeCurrent: 0xa5a3a040: ver 3 0
+D/ConnectivityService( 1484): sendStickyBroadcast: action=android.net.conn.CONNECTIVITY_CHANGE
+D/Tethering( 1484): MasterInitialState.processMessage what=3
+W/ActivityManager( 1484): Activity pause timeout for ActivityRecord{3b20b615 u0 net.gingerbread.launcher/.MainActivity t4}
+W/ResourceType( 1973): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1973): Failure retrieving resources for com.android.launcher: Resource ID #0x0
+W/ResourceType( 1973): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1973): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+D/GpsLocationProvider( 1484): NTP server returned: 1796655765426 (Mon Dec 07 15:02:45 UTC 2026) reference: 8427 certainty: 4 system time offset: 516
+D/TaskPersister( 1484): removeObsoleteFile: deleting file=4_task_thumbnail.png
+D/OpenGLRenderer( 1973): Render dirty regions requested: true
+D/        ( 1973): HostConnection::get() New Host Connection established 0xad5b5e70, tid 1973
+D/Atlas   ( 1973): Validating map...
+D/gralloc_ranchu( 1143): gralloc_alloc: Creating ashmem region of size 1642496
+D/        ( 1143): HostConnection::get() New Host Connection established 0xb6b531a0, tid 2607
+D/        ( 1973): HostConnection::get() New Host Connection established 0xafe410b0, tid 2621
+I/OpenGLRenderer( 1973): Initialized EGL, version 1.4
+D/EGL_emulation( 1973): eglCreateContext: 0xafe0c160: maj 3 min 0 rcv 3
+D/EGL_emulation( 1973): eglMakeCurrent: 0xafe0c160: ver 3 0
+E/eglCodecCommon( 1973): glUtilsParamSize: unknow param 0x00008cdf
+E/eglCodecCommon( 1973): glUtilsParamSize: unknow param 0x00008824
+D/OpenGLRenderer( 1973): Enabling debug mode 0
+D/EGL_emulation( 1973): eglMakeCurrent: 0xafe0c160: ver 3 0
+I/ActivityManager( 1484): Displayed com.android.settings/.Settings$HomeSettingsActivity: +1s55ms (total +1s710ms)
+E/StrictMode( 2266): A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+E/StrictMode( 2266): java.lang.Throwable: Explicit termination method 'close' not called
+E/StrictMode( 2266): 	at dalvik.system.CloseGuard.open(CloseGuard.java:184)
+E/StrictMode( 2266): 	at android.content.ContentResolver$CursorWrapperInner.<init>(ContentResolver.java:2447)
+E/StrictMode( 2266): 	at android.content.ContentResolver.query(ContentResolver.java:502)
+E/StrictMode( 2266): 	at android.content.CursorLoader.loadInBackground(CursorLoader.java:64)
+E/StrictMode( 2266): 	at android.content.CursorLoader.loadInBackground(CursorLoader.java:42)
+E/StrictMode( 2266): 	at android.content.AsyncTaskLoader.onLoadInBackground(AsyncTaskLoader.java:312)
+E/StrictMode( 2266): 	at android.content.AsyncTaskLoader$LoadTask.doInBackground(AsyncTaskLoader.java:69)
+E/StrictMode( 2266): 	at android.content.AsyncTaskLoader$LoadTask.doInBackground(AsyncTaskLoader.java:57)
+E/StrictMode( 2266): 	at android.os.AsyncTask$2.call(AsyncTask.java:288)
+E/StrictMode( 2266): 	at java.util.concurrent.FutureTask.run(FutureTask.java:237)
+E/StrictMode( 2266): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1112)
+E/StrictMode( 2266): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:587)
+E/StrictMode( 2266): 	at java.lang.Thread.run(Thread.java:818)
+W/CursorWrapperInner( 2266): Cursor finalized without prior close()
+W/CursorWrapperInner( 2266): Cursor finalized without prior close()
+E/SQLiteLog( 2288): (284) automatic index on view_events(_id)
+E/StrictMode( 2353): A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+E/StrictMode( 2353): java.lang.Throwable: Explicit termination method 'release' not called
+E/StrictMode( 2353): 	at dalvik.system.CloseGuard.open(CloseGuard.java:184)
+E/StrictMode( 2353): 	at android.drm.DrmManagerClient.<init>(DrmManagerClient.java:258)
+E/StrictMode( 2353): 	at com.google.android.mms.pdu.PduPersister.<init>(PduPersister.java:288)
+E/StrictMode( 2353): 	at com.google.android.mms.pdu.PduPersister.getPduPersister(PduPersister.java:299)
+E/StrictMode( 2353): 	at com.android.mms.transaction.TransactionService.onNewIntent(TransactionService.java:224)
+E/StrictMode( 2353): 	at com.android.mms.transaction.TransactionService$ServiceHandler.handleMessage(TransactionService.java:626)
+E/StrictMode( 2353): 	at android.os.Handler.dispatchMessage(Handler.java:102)
+E/StrictMode( 2353): 	at android.os.Looper.loop(Looper.java:135)
+E/StrictMode( 2353): 	at android.os.HandlerThread.run(HandlerThread.java:61)
+I/art     ( 1484): Explicit concurrent mark sweep GC freed 7860(608KB) AllocSpace objects, 2(29KB) LOS objects, 33% free, 7MB/11MB, paused 117us total 9.758ms
+I/GlobalDismissManager( 2266): no sender configured
+D/AlertService( 2266): Beginning updateAlertNotification
+D/AlertService( 2266): No fired or scheduled alerts
+D/AlertService( 2266): Scheduling next alarm with AlarmScheduler. sEventReminderReceived: null
+D/AlarmScheduler( 2266): No events found starting within 1 week.
+W/ResourceType( 1973): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1973): Failure retrieving resources for com.android.launcher: Resource ID #0x0
+W/ResourceType( 1973): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1973): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+I/InputReader( 1484): Reconfiguring input devices.  changes=0x00000010
+I/InputReader( 1484): Reconfiguring input devices.  changes=0x00000010
+D/BackupManagerService( 1484): Received broadcast Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.android.calendar flg=0x4000010 (has extras) }
+D/BackupManagerService( 1484): Received broadcast Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.android.email flg=0x4000010 (has extras) }
+D/BackupManagerService( 1484): Received broadcast Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.android.settings flg=0x4000010 (has extras) }
+D/BackupManagerService( 1484): Received broadcast Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.android.inputmethod.latin flg=0x4000010 (has extras) }
+I/InputReader( 1484): Reconfiguring input devices.  changes=0x00000010
+W/ResourceType( 1973): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1973): Failure retrieving resources for com.android.launcher: Resource ID #0x0
+W/ResourceType( 1973): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1973): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+W/ResourceType( 1973): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1973): Failure retrieving resources for com.android.launcher: Resource ID #0x0
+W/ResourceType( 1973): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1973): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+W/ResourceType( 1973): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1973): Failure retrieving resources for com.android.launcher: Resource ID #0x0
+W/ResourceType( 1973): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1973): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+I/IndexDatabaseHelper( 1973): Bootstrapped database
+I/IndexDatabaseHelper( 1973): Using schema version: 115
+I/IndexDatabaseHelper( 1973): Index is fine
+D/Index   ( 1973): Deleting data for locale 'en_US' took 0 millis
+D/Index   ( 1973): Indexing locale 'en_US' took 1 millis
+I/Launcher( 2082): Deferring update until onResume
+I/Launcher( 2082): Deferring update until onResume
+I/Launcher( 2082): Deferring update until onResume
+I/Launcher( 2082): Deferring update until onResume
+I/Launcher( 2082): Deferring update until onResume
+D/Index   ( 1973): Deleting data for locale 'en_US' took 0 millis
+D/Index   ( 1973): Indexing locale 'en_US' took 1 millis
+D/Index   ( 1973): Deleting data for locale 'en_US' took 0 millis
+D/Index   ( 1973): Indexing locale 'en_US' took 1 millis
+D/Index   ( 1973): Deleting data for locale 'en_US' took 0 millis
+D/Index   ( 1973): Indexing locale 'en_US' took 1 millis
+I/ActivityManager( 1484): Waited long enough for: ServiceRecord{db11bf0 u0 com.android.music/.MediaPlaybackService}
+W/ActivityManager( 1484): Activity stop timeout for ActivityRecord{3b20b615 u0 net.gingerbread.launcher/.MainActivity t4}
+I/ActivityManager( 1484): Waited long enough for: ServiceRecord{2e366aba u0 com.android.calendar/.alerts.InitAlarmsService}
+D/AlarmManagerService( 1484): Kernel timezone updated to 0 minutes west of GMT
+D/AlarmManagerService( 1484): Setting time of day to sec=1796655781
+V/AlarmClock( 2187): AlarmInitReceiver android.intent.action.TIME_SET
+V/AlarmClock( 2187): AlarmInitReceiver finished
+D/InitAlarmsService( 2266): Clearing and rescheduling alarms.
+I/MediaFocusControl( 1484):  AudioFocus  abandonAudioFocus() from android.media.AudioManager@34fc1ccfcom.android.music.MediaPlaybackService$3@3739865c
+D/AndroidRuntime( 2646): 
+D/AndroidRuntime( 2646): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2646): CheckJNI is ON
+E/memtrack( 2646): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2646): failed to load memtrack module: -2
+D/AndroidRuntime( 2646): Calling main entry com.android.commands.input.Input
+I/Input   ( 2646): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_MENU, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=78067, downTime=78067, deviceId=-1, source=0x101 }
+I/Input   ( 2646): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MENU, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=78067, downTime=78067, deviceId=-1, source=0x101 }
+D/AndroidRuntime( 2646): Shutting down VM
+D/AndroidRuntime( 2663): 
+D/AndroidRuntime( 2663): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2663): CheckJNI is ON
+E/memtrack( 2663): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2663): failed to load memtrack module: -2
+D/AndroidRuntime( 2663): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2663): Shutting down VM
+D/AndroidRuntime( 2675): 
+D/AndroidRuntime( 2675): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2675): CheckJNI is ON
+E/memtrack( 2675): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2675): failed to load memtrack module: -2
+D/AndroidRuntime( 2675): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2675): Shutting down VM
+D/gralloc_ranchu( 1143): gralloc_alloc: Creating ashmem region of size 819200
+E/EGL_emulation( 1143): tid 1143: eglCreateSyncKHR(1865): error 0x3004 (EGL_BAD_ATTRIBUTE)
+V/ActivityManager( 1484): Display changed displayId=0
+I/ActivityManager( 1484): Config changes=480 {1.0 310mcc260mnc en_US ldltr sw320dp w569dp h303dp 240dpi nrml long land finger -keyb/v/h tball/v s.10}
+I/InputReader( 1484): Reconfiguring input devices.  changes=0x00000004
+I/InputReader( 1484): Device reconfigured: id=0, name='qwerty2', size 480x960, orientation 1, mode 1, display id 0
+D/EGL_emulation( 1754): eglMakeCurrent: 0xaf836100: ver 3 0
+D/EGL_emulation( 1973): eglMakeCurrent: 0xafe0c160: ver 3 0
+W/ResourceType( 1973): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1973): Failure retrieving resources for com.android.launcher: Resource ID #0x0
+W/ResourceType( 1973): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1973): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+D/EGL_emulation( 1973): eglMakeCurrent: 0xafe0c160: ver 3 0
+D/EGL_emulation( 1484): eglMakeCurrent: 0xa5a3a040: ver 3 0
+I/WindowManager( 1484): Screen frozen for +110ms due to Window{1b9926db u0 Application Error: net.gingerbread.launcher}
+I/art     ( 1484): Explicit concurrent mark sweep GC freed 16079(954KB) AllocSpace objects, 3(52KB) LOS objects, 33% free, 7MB/10MB, paused 101us total 9.249ms
+D/AndroidRuntime( 2691): 
+D/AndroidRuntime( 2691): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2691): CheckJNI is ON
+E/memtrack( 2691): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2691): failed to load memtrack module: -2
+D/AndroidRuntime( 2691): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2691): Shutting down VM
+D/gralloc_ranchu( 1143): gralloc_alloc: Creating ashmem region of size 819200
+E/EGL_emulation( 1143): tid 1143: eglCreateSyncKHR(1865): error 0x3004 (EGL_BAD_ATTRIBUTE)
+V/ActivityManager( 1484): Display changed displayId=0
+I/ActivityManager( 1484): Config changes=480 {1.0 310mcc260mnc en_US ldltr sw320dp w320dp h552dp 240dpi nrml long port finger -keyb/v/h tball/v s.11}
+I/InputReader( 1484): Reconfiguring input devices.  changes=0x00000004
+I/InputReader( 1484): Device reconfigured: id=0, name='qwerty2', size 480x960, orientation 0, mode 1, display id 0
+I/art     ( 1973): Explicit concurrent mark sweep GC freed 2319(137KB) AllocSpace objects, 0(0B) LOS objects, 39% free, 2MB/3MB, paused 59us total 4.045ms
+I/art     ( 1973): Explicit concurrent mark sweep GC freed 257(11KB) AllocSpace objects, 0(0B) LOS objects, 40% free, 2MB/3MB, paused 58us total 2.344ms
+I/art     ( 1973): Explicit concurrent mark sweep GC freed 3(96B) AllocSpace objects, 0(0B) LOS objects, 40% free, 2MB/3MB, paused 62us total 2.254ms
+E/StrictMode( 1973): class com.android.settings.Settings$HomeSettingsActivity; instances=2; limit=1
+E/StrictMode( 1973): android.os.StrictMode$InstanceCountViolation: class com.android.settings.Settings$HomeSettingsActivity; instances=2; limit=1
+E/StrictMode( 1973): 	at android.os.StrictMode.setClassInstanceLimit(StrictMode.java:1)
+D/EGL_emulation( 1754): eglMakeCurrent: 0xaf836100: ver 3 0
+W/ResourceType( 1973): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1973): Failure retrieving resources for com.android.launcher: Resource ID #0x0
+W/ResourceType( 1973): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1973): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+D/EGL_emulation( 1973): eglMakeCurrent: 0xafe0c160: ver 3 0
+D/EGL_emulation( 1484): eglMakeCurrent: 0xa5a3a040: ver 3 0
+I/WindowManager( 1484): Screen frozen for +82ms due to Window{1b9926db u0 Application Error: net.gingerbread.launcher}
+I/art     ( 1484): Explicit concurrent mark sweep GC freed 3092(150KB) AllocSpace objects, 0(0B) LOS objects, 33% free, 7MB/10MB, paused 95us total 9.079ms

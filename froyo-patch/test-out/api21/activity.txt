@@ -1,0 +1,2 @@
+    mResumedActivity: ActivityRecord{94f8b18 u0 com.android.settings/.Settings$HomeSettingsActivity t5}
+  mFocusedActivity: ActivityRecord{94f8b18 u0 com.android.settings/.Settings$HomeSettingsActivity t5}
