@@ -1,0 +1,37 @@
+name: Froyo Launcher - recover Java source
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [froyo-apk-patch]
+    paths: ['.github/workflows/froyo-decompile.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  decompile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - name: jadx + apktool
+        run: |
+          curl -sSfL -o jadx.zip https://github.com/skylot/jadx/releases/download/v1.5.1/jadx-1.5.1.zip && unzip -q jadx.zip -d jadx
+          curl -sSfL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.10.0/apktool_2.10.0.jar
+      - name: Decompile the patched Froyo APK
+        run: |
+          jadx/bin/jadx --no-res --show-bad-code -d jx froyo-patch/patched-unsigned.apk || true
+          java -jar apktool.jar d -f -s froyo-patch/patched-unsigned.apk -o ap
+          rm -rf froyo-src && mkdir -p froyo-src/java froyo-src/res
+          cp -r jx/sources/net froyo-src/java/
+          cp ap/AndroidManifest.xml froyo-src/
+          cp -r ap/res/* froyo-src/res/ 2>/dev/null || true
+          cp ap/apktool.yml froyo-src/
+          find froyo-src -name '*.java' | xargs wc -l | tail -1
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A froyo-src && git commit -m "Froyo Launcher: Java source recovered from the APK (jadx)" || exit 0
+          git pull --rebase -q || true; git push
