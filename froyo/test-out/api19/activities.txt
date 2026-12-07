@@ -1,0 +1,122 @@
+ACTIVITY MANAGER ACTIVITIES (dumpsys activity activities)
+  Stack #0:
+    Task id #3
+    * TaskRecord{a568b2d8 #3 A=com.android.launcher U=0 sz=1}
+      numActivities=1 rootWasReset=false userId=0 mTaskType=1 numFullscreen=1 mOnTopOfHome=false
+      affinity=com.android.launcher
+      intent={act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000000 cmp=com.android.launcher/com.android.launcher2.Launcher}
+      realActivity=com.android.launcher/com.android.launcher2.Launcher
+      Activities=[ActivityRecord{a51bef78 u0 com.android.launcher/com.android.launcher2.Launcher t3}]
+      askedCompatMode=false
+      lastThumbnail=android.graphics.Bitmap@a5691cb0 lastDescription=null
+      lastActiveTime=13197 (inactive for 98s)
+      * Hist #0: ActivityRecord{a51bef78 u0 com.android.launcher/com.android.launcher2.Launcher t3}
+          packageName=com.android.launcher processName=com.android.launcher
+          launchedFromUid=0 launchedFromPackage=null userId=0
+          app=ProcessRecord{a5858e20 1854:com.android.launcher/u0a8}
+          Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000000 cmp=com.android.launcher/com.android.launcher2.Launcher }
+          frontOfTask=true task=TaskRecord{a568b2d8 #3 A=com.android.launcher U=0 sz=1}
+          taskAffinity=com.android.launcher
+          realActivity=com.android.launcher/com.android.launcher2.Launcher
+          baseDir=/system/priv-app/Launcher2.apk
+          dataDir=/data/user/0/com.android.launcher
+          stateNotNeeded=true componentSpecified=false mActivityType=1
+          compat={160dpi} labelRes=0x7f0d0000 icon=0x7f030001 theme=0x7f0e0001
+          config={1.0 310mcc260mnc en_US ldltr sw320dp w320dp h552dp 240dpi nrml long port finger -keyb/v/h tball/v s.9}
+          launchFailed=false launchCount=0 lastLaunchTime=-1m46s16ms
+          haveState=true icicle=Bundle[mParcelledData.dataSize=5724]
+          state=STOPPED stopped=true delayedResume=false finishing=false
+          keysPaused=false inHistory=true visible=false sleeping=false idle=true
+          fullscreen=true noDisplay=false immersive=false launchMode=2
+          frozenBeforeDestroy=false thumbnailNeeded=false forceNewConfig=false
+          mActivityType=HOME_ACTIVITY_TYPE
+          thumbHolder: a568b2d8 bm=android.graphics.Bitmap@a5691cb0 desc=null
+          waitingVisible=false nowVisible=false lastVisibleTime=-1m40s941ms
+
+    Running activities (most recent first):
+      TaskRecord{a568b2d8 #3 A=com.android.launcher U=0 sz=1}
+        Run #0: ActivityRecord{a51bef78 u0 com.android.launcher/com.android.launcher2.Launcher t3}
+
+    mLastPausedActivity: ActivityRecord{a51bef78 u0 com.android.launcher/com.android.launcher2.Launcher t3}
+
+  Stack #1:
+    Task id #4
+    * TaskRecord{a5694350 #4 A=net.gingerbread.launcher U=0 sz=1}
+      numActivities=1 rootWasReset=false userId=0 mTaskType=0 numFullscreen=1 mOnTopOfHome=true
+      affinity=net.gingerbread.launcher
+      intent={flg=0x10800000 cmp=net.gingerbread.launcher/.MainActivity}
+      realActivity=net.gingerbread.launcher/.MainActivity
+      Activities=[ActivityRecord{a574a748 u0 net.gingerbread.launcher/.MainActivity t4}]
+      askedCompatMode=false
+      lastThumbnail=null lastDescription=null
+      lastActiveTime=13236 (inactive for 98s)
+      * Hist #0: ActivityRecord{a574a748 u0 net.gingerbread.launcher/.MainActivity t4}
+          packageName=net.gingerbread.launcher processName=net.gingerbread.launcher
+          launchedFromUid=0 launchedFromPackage=null userId=0
+          app=ProcessRecord{a51a6ff0 2247:net.gingerbread.launcher/u0a52}
+          Intent { flg=0x10800000 cmp=net.gingerbread.launcher/.MainActivity }
+          frontOfTask=true task=TaskRecord{a5694350 #4 A=net.gingerbread.launcher U=0 sz=1}
+          taskAffinity=net.gingerbread.launcher
+          realActivity=net.gingerbread.launcher/.MainActivity
+          baseDir=/data/app/net.gingerbread.launcher-1.apk
+          dataDir=/data/data/net.gingerbread.launcher
+          stateNotNeeded=true componentSpecified=true mActivityType=0
+          compat={240dpi always-compat} labelRes=0x7f080000 icon=0x7f040000 theme=0x7f090000
+          config={1.0 310mcc260mnc en_US ldltr sw320dp w320dp h552dp 240dpi nrml long port finger -keyb/v/h tball/v s.11}
+          launchFailed=false launchCount=1 lastLaunchTime=-1m38s41ms
+          haveState=false icicle=null
+          state=RESUMED stopped=false delayedResume=false finishing=false
+          keysPaused=false inHistory=true visible=true sleeping=false idle=true
+          fullscreen=true noDisplay=false immersive=false launchMode=2
+          frozenBeforeDestroy=false thumbnailNeeded=false forceNewConfig=false
+          mActivityType=APPLICATION_ACTIVITY_TYPE
+          thumbHolder: a5694350 bm=null desc=null
+          waitingVisible=false nowVisible=true lastVisibleTime=-8s243ms
+
+    Running activities (most recent first):
+      TaskRecord{a5694350 #4 A=net.gingerbread.launcher U=0 sz=1}
+        Run #0: ActivityRecord{a574a748 u0 net.gingerbread.launcher/.MainActivity t4}
+
+    mResumedActivity: ActivityRecord{a574a748 u0 net.gingerbread.launcher/.MainActivity t4}
+
+  mFocusedActivity: ActivityRecord{a574a748 u0 net.gingerbread.launcher/.MainActivity t4}
+  mDismissKeyguardOnNextActivity=false
+  mFocusedStack=ActivityStack{a56937e0 stackId=1, 1 tasks} mStackState=STACK_STATE_HOME_IN_BACK
+  mSleepTimeout=false
+  mCurTaskId=4
+  mUserStackInFront={}
+
+  Recent tasks:
+  * Recent #0: TaskRecord{a5694350 #4 A=net.gingerbread.launcher U=0 sz=1}
+    numActivities=1 rootWasReset=false userId=0 mTaskType=0 numFullscreen=1 mOnTopOfHome=true
+    affinity=net.gingerbread.launcher
+    intent={flg=0x10800000 cmp=net.gingerbread.launcher/.MainActivity}
+    realActivity=net.gingerbread.launcher/.MainActivity
+    Activities=[ActivityRecord{a574a748 u0 net.gingerbread.launcher/.MainActivity t4}]
+    askedCompatMode=false
+    lastThumbnail=null lastDescription=null
+    lastActiveTime=13236 (inactive for 98s)
+  * Recent #1: TaskRecord{a568b2d8 #3 A=com.android.launcher U=0 sz=1}
+    numActivities=1 rootWasReset=false userId=0 mTaskType=1 numFullscreen=1 mOnTopOfHome=false
+    affinity=com.android.launcher
+    intent={act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000000 cmp=com.android.launcher/com.android.launcher2.Launcher}
+    realActivity=com.android.launcher/com.android.launcher2.Launcher
+    Activities=[ActivityRecord{a51bef78 u0 com.android.launcher/com.android.launcher2.Launcher t3}]
+    askedCompatMode=false
+    lastThumbnail=android.graphics.Bitmap@a5691cb0 lastDescription=null
+    lastActiveTime=13197 (inactive for 98s)
+  * Recent #2: TaskRecord{a52d0e30 #2 A=com.android.sdksetup U=0 sz=0}
+    affinity=com.android.sdksetup
+    intent={act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800000 cmp=com.android.sdksetup/.DefaultActivity}
+    realActivity=com.android.sdksetup/.DefaultActivity
+    Activities=[]
+    askedCompatMode=false
+    lastThumbnail=null lastDescription=null
+    lastActiveTime=5063 (inactive for 106s)
+  * Recent #3: TaskRecord{a56823c0 #1 I=com.android.settings/.CryptKeeper U=0 sz=0}
+    intent={act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10800000 cmp=com.android.settings/.CryptKeeper}
+    realActivity=com.android.settings/.CryptKeeper
+    Activities=[]
+    askedCompatMode=false
+    lastThumbnail=null lastDescription=null
+    lastActiveTime=4984 (inactive for 106s)

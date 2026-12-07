@@ -8,8 +8,8 @@ Daemon will be stopped at the end of the build
 > Task :froyo:extractReleaseNativeSymbolTables NO-SOURCE
 > Task :froyo:mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :froyo:javaPreCompileRelease
-> Task :froyo:generateReleaseResValues
 > Task :froyo:checkReleaseDuplicateClasses
+> Task :froyo:generateReleaseResValues
 > Task :froyo:checkReleaseAarMetadata
 > Task :froyo:mapReleaseSourceSetPaths
 > Task :froyo:generateReleaseResources
@@ -22,8 +22,8 @@ Daemon will be stopped at the end of the build
 > Task :froyo:processReleaseManifest
 > Task :froyo:desugarReleaseFileDependencies
 > Task :froyo:mergeReleaseStartupProfile
-> Task :froyo:mergeReleaseArtProfile
 > Task :froyo:processReleaseManifestForPackage
+> Task :froyo:mergeReleaseArtProfile
 > Task :froyo:mergeReleaseShaders
 > Task :froyo:compileReleaseShaders NO-SOURCE
 > Task :froyo:generateReleaseAssets UP-TO-DATE
@@ -32,36 +32,28 @@ Daemon will be stopped at the end of the build
 > Task :froyo:mergeReleaseAssets
 
 > Task :froyo:compileReleaseJavaWithJavac
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1776: error: unreachable statement
-        return false;
-        ^
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1114: error: variable wifi might not have been initialized
-        if (wifi != null && wifi.getConnectionInfo() != null) {
-            ^
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:2694: error: unreported exception Exception; must be caught or declared to be thrown
-                    lambda$wifiConnect$5 = MainActivity.Bridge.this.lambda$wifiConnect$5(str, str2);
-                                                                                        ^
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:2711: error: unreported exception Exception; must be caught or declared to be thrown
-                    lambda$wifiForget$6 = MainActivity.Bridge.this.lambda$wifiForget$6(str);
-                                                                                      ^
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-4 errors
 
-> Task :froyo:compileReleaseJavaWithJavac FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796657009331.json
+> Task :froyo:dexBuilderRelease
+> Task :froyo:extractReleaseVersionControlInfo
+> Task :froyo:processReleaseJavaRes NO-SOURCE
+> Task :froyo:mergeDexRelease
+> Task :froyo:mergeReleaseJavaResource
+> Task :froyo:compressReleaseAssets
+> Task :froyo:compileReleaseArtProfile
+> Task :froyo:collectReleaseDependencies
+> Task :froyo:sdkReleaseDependencyData
+> Task :froyo:validateSigningRelease
+> Task :froyo:writeReleaseAppMetadata
+> Task :froyo:writeReleaseSigningConfigVersions
+> Task :froyo:optimizeReleaseResources
+> Task :froyo:packageRelease
+> Task :froyo:createReleaseApkListingFileRedirect
+> Task :froyo:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796657184906.json
 
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':froyo:compileReleaseJavaWithJavac'.
-> Compilation failed; see the compiler error output for details.
-
-* Try:
-> Run with --info option to get more log output.
-> Run with --scan to get full insights.
-
-BUILD FAILED in 29s
-23 actionable tasks: 23 executed
+BUILD SUCCESSFUL in 34s
+37 actionable tasks: 37 executed

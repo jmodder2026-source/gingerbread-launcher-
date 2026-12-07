@@ -1,0 +1,292 @@
+--------- beginning of main
+D/AndroidRuntime( 2502): Shutting down VM
+D/AndroidRuntime( 2560): 
+D/AndroidRuntime( 2560): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2560): CheckJNI is ON
+E/memtrack( 2560): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2560): failed to load memtrack module: -2
+D/AndroidRuntime( 2560): Calling main entry com.android.commands.am.Am
+--------- beginning of system
+I/ActivityManager( 1482): START u0 {flg=0x10000000 cmp=net.gingerbread.launcher/.MainActivity} from uid 0 on display 0
+E/libprocessgroup( 2572): failed to make and chown /acct/uid_10053: Read-only file system
+W/Zygote  ( 2572): createProcessGroup failed, kernel missing CONFIG_CGROUP_CPUACCT?
+I/ActivityManager( 1482): Start proc net.gingerbread.launcher for activity net.gingerbread.launcher/.MainActivity: pid=2572 uid=10053 gids={50053, 9997, 3003, 3002, 3001, 1028, 1015} abi=x86
+D/AndroidRuntime( 2560): Shutting down VM
+I/art     ( 1153): Explicit concurrent mark sweep GC freed 701(30KB) AllocSpace objects, 0(0B) LOS objects, 90% free, 110KB/1134KB, paused 24us total 2.664ms
+D/gralloc_ranchu( 1141): gralloc_alloc: Creating ashmem region of size 1642496
+I/art     ( 1153): Explicit concurrent mark sweep GC freed 0(0B) AllocSpace objects, 0(0B) LOS objects, 90% free, 110KB/1134KB, paused 29us total 3.354ms
+I/art     ( 1153): Explicit concurrent mark sweep GC freed 5(160B) AllocSpace objects, 0(0B) LOS objects, 90% free, 110KB/1134KB, paused 24us total 6.307ms
+I/ActivityThread( 2572): Switching default density from 160 to 240
+I/WebViewFactory( 2572): Loading com.android.webview version 37 (4174711-x86) (code 100007)
+I/LibraryLoader( 2572): Loading: webviewchromium
+I/LibraryLoader( 2572): Time to load native libraries: 11 ms (timestamps 118-129)
+I/LibraryLoader( 2572): Expected native library version number "",actual native library version number ""
+D/EGL_emulation( 2077): eglMakeCurrent: 0xaf612160: ver 3 0
+V/WebViewChromiumFactoryProvider( 2572): Binding Chromium to main looper Looper (main, tid 1) {32ad4b9a}
+I/LibraryLoader( 2572): Expected native library version number "",actual native library version number ""
+I/chromium( 2572): [INFO:library_loader_hooks.cc(106)] Chromium logging enabled: level = 0, default verbosity = 0
+I/BrowserStartupController( 2572): Initializing chromium process, renderers=0
+W/art     ( 2572): Attempt to remove local handle scope entry from IRT, ignoring
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+W/chromium( 2572): [WARNING:resource_bundle.cc(315)] locale_file_path.empty()
+I/chromium( 2572): [INFO:aw_browser_main_parts.cc(63)] Load from apk succesful, fd=29 off=46092 len=2953
+I/chromium( 2572): [INFO:aw_browser_main_parts.cc(78)] Loading webviewchromium.pak from, fd:30 off:228796 len:643667
+D/        ( 2572): HostConnection::get() New Host Connection established 0xad5b4e20, tid 2572
+D/EGL_emulation( 2572): eglCreateContext: 0xaf574400: maj 3 min 0 rcv 3
+D/EGL_emulation( 2572): eglMakeCurrent: 0xaf574400: ver 3 0
+E/eglCodecCommon( 2572): glUtilsParamSize: unknow param 0x00008cdf
+E/eglCodecCommon( 2572): glUtilsParamSize: unknow param 0x00008824
+W/chromium( 2572): [WARNING:proxy_service.cc(901)] PAC support disabled because there is no system implementation
+W/chromium( 2572): [WARNING:data_reduction_proxy_settings.cc(403)] SPDY proxy OFF at startup
+W/art     ( 2572): Attempt to remove local handle scope entry from IRT, ignoring
+W/AwContents( 2572): onDetachedFromWindow called when already detached. Ignoring
+W/art     ( 2572): Attempt to remove local handle scope entry from IRT, ignoring
+W/art     ( 2572): Attempt to remove local handle scope entry from IRT, ignoring
+W/art     ( 2572): Attempt to remove local handle scope entry from IRT, ignoring
+W/art     ( 2572): Attempt to remove local handle scope entry from IRT, ignoring
+W/art     ( 2572): Attempt to remove local handle scope entry from IRT, ignoring
+W/art     ( 2572): Attempt to remove local handle scope entry from IRT, ignoring
+D/ConnectivityService( 1482): listenForNetwork for NetworkRequest [ id=3, legacyType=-1, [ Transports: WIFI Capabilities: NOT_RESTRICTED&TRUSTED&NOT_VPN] ]
+D/ConnectivityService( 1482): handleRegisterNetworkRequest checking NetworkAgentInfo [MOBILE (LTE) - 100]
+I/ActivityManager( 1482): START u0 {act=android.settings.HOME_SETTINGS flg=0x10000000 cmp=com.android.settings/.Settings$HomeSettingsActivity} from uid 10053 on display 0
+D/gralloc_ranchu( 1141): gralloc_alloc: Creating ashmem region of size 147456
+D/        ( 1482): HostConnection::get() New Host Connection established 0x9e1bddd0, tid 1663
+E/SurfaceFlinger( 1141): Invalid crop rect: r = 480 (> 320)
+E/EGL_emulation( 1141): tid 1141: eglCreateSyncKHR(1865): error 0x3004 (EGL_BAD_ATTRIBUTE)
+D/ConnectivityService( 1482): listenForNetwork for NetworkRequest [ id=4, legacyType=-1, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ]
+D/ConnectivityService( 1482): handleRegisterNetworkRequest checking NetworkAgentInfo [MOBILE (LTE) - 100]
+D/ConnectivityService( 1482): apparently satisfied.  currentScore=50
+D/ConnectivityManager.CallbackHandler( 2572): CM callback handler got msg 524290
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+D/WifiService( 1482): New client listening to asynchronous messages
+D/gralloc_ranchu( 1141): gralloc_alloc: Creating ashmem region of size 1642496
+D/OpenGLRenderer( 2572): Render dirty regions requested: true
+D/Atlas   ( 2572): Validating map...
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+D/gralloc_ranchu( 1141): gralloc_alloc: Creating ashmem region of size 1642496
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+W/ResourceType( 1958): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1958): Failure retrieving resources for com.android.launcher: Resource ID #0x0
+W/ResourceType( 1958): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1958): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+D/OpenGLRenderer( 1958): Render dirty regions requested: true
+D/        ( 1958): HostConnection::get() New Host Connection established 0xad5b4e70, tid 1958
+D/Atlas   ( 1958): Validating map...
+D/gralloc_ranchu( 1141): gralloc_alloc: Creating ashmem region of size 1642496
+D/        ( 1958): HostConnection::get() New Host Connection established 0xafc410b0, tid 2625
+I/OpenGLRenderer( 1958): Initialized EGL, version 1.4
+D/EGL_emulation( 1958): eglCreateContext: 0xafc0c1c0: maj 3 min 0 rcv 3
+D/EGL_emulation( 1958): eglMakeCurrent: 0xafc0c1c0: ver 3 0
+E/StrictMode( 2269): A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+E/StrictMode( 2269): java.lang.Throwable: Explicit termination method 'close' not called
+E/StrictMode( 2269): 	at dalvik.system.CloseGuard.open(CloseGuard.java:184)
+E/StrictMode( 2269): 	at android.content.ContentResolver$CursorWrapperInner.<init>(ContentResolver.java:2447)
+E/StrictMode( 2269): 	at android.content.ContentResolver.query(ContentResolver.java:502)
+E/StrictMode( 2269): 	at android.content.CursorLoader.loadInBackground(CursorLoader.java:64)
+E/StrictMode( 2269): 	at android.content.CursorLoader.loadInBackground(CursorLoader.java:42)
+E/StrictMode( 2269): 	at android.content.AsyncTaskLoader.onLoadInBackground(AsyncTaskLoader.java:312)
+E/StrictMode( 2269): 	at android.content.AsyncTaskLoader$LoadTask.doInBackground(AsyncTaskLoader.java:69)
+E/StrictMode( 2269): 	at android.content.AsyncTaskLoader$LoadTask.doInBackground(AsyncTaskLoader.java:57)
+E/StrictMode( 2269): 	at android.os.AsyncTask$2.call(AsyncTask.java:288)
+E/StrictMode( 2269): 	at java.util.concurrent.FutureTask.run(FutureTask.java:237)
+E/StrictMode( 2269): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1112)
+E/StrictMode( 2269): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:587)
+E/StrictMode( 2269): 	at java.lang.Thread.run(Thread.java:818)
+W/CursorWrapperInner( 2269): Cursor finalized without prior close()
+E/eglCodecCommon( 1958): glUtilsParamSize: unknow param 0x00008cdf
+E/eglCodecCommon( 1958): glUtilsParamSize: unknow param 0x00008824
+D/OpenGLRenderer( 1958): Enabling debug mode 0
+D/EGL_emulation( 1958): eglMakeCurrent: 0xafc0c1c0: ver 3 0
+I/chromium( 2572): [INFO:CONSOLE(27)] "The key "viewport-fit" is not recognized and ignored.", source: https://appassets.androidplatform.net/assets/site/versions/2.2/index.html (27)
+I/chromium( 2572): [INFO:CONSOLE(27)] "The key "interactive-widget" is not recognized and ignored.", source: https://appassets.androidplatform.net/assets/site/versions/2.2/index.html (27)
+E/SQLiteLog( 2292): (284) automatic index on view_events(_id)
+E/StrictMode( 2340): A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+E/StrictMode( 2340): java.lang.Throwable: Explicit termination method 'release' not called
+E/StrictMode( 2340): 	at dalvik.system.CloseGuard.open(CloseGuard.java:184)
+E/StrictMode( 2340): 	at android.drm.DrmManagerClient.<init>(DrmManagerClient.java:258)
+E/StrictMode( 2340): 	at com.google.android.mms.pdu.PduPersister.<init>(PduPersister.java:288)
+E/StrictMode( 2340): 	at com.google.android.mms.pdu.PduPersister.getPduPersister(PduPersister.java:299)
+E/StrictMode( 2340): 	at com.android.mms.transaction.TransactionService.onNewIntent(TransactionService.java:224)
+E/StrictMode( 2340): 	at com.android.mms.transaction.TransactionService$ServiceHandler.handleMessage(TransactionService.java:626)
+E/StrictMode( 2340): 	at android.os.Handler.dispatchMessage(Handler.java:102)
+E/StrictMode( 2340): 	at android.os.Looper.loop(Looper.java:135)
+E/StrictMode( 2340): 	at android.os.HandlerThread.run(HandlerThread.java:61)
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+I/Choreographer( 1958): Skipped 36 frames!  The application may be doing too much work on its main thread.
+I/ActivityManager( 1482): Displayed com.android.settings/.Settings$HomeSettingsActivity: +874ms (total +1s140ms)
+W/chromium( 2572): [WARNING:simple_index_file.cc(337)] Could not map Simple Index file.
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+V/NFC     ( 2572): this device does not have NFC support
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+D/        ( 2572): HostConnection::get() New Host Connection established 0x9f1520b0, tid 2636
+D/EGL_emulation( 2572): eglCreateContext: 0xaf6b1160: maj 3 min 0 rcv 3
+D/EGL_emulation( 2572): eglMakeCurrent: 0xaf6b1160: ver 3 0
+E/eglCodecCommon( 2572): glUtilsParamSize: unknow param 0x00008cdf
+E/eglCodecCommon( 2572): glUtilsParamSize: unknow param 0x00008824
+I/GlobalDismissManager( 2269): no sender configured
+D/AlertService( 2269): Beginning updateAlertNotification
+D/AlertService( 2269): No fired or scheduled alerts
+D/AlertService( 2269): Scheduling next alarm with AlarmScheduler. sEventReminderReceived: null
+D/AlarmScheduler( 2269): No events found starting within 1 week.
+I/art     ( 1482): Explicit concurrent mark sweep GC freed 4654(353KB) AllocSpace objects, 1(13KB) LOS objects, 33% free, 7MB/10MB, paused 186us total 11.490ms
+D/TaskPersister( 1482): removeObsoleteFile: deleting file=4_task_thumbnail.png
+W/ResourceType( 1958): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1958): Failure retrieving resources for com.android.launcher: Resource ID #0x0
+W/ResourceType( 1958): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1958): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+D/BackupManagerService( 1482): Received broadcast Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.android.calendar flg=0x4000010 (has extras) }
+I/InputReader( 1482): Reconfiguring input devices.  changes=0x00000010
+I/InputReader( 1482): Reconfiguring input devices.  changes=0x00000010
+I/InputReader( 1482): Reconfiguring input devices.  changes=0x00000010
+I/InputReader( 1482): Reconfiguring input devices.  changes=0x00000010
+D/BackupManagerService( 1482): Received broadcast Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.android.email flg=0x4000010 (has extras) }
+D/BackupManagerService( 1482): Received broadcast Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.android.settings flg=0x4000010 (has extras) }
+D/BackupManagerService( 1482): Received broadcast Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.android.inputmethod.latin flg=0x4000010 (has extras) }
+W/ResourceType( 1958): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1958): Failure retrieving resources for com.android.launcher: Resource ID #0x0
+W/ResourceType( 1958): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1958): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+W/ResourceType( 1958): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1958): Failure retrieving resources for com.android.launcher: Resource ID #0x0
+W/ResourceType( 1958): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1958): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+W/ResourceType( 1958): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1958): Failure retrieving resources for com.android.launcher: Resource ID #0x0
+W/ResourceType( 1958): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1958): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+I/Launcher( 2077): Deferring update until onResume
+I/Launcher( 2077): Deferring update until onResume
+I/Launcher( 2077): Deferring update until onResume
+I/Launcher( 2077): Deferring update until onResume
+I/Launcher( 2077): Deferring update until onResume
+I/IndexDatabaseHelper( 1958): Bootstrapped database
+I/IndexDatabaseHelper( 1958): Using schema version: 115
+I/IndexDatabaseHelper( 1958): Index is fine
+D/Index   ( 1958): Deleting data for locale 'en_US' took 0 millis
+D/Index   ( 1958): Indexing locale 'en_US' took 2 millis
+D/Index   ( 1958): Deleting data for locale 'en_US' took 2 millis
+D/Index   ( 1958): Indexing locale 'en_US' took 1 millis
+D/Index   ( 1958): Deleting data for locale 'en_US' took 0 millis
+D/Index   ( 1958): Indexing locale 'en_US' took 2 millis
+D/Index   ( 1958): Deleting data for locale 'en_US' took 0 millis
+D/Index   ( 1958): Indexing locale 'en_US' took 1 millis
+I/chromium( 2572): [INFO:CONSOLE(27)] "The key "viewport-fit" is not recognized and ignored.", source: https://appassets.androidplatform.net/assets/site/versions/2.2/index.html (27)
+I/chromium( 2572): [INFO:CONSOLE(27)] "The key "interactive-widget" is not recognized and ignored.", source: https://appassets.androidplatform.net/assets/site/versions/2.2/index.html (27)
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+I/ActivityManager( 1482): Waited long enough for: ServiceRecord{39abfa5a u0 com.android.music/.MediaPlaybackService}
+I/ActivityManager( 1482): Waited long enough for: ServiceRecord{1e82270d u0 com.android.calendar/.alerts.InitAlarmsService}
+D/AlarmManagerService( 1482): Kernel timezone updated to 0 minutes west of GMT
+D/AlarmManagerService( 1482): Setting time of day to sec=1796657332
+V/AlarmClock( 2182): AlarmInitReceiver android.intent.action.TIME_SET
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+V/AlarmClock( 2182): AlarmInitReceiver finished
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+D/InitAlarmsService( 2269): Clearing and rescheduling alarms.
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+I/MediaFocusControl( 1482):  AudioFocus  abandonAudioFocus() from android.media.AudioManager@1d86d845com.android.music.MediaPlaybackService$3@32ad4b9a
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+D/AndroidRuntime( 2654): 
+D/AndroidRuntime( 2654): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2654): CheckJNI is ON
+E/memtrack( 2654): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2654): failed to load memtrack module: -2
+D/AndroidRuntime( 2654): Calling main entry com.android.commands.input.Input
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_DOWN, id[0]=0, x[0]=240.0, y[0]=700.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80426, downTime=80426, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=700.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80426, downTime=80426, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=691.25, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80433, downTime=80433, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=670.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80450, downTime=80450, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=648.75, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80467, downTime=80467, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=628.75, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80483, downTime=80483, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=607.5, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80500, downTime=80500, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=586.25, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80517, downTime=80517, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=566.25, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80533, downTime=80533, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=545.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80550, downTime=80550, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=523.75, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80567, downTime=80567, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=503.75, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80583, downTime=80583, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=482.5, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80600, downTime=80600, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=461.25, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80617, downTime=80617, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=441.25, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80633, downTime=80633, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=420.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80650, downTime=80650, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=398.75, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80667, downTime=80667, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=378.75, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80683, downTime=80683, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=357.5, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80700, downTime=80700, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=336.25, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80717, downTime=80717, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=316.25, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80733, downTime=80733, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=295.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80750, downTime=80750, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=273.75, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80767, downTime=80767, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=252.5, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80784, downTime=80784, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=232.5, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80800, downTime=80800, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_MOVE, id[0]=0, x[0]=240.0, y[0]=211.25, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80817, downTime=80817, deviceId=0, source=0x1002 }
+I/Input   ( 2654): injectMotionEvent: MotionEvent { action=ACTION_UP, id[0]=0, x[0]=240.0, y[0]=200.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=80833, downTime=80833, deviceId=0, source=0x1002 }
+D/AndroidRuntime( 2654): Shutting down VM
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+D/AndroidRuntime( 2670): 
+D/AndroidRuntime( 2670): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2670): CheckJNI is ON
+E/memtrack( 2670): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2670): failed to load memtrack module: -2
+D/AndroidRuntime( 2670): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2670): Shutting down VM
+D/AndroidRuntime( 2682): 
+D/AndroidRuntime( 2682): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2682): CheckJNI is ON
+E/memtrack( 2682): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2682): failed to load memtrack module: -2
+D/AndroidRuntime( 2682): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2682): Shutting down VM
+D/gralloc_ranchu( 1141): gralloc_alloc: Creating ashmem region of size 819200
+E/EGL_emulation( 1141): tid 1141: eglCreateSyncKHR(1865): error 0x3004 (EGL_BAD_ATTRIBUTE)
+V/ActivityManager( 1482): Display changed displayId=0
+I/ActivityManager( 1482): Config changes=480 {1.0 310mcc260mnc en_US ldltr sw320dp w569dp h303dp 240dpi nrml long land finger -keyb/v/h tball/v s.10}
+I/InputReader( 1482): Reconfiguring input devices.  changes=0x00000004
+I/InputReader( 1482): Device reconfigured: id=0, name='qwerty2', size 480x960, orientation 1, mode 1, display id 0
+W/ResourceType( 1958): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1958): Failure retrieving resources for com.android.launcher: Resource ID #0x0
+W/ResourceType( 1958): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1958): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+D/EGL_emulation( 1750): eglMakeCurrent: 0xaf930100: ver 3 0
+D/EGL_emulation( 1958): eglMakeCurrent: 0xafc0c1c0: ver 3 0
+I/WindowManager( 1482): Screen frozen for +90ms due to Window{1c3563dc u0 com.android.settings/com.android.settings.Settings$HomeSettingsActivity}
+I/art     ( 1482): Explicit concurrent mark sweep GC freed 16795(1110KB) AllocSpace objects, 4(68KB) LOS objects, 33% free, 7MB/10MB, paused 184us total 11.578ms
+D/AndroidRuntime( 2698): 
+D/AndroidRuntime( 2698): >>>>>> AndroidRuntime START com.android.internal.os.RuntimeInit <<<<<<
+D/AndroidRuntime( 2698): CheckJNI is ON
+E/memtrack( 2698): Couldn't load memtrack module (No such file or directory)
+E/android.os.Debug( 2698): failed to load memtrack module: -2
+D/AndroidRuntime( 2698): Calling main entry com.android.commands.content.Content
+D/AndroidRuntime( 2698): Shutting down VM
+D/gralloc_ranchu( 1141): gralloc_alloc: Creating ashmem region of size 819200
+E/EGL_emulation( 1141): tid 1141: eglCreateSyncKHR(1865): error 0x3004 (EGL_BAD_ATTRIBUTE)
+V/ActivityManager( 1482): Display changed displayId=0
+I/ActivityManager( 1482): Config changes=480 {1.0 310mcc260mnc en_US ldltr sw320dp w320dp h552dp 240dpi nrml long port finger -keyb/v/h tball/v s.11}
+I/InputReader( 1482): Reconfiguring input devices.  changes=0x00000004
+I/InputReader( 1482): Device reconfigured: id=0, name='qwerty2', size 480x960, orientation 0, mode 1, display id 0
+I/art     ( 1958): Explicit concurrent mark sweep GC freed 5062(291KB) AllocSpace objects, 1(20KB) LOS objects, 39% free, 2017KB/3MB, paused 144us total 4.547ms
+I/art     ( 1958): Explicit concurrent mark sweep GC freed 1517(83KB) AllocSpace objects, 0(0B) LOS objects, 39% free, 1934KB/3MB, paused 93us total 3.085ms
+I/art     ( 1958): Explicit concurrent mark sweep GC freed 3(96B) AllocSpace objects, 0(0B) LOS objects, 39% free, 1934KB/3MB, paused 95us total 2.769ms
+D/EGL_emulation( 1750): eglMakeCurrent: 0xaf930100: ver 3 0
+E/StrictMode( 1958): class com.android.settings.Settings$HomeSettingsActivity; instances=2; limit=1
+E/StrictMode( 1958): android.os.StrictMode$InstanceCountViolation: class com.android.settings.Settings$HomeSettingsActivity; instances=2; limit=1
+E/StrictMode( 1958): 	at android.os.StrictMode.setClassInstanceLimit(StrictMode.java:1)
+W/ResourceType( 1958): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1958): Failure retrieving resources for com.android.launcher: Resource ID #0x0
+W/ResourceType( 1958): No package identifier when getting value for resource number 0x00000000
+W/PackageManager( 1958): Failure retrieving resources for net.gingerbread.launcher: Resource ID #0x0
+D/EGL_emulation( 1958): eglMakeCurrent: 0xafc0c1c0: ver 3 0
+I/WindowManager( 1482): Screen frozen for +112ms due to Window{f077c0c u0 com.android.settings/com.android.settings.Settings$HomeSettingsActivity}
+I/art     ( 1482): Explicit concurrent mark sweep GC freed 3401(163KB) AllocSpace objects, 0(0B) LOS objects, 33% free, 7MB/10MB, paused 165us total 11.060ms
+E/BluetoothAdapter( 2572): Bluetooth binder is null
+E/BluetoothAdapter( 2572): Bluetooth binder is null
