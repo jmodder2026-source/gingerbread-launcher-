@@ -1,1 +1,2 @@
-js 254 css 96 errors 0
+js 342 css 137 errors 1
+  versions/2.3.6/gb-launcher.css: legacy-css: <css input>:1:60: Unclosed bracket
