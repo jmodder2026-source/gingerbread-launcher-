@@ -23,7 +23,7 @@ jobs:
       - name: Web pages for Android 4.4's WebView
         run: |
           cd froyo/legacy && npm ci --no-audit --no-fund
-          node convert.js ../site ../build/generated-site/site 2.2 2.1 | tee ../../convert.txt
+          node convert.js ../site ../build/generated-site/site 2.2 2.1 2.3.6 | tee ../../convert.txt
       - name: Build
         run: gradle :froyo:assembleRelease --no-daemon 2>&1 | tee build.txt; test ${PIPESTATUS[0]} = 0
       - name: Lint (calls newer than Android 4.4)

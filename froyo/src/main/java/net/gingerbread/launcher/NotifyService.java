@@ -52,7 +52,7 @@ public class NotifyService extends NotificationListenerService {
             String str = "";
             String obj = charSequence2 == null ? "" : charSequence2.toString();
             String obj2 = charSequence3 == null ? obj : charSequence3.toString();
-            JSONObject put = new JSONObject().put("key", statusBarNotification.getKey()).put("app", statusBarNotification.getPackageName());
+            JSONObject put = new JSONObject().put("key", Compat.key(statusBarNotification)).put("app", statusBarNotification.getPackageName());
             if (charSequence != null) {
                 str = charSequence.toString();
             }
@@ -61,7 +61,7 @@ public class NotifyService extends NotificationListenerService {
             JSONArray put3 = new JSONArray().put(put2);
             for (int i = 0; i < jSONArray.length() && put3.length() < 60; i++) {
                 JSONObject jSONObject = jSONArray.getJSONObject(i);
-                if (!jSONObject.optString("key").equals(statusBarNotification.getKey())) {
+                if (!jSONObject.optString("key").equals(Compat.key(statusBarNotification))) {
                     put3.put(jSONObject);
                 }
             }
@@ -92,7 +92,7 @@ public class NotifyService extends NotificationListenerService {
     public void onNotificationPosted(StatusBarNotification statusBarNotification) {
         if ("com.sec.android.app.launcher".equals(statusBarNotification.getPackageName())) {
             if (statusBarNotification.isClearable()) {
-                cancelNotification(statusBarNotification.getKey());
+                Compat.cancel(this, statusBarNotification);
                 return;
             }
             return;
@@ -231,7 +231,7 @@ public class NotifyService extends NotificationListenerService {
                 if (charSequence != null || charSequence2 != null) {
                     try {
                         String str = "";
-                        JSONObject put = new JSONObject().put("key", statusBarNotification.getKey()).put("kind", kind).put("app", statusBarNotification.getPackageName()).put("title", charSequence == null ? "" : charSequence.toString());
+                        JSONObject put = new JSONObject().put("key", Compat.key(statusBarNotification)).put("kind", kind).put("app", statusBarNotification.getPackageName()).put("title", charSequence == null ? "" : charSequence.toString());
                         if (charSequence2 != null) {
                             str = charSequence2.toString();
                         }
@@ -254,7 +254,7 @@ public class NotifyService extends NotificationListenerService {
     boolean open(String str) {
         try {
             for (StatusBarNotification statusBarNotification : getActiveNotifications()) {
-                if (statusBarNotification.getKey().equals(str)) {
+                if (Compat.key(statusBarNotification).equals(str)) {
                     PendingIntent pendingIntent = statusBarNotification.getNotification().contentIntent;
                     if (pendingIntent != null) {
                         if (Build.VERSION.SDK_INT >= 34) {
@@ -279,7 +279,7 @@ public class NotifyService extends NotificationListenerService {
         try {
             for (StatusBarNotification statusBarNotification : getActiveNotifications()) {
                 if (kind(statusBarNotification) != null && statusBarNotification.isClearable()) {
-                    cancelNotification(statusBarNotification.getKey());
+                    Compat.cancel(this, statusBarNotification);
                 }
             }
         } catch (Exception unused) {

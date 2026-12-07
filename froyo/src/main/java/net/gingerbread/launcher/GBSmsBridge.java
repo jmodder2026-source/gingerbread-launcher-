@@ -44,7 +44,7 @@ public class GBSmsBridge {
         };
         IntentFilter intentFilter = new IntentFilter(SENT);
         if (Build.VERSION.SDK_INT >= 26) {
-            activity.registerReceiver(broadcastReceiver, intentFilter, null, null, 4);
+            if (android.os.Build.VERSION.SDK_INT >= 26) activity.registerReceiver(broadcastReceiver, intentFilter, null, null, 4); else activity.registerReceiver(broadcastReceiver, intentFilter, null, null);
         } else {
             activity.registerReceiver(broadcastReceiver, intentFilter);
         }
@@ -126,7 +126,7 @@ public class GBSmsBridge {
 
     @JavascriptInterface
     public boolean secureSettings() {
-        return this.activity.checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") == 0;
+        return Compat.granted(this.activity, "android.permission.WRITE_SECURE_SETTINGS");
     }
 
     void mailAsync(final String str, final Callable<String> callable) {
@@ -198,7 +198,7 @@ public class GBSmsBridge {
 
     @JavascriptInterface
     public boolean canSend() {
-        return this.activity.checkSelfPermission("android.permission.SEND_SMS") == 0;
+        return Compat.granted(this.activity, "android.permission.SEND_SMS");
     }
 
     @JavascriptInterface
@@ -206,7 +206,7 @@ public class GBSmsBridge {
         this.activity.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.GBSmsBridge.11
             @Override // java.lang.Runnable
             public void run() {
-                GBSmsBridge.this.activity.requestPermissions(new String[]{"android.permission.SEND_SMS"}, 7311);
+                Compat.request(GBSmsBridge.this.activity, new String[]{"android.permission.SEND_SMS"}, 7311);
             }
         });
     }

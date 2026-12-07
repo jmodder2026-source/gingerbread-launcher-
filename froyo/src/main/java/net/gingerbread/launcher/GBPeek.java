@@ -14,7 +14,7 @@ class GBPeek {
     }
 
     static boolean secure(Context context) {
-        return context.checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") == 0;
+        return Compat.granted(context, "android.permission.WRITE_SECURE_SETTINGS");
     }
 
     static void on(Context context) {
@@ -34,7 +34,7 @@ class GBPeek {
             if (Build.VERSION.SDK_INT >= 28) {
                 try {
                     NotificationManager notificationManager = (NotificationManager) context.getSystemService("notification");
-                    if (notificationManager != null && notificationManager.isNotificationPolicyAccessGranted()) {
+                    if (notificationManager != null && Compat.policyAccess(notificationManager)) {
                         int currentInterruptionFilter = notificationManager.getCurrentInterruptionFilter();
                         if (context.getSharedPreferences("gbpeek", 0).getBoolean("active", false) && currentInterruptionFilter == 2) {
                             on = true;
@@ -67,7 +67,7 @@ class GBPeek {
                 SharedPreferences sharedPreferences2 = context.getSharedPreferences("gbpeek", 0);
                 if (sharedPreferences2.getBoolean("active", false)) {
                     NotificationManager notificationManager = (NotificationManager) context.getSystemService("notification");
-                    if (notificationManager != null && notificationManager.isNotificationPolicyAccessGranted()) {
+                    if (notificationManager != null && Compat.policyAccess(notificationManager)) {
                         notificationManager.setInterruptionFilter(1);
                         notificationManager.setNotificationPolicy(new NotificationManager.Policy(sharedPreferences2.getInt("cat", 0), sharedPreferences2.getInt("calls", 0), sharedPreferences2.getInt("msgs", 0), sharedPreferences2.getInt("fx", 0)));
                         sharedPreferences2.edit().putBoolean("active", false).commit();

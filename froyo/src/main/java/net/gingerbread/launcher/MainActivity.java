@@ -151,12 +151,61 @@ public class MainActivity extends Activity {
     private volatile boolean usbPlugged;
     private WebView web;
     private ConnectivityManager.NetworkCallback wifiCallback;
-    private static final String[] VERSIONS = {"2.2", "2.2", "2.2", "2.2"};
+    private static final String[] VERSIONS = {"2.2", "2.1", "2.3.6"};
     private static final Pattern LAUNCHER_MODE = Pattern.compile("^/assets/site/versions/(4\\.0\\.4)/(index\\.html)?$");
     private static final int[] TIMEOUTS = {15000, 30000, 60000, 120000, 600000, 1800000, Integer.MAX_VALUE};
     private int realProgress = 100;
     private final Set<Network> wifiNetworks = Collections.synchronizedSet(new HashSet());
     private final Set<Network> cellNetworks = Collections.synchronizedSet(new HashSet());
+    // Android 4.4 (no network callbacks): Wi-Fi / mobile data from the CONNECTIVITY_ACTION broadcast.
+    private volatile boolean legacyWifi, legacyCell;
+    private BroadcastReceiver legacyNetReceiver;
+
+    private boolean cellUp() { return Build.VERSION.SDK_INT >= 21 ? !this.cellNetworks.isEmpty() : this.legacyCell; }
+    private boolean wifiUp() { return Build.VERSION.SDK_INT >= 21 ? !this.wifiNetworks.isEmpty() : this.legacyWifi; }
+
+    @SuppressWarnings("deprecation")
+    private void watchNetworksKitKat() {
+        if (this.legacyNetReceiver != null) return;
+        this.legacyNetReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+                boolean wifi = false, cell = false;
+                try {
+                    android.net.NetworkInfo w = cm == null ? null : cm.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
+                    android.net.NetworkInfo m = cm == null ? null : cm.getNetworkInfo(ConnectivityManager.TYPE_MOBILE);
+                    wifi = w != null && w.isConnected();
+                    cell = m != null && m.isConnected();
+                } catch (Exception ignored) { }
+                boolean changed = wifi != MainActivity.this.legacyWifi || cell != MainActivity.this.legacyCell;
+                MainActivity.this.legacyWifi = wifi;
+                MainActivity.this.legacyCell = cell;
+                if (changed) { MainActivity.this.tellPageWifi(); MainActivity.this.tellPagePhone(); }
+            }
+        };
+        try { registerReceiver(this.legacyNetReceiver, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION)); } catch (Exception ignored) { }
+    }
+
+    /** Signal bars 0-4: SignalStrength.getLevel (6.0+), else from the GSM / CDMA readings as Android 4.4 did. */
+    @SuppressWarnings("deprecation")
+    static int signalBars(SignalStrength s) {
+        if (Build.VERSION.SDK_INT >= 23) return s.getLevel();
+        if (s.isGsm()) {
+            int asu = s.getGsmSignalStrength();
+            if (asu <= 2 || asu == 99) return 0;
+            if (asu >= 12) return 4;
+            if (asu >= 8) return 3;
+            if (asu >= 5) return 2;
+            return 1;
+        }
+        int dbm = s.getCdmaDbm();
+        if (dbm >= -75) return 4;
+        if (dbm >= -85) return 3;
+        if (dbm >= -95) return 2;
+        if (dbm >= -100) return 1;
+        return 0;
+    }
     private volatile int signalLevel = 4;
     private final Handler keys = new Handler(Looper.getMainLooper());
     private long lastMobileBytes = -1;
@@ -164,7 +213,7 @@ public class MainActivity extends Activity {
         @Override // java.lang.Runnable
         public void run() {
             long mobileRxBytes = TrafficStats.getMobileRxBytes() + TrafficStats.getMobileTxBytes();
-            boolean z = !MainActivity.this.cellNetworks.isEmpty() && MainActivity.this.lastMobileBytes >= 0 && mobileRxBytes > MainActivity.this.lastMobileBytes;
+            boolean z = MainActivity.this.cellUp() && MainActivity.this.lastMobileBytes >= 0 && mobileRxBytes > MainActivity.this.lastMobileBytes;
             MainActivity.this.lastMobileBytes = mobileRxBytes;
             if (z != MainActivity.this.dataActive) {
                 MainActivity.this.dataActive = z;
@@ -223,39 +272,59 @@ public class MainActivity extends Activity {
         webView2.addJavascriptInterface(new GBSmsBridge(this, webView2), "GBSms");
         webView2.addJavascriptInterface(new GBSystemBridge(this), "GBSys");
         this.web.setWebViewClient(new WebViewClient() { // from class: net.gingerbread.launcher.MainActivity.2
-            @Override // android.webkit.WebViewClient
-            public WebResourceResponse shouldInterceptRequest(WebView webView3, WebResourceRequest webResourceRequest) {
-                WebResourceResponse launcherPage;
-                WebResourceResponse lambda$onCreate$0;
-                Uri url = webResourceRequest.getUrl();
+            // The launcher's own pages, app icons and the 4.0.4 launcher mode, from the app's assets.
+            private WebResourceResponse intercept(Uri url) {
                 String path = url.getPath();
                 if ("appassets.androidplatform.net".equals(url.getHost()) && path != null) {
-                    if (path.startsWith(MainActivity.ICON_PATH) && (lambda$onCreate$0 = MainActivity.this.lambda$onCreate$0(path.substring(23))) != null) {
-                        return lambda$onCreate$0;
+                    if (path.startsWith(MainActivity.ICON_PATH)) {
+                        WebResourceResponse icon = MainActivity.this.lambda$onCreate$0(path.substring(23));
+                        if (icon != null) return icon;
                     }
                     Matcher matcher = MainActivity.LAUNCHER_MODE.matcher(path);
-                    if (matcher.matches() && (launcherPage = MainActivity.this.launcherPage(matcher.group(1))) != null) {
-                        return launcherPage;
+                    if (matcher.matches()) {
+                        WebResourceResponse page = MainActivity.this.launcherPage(matcher.group(1));
+                        if (page != null) return page;
                     }
                 }
                 return build.shouldInterceptRequest(url);
             }
 
+            @Override // Android 5.0 and up
+            @android.annotation.TargetApi(21)
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return intercept(request.getUrl());
+            }
+
+            @Override // Android 4.4 (HTC Desire 320): only this one is called
+            @SuppressWarnings("deprecation")
+            public WebResourceResponse shouldInterceptRequest(WebView view, String url) {
+                if (Build.VERSION.SDK_INT >= 21) return super.shouldInterceptRequest(view, url);
+                return intercept(Uri.parse(url));
+            }
+
             @Override // android.webkit.WebViewClient
             public void onPageFinished(WebView webView3, String str) {
-                CallService.reportAll();
+                if (Build.VERSION.SDK_INT >= 23) CallService.reportAll();
                 MainActivity mainActivity = MainActivity.this;
                 mainActivity.handleDialIntent(mainActivity.getIntent());
             }
 
-            @Override // android.webkit.WebViewClient
-            public boolean shouldOverrideUrlLoading(WebView webView3, WebResourceRequest webResourceRequest) {
-                Uri url = webResourceRequest.getUrl();
-                if ("appassets.androidplatform.net".equals(url.getHost())) {
-                    return false;
-                }
+            private boolean open(Uri url) {
+                if ("appassets.androidplatform.net".equals(url.getHost())) return false;
                 MainActivity.this.startSafely(new Intent("android.intent.action.VIEW", url));
                 return true;
+            }
+
+            @Override // Android 7.0 and up
+            @android.annotation.TargetApi(24)
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return open(request.getUrl());
+            }
+
+            @Override // Android 4.4 - 6.0
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return open(Uri.parse(url));
             }
         });
         this.web.setWebChromeClient(new AnonymousClass3());
@@ -288,7 +357,7 @@ public class MainActivity extends Activity {
         };
         watchWifi();
         watchBatteryAndAlarm();
-        CallService.sink = new CallService.Sink() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda16
+        if (Compat.telecom()) CallService.sink = new CallService.Sink() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda16
             @Override // net.gingerbread.launcher.CallService.Sink
             public final void onCall(String str, boolean z) {
                 MainActivity.this.onCallReport(str, z);
@@ -375,8 +444,7 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public boolean alarmSet() {
-        AlarmManager alarmManager = (AlarmManager) getSystemService(NotificationCompat.CATEGORY_ALARM);
-        return (alarmManager == null || alarmManager.getNextAlarmClock() == null) ? false : true;
+        return Compat.alarmSet(this);
     }
 
     private void watchBatteryAndAlarm() {
@@ -423,7 +491,7 @@ public class MainActivity extends Activity {
     }
 
     private String dataType() {
-        if (this.cellNetworks.isEmpty()) {
+        if (!cellUp()) {
             return "";
         }
         TelephonyManager telephonyManager = (TelephonyManager) getSystemService("phone");
@@ -523,6 +591,7 @@ public class MainActivity extends Activity {
     }
 
     private boolean vpnOn() {
+        if (Build.VERSION.SDK_INT < 21) return false;   // no VPN transport info before Android 5.0
         try {
             ConnectivityManager connectivityManager = (ConnectivityManager) getSystemService("connectivity");
             for (Network network : connectivityManager.getAllNetworks()) {
@@ -645,7 +714,7 @@ public class MainActivity extends Activity {
             PhoneStateListener phoneStateListener = new PhoneStateListener() { // from class: net.gingerbread.launcher.MainActivity.6
                 @Override // android.telephony.PhoneStateListener
                 public void onSignalStrengthsChanged(SignalStrength signalStrength) {
-                    MainActivity.this.signalLevel = Math.max(0, Math.min(4, signalStrength.getLevel()));
+                    MainActivity.this.signalLevel = Math.max(0, Math.min(4, MainActivity.signalBars(signalStrength)));
                     MainActivity.this.tellPagePhone();
                 }
 
@@ -677,7 +746,7 @@ public class MainActivity extends Activity {
             } catch (SecurityException unused2) {
                 this.signalListener = null;
             }
-            if (this.signalListener != null && checkSelfPermission("android.permission.READ_PHONE_STATE") == 0) {
+            if (this.signalListener != null && Compat.granted(this, "android.permission.READ_PHONE_STATE")) {
                 try {
                     telephonyManager.listen(this.signalListener, 329);
                 } catch (SecurityException unused3) {
@@ -688,6 +757,7 @@ public class MainActivity extends Activity {
         if (connectivityManager == null) {
             return;
         }
+        if (Build.VERSION.SDK_INT < 21) { watchNetworksKitKat(); return; }
         this.cellCallback = new ConnectivityManager.NetworkCallback() { // from class: net.gingerbread.launcher.MainActivity.7
             @Override // android.net.ConnectivityManager.NetworkCallback
             public void onAvailable(Network network) {
@@ -803,7 +873,7 @@ public class MainActivity extends Activity {
     }
 
     private String writeSystem(String str, int i) {
-        if (!Settings.System.canWrite(this)) {
+        if (!Compat.canWrite(this)) {
             return openSettings("android.settings.action.MANAGE_WRITE_SETTINGS");
         }
         try {
@@ -844,7 +914,7 @@ public class MainActivity extends Activity {
                 } catch (SecurityException unused2) {
                 }
             }
-            return (notificationManager == null || notificationManager.isNotificationPolicyAccessGranted()) ? "no" : openSettings("android.settings.NOTIFICATION_POLICY_ACCESS_SETTINGS");
+            return Compat.policyAccess(notificationManager) ? "no" : openSettings("android.settings.NOTIFICATION_POLICY_ACCESS_SETTINGS");
         }
     }
 
@@ -894,7 +964,7 @@ public class MainActivity extends Activity {
             case "brightness": {
                 int level = Math.max(1, Math.min(255, Math.round(Float.parseFloat(value) * 255f / 100f)));
                 // Until "Modify system settings" is allowed, at least the launcher's own screen takes the brightness.
-                boolean system = Settings.System.canWrite(this);
+                boolean system = Compat.canWrite(this);
                 android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
                 lp.screenBrightness = system ? -1f : level / 255f;
                 getWindow().setAttributes(lp);
@@ -933,7 +1003,7 @@ public class MainActivity extends Activity {
     }
 
     private boolean locationAllowed() {
-        return checkSelfPermission("android.permission.ACCESS_FINE_LOCATION") == 0;
+        return Compat.granted(this, "android.permission.ACCESS_FINE_LOCATION");
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -958,7 +1028,7 @@ public class MainActivity extends Activity {
     public String wifiScan() {
         boolean z = true;
         if (!locationAllowed()) {
-            requestPermissions(new String[]{"android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"}, 11);
+            Compat.request(this, new String[]{"android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"}, 11);
             return "asking";
         }
         LocationManager locationManager = (LocationManager) getSystemService("location");
@@ -1159,7 +1229,7 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public boolean wifiConnected() {
-        return !this.wifiNetworks.isEmpty();
+        return wifiUp();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -1185,6 +1255,7 @@ public class MainActivity extends Activity {
         if (connectivityManager == null) {
             return;
         }
+        if (Build.VERSION.SDK_INT < 21) { watchNetworksKitKat(); return; }
         this.wifiCallback = new ConnectivityManager.NetworkCallback() { // from class: net.gingerbread.launcher.MainActivity.8
             @Override // android.net.ConnectivityManager.NetworkCallback
             public void onAvailable(Network network) {
@@ -1223,7 +1294,7 @@ public class MainActivity extends Activity {
             permissionRequest.deny();
             return;
         }
-        if (checkSelfPermission("android.permission.CAMERA") == 0) {
+        if (Compat.granted(this, "android.permission.CAMERA")) {
             permissionRequest.grant(new String[]{"android.webkit.resource.VIDEO_CAPTURE"});
             return;
         }
@@ -1232,10 +1303,11 @@ public class MainActivity extends Activity {
             permissionRequest2.deny();
         }
         this.pendingCamera = permissionRequest;
-        requestPermissions(new String[]{"android.permission.CAMERA"}, 7);
+        Compat.request(this, new String[]{"android.permission.CAMERA"}, 7);
     }
 
     boolean isDefaultDialer() {
+        if (!Compat.telecom()) return false;
         TelecomManager telecomManager = (TelecomManager) getSystemService("telecom");
         return telecomManager != null && getPackageName().equals(telecomManager.getDefaultDialerPackage());
     }
@@ -1404,7 +1476,7 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$showFallbackCall$9(final String str, DialogInterface dialogInterface, int i) {
-        CallService.act(str, "answer", "");
+        if (Compat.telecom()) CallService.act(str, "answer", "");
         this.fallbackDialogs.remove(str);
         if (this.shownCalls.contains(str)) {
             return;
@@ -1419,13 +1491,13 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$showFallbackCall$10(String str, DialogInterface dialogInterface, int i) {
-        CallService.act(str, "reject", "");
+        if (Compat.telecom()) CallService.act(str, "reject", "");
         this.fallbackDialogs.remove(str);
     }
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$showFallbackCall$11(String str, DialogInterface dialogInterface, int i) {
-        CallService.act(str, "hangup", "");
+        if (Compat.telecom()) CallService.act(str, "hangup", "");
         this.fallbackDialogs.remove(str);
     }
 
@@ -1454,7 +1526,7 @@ public class MainActivity extends Activity {
     }
 
     private void updateProximity() {
-        boolean onEarpiece = CallService.onEarpiece();
+        boolean onEarpiece = Compat.telecom() && CallService.onEarpiece();
         try {
             if (this.proximityLock == null) {
                 PowerManager powerManager = (PowerManager) getSystemService("power");
@@ -1507,7 +1579,7 @@ public class MainActivity extends Activity {
             return;
         }
         Uri fromParts = Uri.fromParts("tel", replaceAll, null);
-        if (checkSelfPermission("android.permission.CALL_PHONE") == 0) {
+        if (Compat.granted(this, "android.permission.CALL_PHONE")) {
             if (!isDefaultDialer() && !this.askedDialerForCall) {
                 this.askedDialerForCall = true;
                 this.askedDialer = true;
@@ -1529,7 +1601,7 @@ public class MainActivity extends Activity {
             return;
         }
         this.pendingCall = replaceAll;
-        requestPermissions(new String[]{"android.permission.CALL_PHONE"}, 9);
+        Compat.request(this, new String[]{"android.permission.CALL_PHONE"}, 9);
     }
 
     @Override // android.app.Activity
@@ -1679,7 +1751,7 @@ public class MainActivity extends Activity {
                 } finally {
                 }
             }
-            if (checkSelfPermission("android.permission.WRITE_EXTERNAL_STORAGE") != 0) {
+            if (!Compat.granted(this, "android.permission.WRITE_EXTERNAL_STORAGE")) {
                 runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda0
                     @Override // java.lang.Runnable
                     public final void run() {
@@ -1709,7 +1781,7 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$savePicture$12() {
-        requestPermissions(new String[]{"android.permission.WRITE_EXTERNAL_STORAGE"}, 8);
+        Compat.request(this, new String[]{"android.permission.WRITE_EXTERNAL_STORAGE"}, 8);
     }
 
     private void hideStatusBar() {
@@ -1763,7 +1835,7 @@ public class MainActivity extends Activity {
             return;
         }
         if (intent.getBooleanExtra(EXTRA_CALL, false)) {
-            CallService.reportAll();
+            if (Compat.telecom()) CallService.reportAll();
         } else {
             if (handleDialIntent(intent)) {
                 return;
@@ -1898,7 +1970,7 @@ public class MainActivity extends Activity {
         ConnectivityManager connectivityManager;
         ConnectivityManager connectivityManager2;
         TelephonyManager telephonyManager;
-        if (CallService.sink != null) {
+        if (Compat.telecom() && CallService.sink != null) {
             CallService.sink = null;
         }
         NotifyService.sink = null;
@@ -1940,6 +2012,10 @@ public class MainActivity extends Activity {
             } catch (RuntimeException unused2) {
             }
         }
+        if (this.legacyNetReceiver != null) {
+            try { unregisterReceiver(this.legacyNetReceiver); } catch (RuntimeException ignored) { }
+            this.legacyNetReceiver = null;
+        }
         WebView webView2 = this.web;
         if (webView2 != null) {
             webView2.destroy();
@@ -1967,7 +2043,7 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setMediaPlaybackRequiresUserGesture(true);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(this.realWeb, true);
+        if (Build.VERSION.SDK_INT >= 21) CookieManager.getInstance().setAcceptThirdPartyCookies(this.realWeb, true);
         this.realWeb.setWebViewClient(new WebViewClient() { // from class: net.gingerbread.launcher.MainActivity.9
             /* JADX WARN: Unreachable blocks removed: 2, instructions: 3 */
             @Override // android.webkit.WebViewClient
@@ -2031,13 +2107,13 @@ public class MainActivity extends Activity {
 
             @Override // android.webkit.WebChromeClient
             public void onGeolocationPermissionsShowPrompt(String str, GeolocationPermissions.Callback callback) {
-                if (MainActivity.this.checkSelfPermission("android.permission.ACCESS_FINE_LOCATION") == 0 || MainActivity.this.checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") == 0) {
+                if (Compat.granted(MainActivity.this, "android.permission.ACCESS_FINE_LOCATION") || Compat.granted(MainActivity.this, "android.permission.ACCESS_COARSE_LOCATION")) {
                     callback.invoke(str, true, false);
                     return;
                 }
                 MainActivity.this.pendingGeo = callback;
                 MainActivity.this.pendingGeoOrigin = str;
-                MainActivity.this.requestPermissions(new String[]{"android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"}, 21);
+                Compat.request(MainActivity.this, new String[]{"android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"}, 21);
             }
         });
         this.realWeb.setDownloadListener(new DownloadListener() { // from class: net.gingerbread.launcher.MainActivity$$ExternalSyntheticLambda1
@@ -2111,13 +2187,13 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public String smsJson() {
-        if (checkSelfPermission("android.permission.READ_SMS") != 0) {
+        if (!Compat.granted(this, "android.permission.READ_SMS")) {
             return "[]";
         }
         JSONArray jSONArray = new JSONArray();
         HashMap hashMap = new HashMap();
         int i = 1;
-        boolean z = checkSelfPermission("android.permission.READ_CONTACTS") == 0;
+        boolean z = Compat.granted(this, "android.permission.READ_CONTACTS");
         try {
             Cursor query = getContentResolver().query(Telephony.Sms.CONTENT_URI, new String[]{"_id", "address", "body", "date", "type", "read"}, "type IN (1,2)", null, "date DESC");
             while (query != null) {
@@ -2181,12 +2257,12 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void startRecognizer(String str) {
-        if (checkSelfPermission("android.permission.RECORD_AUDIO") != 0) {
+        if (!Compat.granted(this, "android.permission.RECORD_AUDIO")) {
             if (str == null) {
                 str = "";
             }
             this.pendingVoiceLanguage = str;
-            requestPermissions(new String[]{"android.permission.RECORD_AUDIO"}, 19);
+            Compat.request(this, new String[]{"android.permission.RECORD_AUDIO"}, 19);
             return;
         }
         try {
@@ -2335,6 +2411,12 @@ public class MainActivity extends Activity {
     }
 
     /* JADX INFO: Access modifiers changed from: private */
+    /** A 200 response; Android 4.4 has no constructor with status and headers. */
+    static WebResourceResponse response(String mime, String encoding, Map<String, String> headers, java.io.InputStream data) {
+        if (Build.VERSION.SDK_INT >= 21) return new WebResourceResponse(mime, encoding, 200, "OK", headers, data);
+        return new WebResourceResponse(mime, encoding, data);
+    }
+
     /* renamed from: appIconResponse, reason: merged with bridge method [inline-methods] */
     public WebResourceResponse lambda$onCreate$0(String str) {
         Drawable appIcon;
@@ -2346,7 +2428,7 @@ public class MainActivity extends Activity {
             HashMap hashMap = new HashMap();
             hashMap.put("Cache-Control", "max-age=86400");
             hashMap.put("Access-Control-Allow-Origin", ProxyConfig.MATCH_ALL_SCHEMES);
-            return new WebResourceResponse("image/png", null, 200, "OK", hashMap, new ByteArrayInputStream(iconPng(appIcon)));
+            return response("image/png", null, hashMap, new ByteArrayInputStream(iconPng(appIcon)));
         } catch (Exception unused) {
             return null;
         }
@@ -2371,7 +2453,7 @@ public class MainActivity extends Activity {
                 String sb = (lastIndexOf >= 0 ? new StringBuilder().append(replaceFirst.substring(0, lastIndexOf)).append("<link rel=\"stylesheet\" href=\"../../launcher-mode.css\"><script defer src=\"../../launcher-mode.js\"></script>").append(replaceFirst.substring(lastIndexOf)) : new StringBuilder().append(replaceFirst).append("<link rel=\"stylesheet\" href=\"../../launcher-mode.css\"><script defer src=\"../../launcher-mode.js\"></script>")).toString();
                 HashMap hashMap = new HashMap();
                 hashMap.put("Cache-Control", "no-cache");
-                WebResourceResponse webResourceResponse = new WebResourceResponse("text/html", "UTF-8", 200, "OK", hashMap, new ByteArrayInputStream(sb.getBytes("UTF-8")));
+                WebResourceResponse webResourceResponse = response("text/html", "UTF-8", hashMap, new ByteArrayInputStream(sb.getBytes("UTF-8")));
                 if (open != null) {
                     open.close();
                 }
@@ -2715,7 +2797,7 @@ public class MainActivity extends Activity {
                 @Override // java.util.concurrent.Callable
                 public final Object call() {
                     String act;
-                    act = CallService.act(str, str2, str3);
+                    act = Compat.telecom() ? CallService.act(str, str2, str3) : "no";
                     return act;
                 }
             });
@@ -2745,7 +2827,7 @@ public class MainActivity extends Activity {
             MainActivity.this.runOnUiThread(new Runnable() { // from class: net.gingerbread.launcher.MainActivity$Bridge$$ExternalSyntheticLambda18
                 @Override // java.lang.Runnable
                 public final void run() {
-                    CallService.reportAll();
+                    if (Compat.telecom()) CallService.reportAll();
                 }
             });
             return "";
@@ -2990,12 +3072,12 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean smsAccess() {
-            return MainActivity.this.checkSelfPermission("android.permission.READ_SMS") == 0;
+            return Compat.granted(MainActivity.this, "android.permission.READ_SMS");
         }
 
         /* JADX INFO: Access modifiers changed from: private */
         public /* synthetic */ void lambda$askSms$24() {
-            MainActivity.this.requestPermissions(new String[]{"android.permission.READ_SMS", "android.permission.READ_CONTACTS", "android.permission.READ_PHONE_STATE"}, 23);
+            Compat.request(MainActivity.this, new String[]{"android.permission.READ_SMS", "android.permission.READ_CONTACTS", "android.permission.READ_PHONE_STATE"}, 23);
         }
 
         @JavascriptInterface

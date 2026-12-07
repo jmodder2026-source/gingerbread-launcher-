@@ -8,7 +8,7 @@ if (!window.__apkOnce) { window.__apkOnce = true;
   const bridge = window.AndroidLauncher || null;
   const KEY = 'gingerbread-launcher-v1';
   // The versions the launcher offers (Launcher settings > Android version).
-  const VERSIONS = [['2.1', 'Android 2.1 Eclair'], ['2.2', 'Android 2.2 Froyo']];
+  const VERSIONS = [['2.1', 'Android 2.1 Eclair'], ['2.2', 'Android 2.2 Froyo'], ['2.3.6', 'Android 2.3.6 Gingerbread']];
   // The site root (where this file is), so icon addresses work from any page depth.
   const ROOT = (() => { try { return new URL('.', document.currentScript?.src || location.href).href; } catch (error) { return '/'; } })();
   // This launcher's own icon, for the Launcher settings entry of the app drawer.
@@ -137,7 +137,7 @@ if (!window.__apkOnce) { window.__apkOnce = true;
      Android's own keyboard stays down. */
   function siteKeyboard() {
     const version = (location.pathname.match(/versions\/([\d.]+)\//) || [])[1] || '';
-    const OWN = ['2.1', '2.2', '2.3.6', '6.0.1', '7.1.2'];   // 2.3.6 types with the 2.1 keyboard (versions/2.3.6/gb-ec-ime.js)
+    const OWN = ['2.1', '2.2', '6.0.1', '7.1.2'];   // 2.3.6 types with the phone's own keyboard
     const eligible = el => !!el && el.closest?.('#screen') && !el.closest('#apk-panel') && !el.disabled && !el.readOnly &&
       (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|email|url|password|tel|number)$/.test(el.type || 'text')));
     const mark = root => { for (const el of root.querySelectorAll?.('input, textarea') || []) if (eligible(el) && el.getAttribute('inputmode') !== 'none') el.setAttribute('inputmode', 'none'); };

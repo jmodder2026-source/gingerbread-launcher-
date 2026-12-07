@@ -212,6 +212,7 @@ public class GBSystemBridge {
 
     @JavascriptInterface
     public boolean usageAccess() {
+        if (android.os.Build.VERSION.SDK_INT < 21) return false;   // Usage access came with Android 5.0
         try {
             AppOpsManager ops = (AppOpsManager) activity.getSystemService(Context.APP_OPS_SERVICE);
             return ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), activity.getPackageName()) == AppOpsManager.MODE_ALLOWED;
@@ -220,6 +221,7 @@ public class GBSystemBridge {
 
     @JavascriptInterface
     public void askUsageAccess() {
+        if (android.os.Build.VERSION.SDK_INT < 21) return;
         activity.runOnUiThread(() -> {
             try { activity.startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); } catch (Exception ignored) { /* no screen */ }
         });
