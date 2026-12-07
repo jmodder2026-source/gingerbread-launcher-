@@ -345,12 +345,6 @@ public class CallService extends InCallService {
 /home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/MainActivity.java:1468: Error: Call requires API level 21 (current min is 19): android.net.ConnectivityManager#unregisterNetworkCallback [NewApi]
             try { if (cm != null) cm.unregisterNetworkCallback(wifiCallback); } catch (RuntimeException ignored) { }
                                      ~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/NotifyService.java:121: Error: Field requires API level 21 (current min is 19): android.app.Notification#category [NewApi]
-        String pkg = sbn.getPackageName(), cat = n.category == null ? "" : n.category;
-                                                 ~~~~~~~~~~
-/home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/main/java/net/gingerbread/launcher/NotifyService.java:121: Error: Field requires API level 21 (current min is 19): android.app.Notification#category [NewApi]
-        String pkg = sbn.getPackageName(), cat = n.category == null ? "" : n.category;
-                                                                           ~~~~~~~~~~
 
    Explanation for issues of type "NewApi":
    This check scans through all the Android API calls in the application and
@@ -541,4 +535,4 @@ public class CallService extends InCallService {
    https://developer.android.com/reference/android/view/WindowManager.LayoutPa
    rams.html#FLAG_KEEP_SCREEN_ON.
 
-83 errors, 41 warnings
+81 errors, 41 warnings

@@ -7,8 +7,8 @@ Daemon will be stopped at the end of the build
 > Task :froyo:stripReleaseDebugSymbols NO-SOURCE
 > Task :froyo:extractReleaseNativeSymbolTables NO-SOURCE
 > Task :froyo:mergeReleaseNativeDebugMetadata NO-SOURCE
-> Task :froyo:checkReleaseDuplicateClasses
 > Task :froyo:javaPreCompileRelease
+> Task :froyo:checkReleaseDuplicateClasses
 > Task :froyo:generateReleaseResValues
 > Task :froyo:checkReleaseAarMetadata
 > Task :froyo:mapReleaseSourceSetPaths
@@ -21,15 +21,10 @@ Daemon will be stopped at the end of the build
 > Task :froyo:processReleaseMainManifest
 > Task :froyo:processReleaseManifest
 > Task :froyo:desugarReleaseFileDependencies
-> Task :froyo:mergeReleaseStartupProfile
 > Task :froyo:processReleaseManifestForPackage
-> Task :froyo:mergeReleaseShaders
-> Task :froyo:mergeReleaseArtProfile
-> Task :froyo:compileReleaseShaders NO-SOURCE
-> Task :froyo:generateReleaseAssets UP-TO-DATE
+> Task :froyo:mergeReleaseStartupProfile
 > Task :froyo:processReleaseResources
 > Task :froyo:mergeExtDexRelease
-> Task :froyo:mergeReleaseAssets
 
 > Task :froyo:compileReleaseJavaWithJavac
 Note: Some input files use or override a deprecated API.
@@ -38,22 +33,27 @@ Note: /home/runner/work/gingerbread-launcher-/gingerbread-launcher-/froyo/src/ma
 Note: Recompile with -Xlint:unchecked for details.
 
 > Task :froyo:dexBuilderRelease
+> Task :froyo:mergeReleaseArtProfile
+> Task :froyo:mergeReleaseShaders
+> Task :froyo:compileReleaseShaders NO-SOURCE
+> Task :froyo:generateReleaseAssets UP-TO-DATE
+> Task :froyo:mergeDexRelease
+> Task :froyo:mergeReleaseAssets
+> Task :froyo:compileReleaseArtProfile
 > Task :froyo:extractReleaseVersionControlInfo
 > Task :froyo:processReleaseJavaRes NO-SOURCE
-> Task :froyo:mergeDexRelease
-> Task :froyo:mergeReleaseJavaResource
-> Task :froyo:compressReleaseAssets
-> Task :froyo:compileReleaseArtProfile
 > Task :froyo:collectReleaseDependencies
+> Task :froyo:optimizeReleaseResources
+> Task :froyo:mergeReleaseJavaResource
 > Task :froyo:sdkReleaseDependencyData
 > Task :froyo:validateSigningRelease
-> Task :froyo:optimizeReleaseResources
 > Task :froyo:writeReleaseAppMetadata
 > Task :froyo:writeReleaseSigningConfigVersions
+> Task :froyo:compressReleaseAssets
 > Task :froyo:packageRelease
 > Task :froyo:createReleaseApkListingFileRedirect
 > Task :froyo:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796657926364.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796658335860.json
 
-BUILD SUCCESSFUL in 33s
+BUILD SUCCESSFUL in 29s
 37 actionable tasks: 37 executed

@@ -1,4 +1,4 @@
-FroyoLauncher.apk: 1 file pushed, 0 skipped. 312.6 MB/s (43995621 bytes in 0.134s)
+FroyoLauncher.apk: 1 file pushed, 0 skipped. 192.2 MB/s (43995578 bytes in 0.218s)
 Performing Push Install
 WARNING: linker: libdvm.so has text relocations. This is wasting memory and is a security risk. Please fix.
 	pkg: /data/local/tmp/FroyoLauncher.apk

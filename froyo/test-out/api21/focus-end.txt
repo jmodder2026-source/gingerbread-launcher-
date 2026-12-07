@@ -1,1 +1,1 @@
-  mCurrentFocus=Window{2907cc9f u0 net.gingerbread.launcher/net.gingerbread.launcher.MainActivity}
+  mCurrentFocus=Window{860ae5 u0 net.gingerbread.launcher/net.gingerbread.launcher.MainActivity}

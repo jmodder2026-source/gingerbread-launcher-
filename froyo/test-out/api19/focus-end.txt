@@ -1,1 +1,1 @@
-  mCurrentFocus=Window{a5793008 u0 Application Error: net.gingerbread.launcher}
+  mCurrentFocus=Window{a5814958 u0 net.gingerbread.launcher/net.gingerbread.launcher.MainActivity}

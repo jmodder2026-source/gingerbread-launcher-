@@ -1,1 +1,1 @@
-  mCurrentFocus=Window{cf8ed87 u0 com.android.settings/com.android.settings.Settings$HomeSettingsActivity}
+  mCurrentFocus=Window{3ce93c0d u0 com.android.settings/com.android.settings.Settings$HomeSettingsActivity}
